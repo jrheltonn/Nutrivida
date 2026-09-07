@@ -1,8 +1,8 @@
 # Grupo2 - Dieta Mobile
 
-# O que é o [Nome a ser definido]?
+# O que é o Helton Junior's Diet Lunch (HDL)?
 
-O [Nome a ser definido] é uma plataforma integrada de gestão nutricional que conecta de forma exclusiva profissionais de nutrição e seus pacientes. O sistema foi desenhado para atuar em duas frentes: fornecer um ambiente de controle centralizado para o nutricionista e entregar um aplicativo móvel prático para o dia a dia do paciente.
+O HDL é uma plataforma integrada de gestão nutricional que conecta de forma exclusiva profissionais de nutrição e seus pacientes. O sistema foi desenhado para atuar em duas frentes: fornecer um ambiente de controle centralizado para o nutricionista e entregar um aplicativo móvel prático para o dia a dia do paciente.
 Nesse ecossistema, cada paciente está obrigatoriamente associado a um único nutricionista, garantindo um acompanhamento profissional rigoroso e personalizado. O aplicativo oferece ferramentas inteligentes, como a sugestão de substituição de alimentos, garantindo autonomia alimentar sem quebrar o planejamento aprovado pelo especialista.
 
 # Perfis e Funcionalidades
