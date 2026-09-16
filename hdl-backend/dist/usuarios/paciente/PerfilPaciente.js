@@ -1,4 +1,5 @@
 export class PerfilPaciente {
+    uuid;
     altura;
     peso;
     nutricionista;

@@ -1,1 +1,1 @@
-{"version":3,"file":"UsuarioDto.js","sourceRoot":"","sources":["../../src/usuarios/UsuarioDto.ts"],"names":[],"mappings":"AAAA,MAAM,OAAO,UAAU;IACnB,IAAI,CAAS;IACb,KAAK,CAAS;IACd,KAAK,CAAS;CACjB"}
+{"version":3,"file":"UsuarioDto.js","sourceRoot":"","sources":["../../src/usuarios/UsuarioDto.ts"],"names":[],"mappings":"AAAA,MAAM,OAAO,UAAU;IAGnB,IAAI,CAAS;IACb,KAAK,CAAS;IACd,KAAK,CAAS;CACjB"}

@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Render } from '@nestjs/common';
 import { AppService } from './app.service.js';
 let AppController = class AppController {
     appService;
@@ -17,6 +17,9 @@ let AppController = class AppController {
     getHello() {
         return this.appService.getHello();
     }
+    getPageTeste() {
+        return false;
+    }
 };
 __decorate([
     Get(),
@@ -24,6 +27,13 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", String)
 ], AppController.prototype, "getHello", null);
+__decorate([
+    Get('cadastro/usuario'),
+    Render('teste_cadastro_user'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], AppController.prototype, "getPageTeste", null);
 AppController = __decorate([
     Controller(),
     __metadata("design:paramtypes", [AppService])

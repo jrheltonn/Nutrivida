@@ -8,7 +8,7 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { UsuarioController } from './usuarios/usuario.controller.js';
+import { UsuarioModule } from './usuarios/usuario.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -20,8 +20,9 @@ AppModule = __decorate([
                 appSecret: 'YOUR_APP_SECRET',
                 serviceId: 'hdl-backend',
             }),
+            UsuarioModule,
         ],
-        controllers: [AppController, UsuarioController],
+        controllers: [AppController],
         providers: [AppService],
     })
 ], AppModule);
