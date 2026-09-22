@@ -14,7 +14,7 @@ export class CadastroController {
 
     @Post('nutricionista')
     @Render('teste_cadastro_nutri')
-    getUsuarioCadastro(@Body() formData:UsuarioDto){ // o dto contem apenas email, nome e senha. O resto serah definido via app, por meio de metodos de edicao
+    async getUsuarioCadastro(@Body() formData:UsuarioDto){ // o dto contem apenas email, nome e senha. O resto serah definido via app, por meio de metodos de edicao
         this.usuarioBuilder.buildUsuario(formData); 
     }
 
@@ -23,11 +23,10 @@ export class CadastroController {
         this.usuarioBuilder.buildNutricionista(crn);
         const usuario = this.usuarioBuilder.getUsuario();
 
-        console.log('Nome: %s\n', usuario.getNome()); // teste para avaliar a criacao do usuario
-        console.log('Email: %s\n', usuario.getEmail());
-        console.log('UUID: %s\n', usuario.getUuid());
-        
-        console.log('CRN: %s\n', usuario.getPerfilNutricionista().getCrn());
+        console.log('Nome: %s\n', usuario.nome); // teste para avaliar a criacao do usuario
+        console.log('Email: %s\n', usuario.email);
+        console.log('UUID: %s\n', usuario.uuid);
+        console.log('CRN: %s\n', usuario.perfilNutricionista.crn);
         return 'Cadastro efetuado com sucesso!';
     }
     // por outro lado, tenho que fazer um controlador para login e salvar a instancia do builder para injetar nas funcoes

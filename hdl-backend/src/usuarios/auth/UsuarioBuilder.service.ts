@@ -41,8 +41,8 @@ export class UsuarioBuilderCadastro implements UsuarioBuilder {
     }
 
     async buildNutricionista(crn: string): Promise<Usuario> {
-        const perfilNutricionista = new PerfilNutricionista(this.usuarioFinal.getUuid(), crn);
-        this.usuarioFinal.setPerfilNutricionista(perfilNutricionista);
+        const perfilNutri = new PerfilNutricionista(this.usuarioFinal.uuid, crn);
+        this.usuarioFinal.perfilNutricionista = perfilNutri;
         return this.usuarioFinal;
     }
 
