@@ -3,6 +3,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsuarioModule } from './usuarios/usuario.module.js';
+import { AuthModule } from './usuarios/auth/auth/auth.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -13,9 +14,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ObserveModule.forRoot({
       appKey: 'YOUR_APP_KEY',
       appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'hdl-backend',
+      serviceId: 'hdl-backend', 
     }),
-    UsuarioModule,
+    UsuarioModule, AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
