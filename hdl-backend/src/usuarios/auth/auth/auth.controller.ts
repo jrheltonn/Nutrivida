@@ -1,20 +1,20 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { UsuarioDto } from '../../UsuarioDto.js';
+import { AuthService } from './auth.service.js';
 
 
 @Controller('auth')
 export class AuthController {
-
+    constructor(private authService: AuthService) {} //  gera uma dependencia, para o controller funcionar ele precisa de uma instancia do service
+    
     @Post ('signup')
     async signup(@Body() body : UsuarioDto) {
-        console.log({ body })
-        return body;
+        return await this.authService.signup(body);
     }
 
 
     @Post ('signin')
     async signin(@Body() body : UsuarioDto){
-        console.log({ body })
-        return body;
+        return await this.authService.signin(body);
     }
 }
