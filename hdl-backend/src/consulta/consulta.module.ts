@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ConsultaService } from './consulta.service';
-import { ConsultaController } from './consulta.controller';
+import { ConsultaService } from './consulta.service.js';
+import { ConsultaController } from './consulta.controller.js';
 
 @Module({
   controllers: [ConsultaController],
