@@ -1,11 +1,20 @@
+import { IsEmail, IsNotEmpty, MinLength } from "class-validator";
+
 export class UsuarioDto {
     // classe de informacoes basicas que recebe o input do cadastro / login. Util para pedir na requisicao HTTP e, posteriormente,
     // completar com algum padrao criacional, nesse caso o builder
-    private _nome: string;
-    private _email: string;
-    private _senha: string;
+    @IsNotEmpty()
+    //private _nome: string;
+    nome: string;
+    @IsEmail()
+    //private _email: string;
+    email: string;
 
-    get nome(): string {
+    @IsNotEmpty()
+    @MinLength(6, { message: 'A senha deve ter no mínimo 6 caracteres' })
+    //private _senha: string;
+    senha: string;
+   /* get nome(): string {
         return this._nome;
     }
 
@@ -16,4 +25,5 @@ export class UsuarioDto {
     get senha(): string {
         return this._senha;
     }
+    */
 }
