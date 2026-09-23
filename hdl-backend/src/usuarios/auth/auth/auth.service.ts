@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsuarioDto } from '../../UsuarioDto.js';
+import { LoginDto } from './DTOs/LoginDto.js';
 // import * as bcrypt from 'bcryptjs';
 
 @Injectable() //diz pro nest que é um providers
@@ -25,7 +26,7 @@ export class AuthService {
         };
     }
 
-    async signin(data: UsuarioDto) {
+    async signin(data: LoginDto) {
         const user = this.mockDatabase.find(u => u.email === data.email); // substituir por uma consulta real ao banco de dados dps
         if (!user) {
             throw new UnauthorizedException('Credenciais inválidas');

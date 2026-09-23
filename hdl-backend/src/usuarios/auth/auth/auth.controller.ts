@@ -2,6 +2,7 @@ import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
 import { UsuarioDto } from '../../UsuarioDto.js';
 import { AuthService } from './auth.service.js';
 import { get } from 'http';
+import { LoginDto } from './DTOs/LoginDto.js';
 
 
 @Controller('auth')
@@ -15,7 +16,7 @@ export class AuthController {
 
 
     @Post ('signin')
-    async signin(@Body() body : UsuarioDto){
+    async signin(@Body() body : LoginDto){
         return await this.authService.signin(body);
     }
 
