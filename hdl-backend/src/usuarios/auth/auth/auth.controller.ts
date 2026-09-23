@@ -1,8 +1,8 @@
-import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
 import { UsuarioDto } from '../../UsuarioDto.js';
 import { AuthService } from './auth.service.js';
-import { get } from 'http';
 import { LoginDto } from './DTOs/LoginDto.js';
+import { AuthGuard } from './auth.guard.js';
 
 
 @Controller('auth')
@@ -20,9 +20,9 @@ export class AuthController {
         return await this.authService.signin(body);
     }
 
-    /*@UseGuards(AuthGuard)
+    @UseGuards(AuthGuard)
     @Get('protected')
-    async protectedRoute(@Request() request) {
+    async protectedRoute(@Request() request: any) {
         return { message: 'Acesso permitido a rota protegida', user: request.user };
-    }*/
+    }
 }

@@ -1,10 +1,10 @@
-/*
+
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtConstants } from './constants.js';
-//import { JwtService } from '@nestjs/jwt';
-// import { Request } from 'express';
+import { JwtService } from '@nestjs/jwt';
+import { Request } from 'express';
 
-@injectable()
+@Injectable()
 export class AuthGuard implements CanActivate {
     constructor(private jwtService: JwtService) {} 
 
@@ -22,10 +22,11 @@ export class AuthGuard implements CanActivate {
                  secret: jwtConstants.secret,
             });
 
-            request['user'] = payload; // Armazena o payload do token no objeto de requisição para uso posterior
+            request['user'] = payload; 
         }catch (error) {
             throw new UnauthorizedException('Token de autenticação inválido');
         }
+        return true;
     }
 
     private extractTokenFromHeader(request: any): string | undefined {
@@ -33,4 +34,3 @@ export class AuthGuard implements CanActivate {
         return type === 'Bearer' ? token : undefined;
     }
 }
-*/
