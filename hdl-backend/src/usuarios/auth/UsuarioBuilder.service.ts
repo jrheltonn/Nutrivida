@@ -14,13 +14,14 @@ import { v4 as uuidv4 } from 'uuid';
 // TODO: terminar implementacao das funcoes para outros casos de usuario
 // TODO: implementar outra classe para construcao da sessao do usuario ao efetuar login
 // TODO (talvez...): com o desenvolvimento da interface, eh possivel que um factory seja necessario
-// TODO: seria bom tornar os metodos async, mas tenho que pesquisar mais sobre promises para isso
+
+// obs: so adicionei as promises para, mais tarde, fazer a verificacao de usuario no procedimento pai
 
 interface UsuarioBuilder {
-    buildUsuario(usuarioDto: UsuarioDto): void;
-    buildNutricionista(crn: string): void;
-    buildPaciente(usuario: Usuario): boolean;
-    buildResponsavel(usuario: Usuario): boolean;
+    buildUsuario(usuarioDto: UsuarioDto): Promise<Usuario>;
+    buildNutricionista(crn: string): Promise<Usuario>;
+    buildPaciente(altura: number, peso: number): Promise<Usuario>;
+    buildResponsavel(usuario: Usuario): void;
     getUsuario(): Usuario;
 }
 
@@ -31,23 +32,26 @@ export class UsuarioBuilderCadastro implements UsuarioBuilder {
 
     private usuarioFinal: Usuario;
 
-    buildUsuario(usuarioDto: UsuarioDto) {
+    async buildUsuario(usuarioDto: UsuarioDto): Promise<Usuario> {
         let idUsuario:string = uuidv4(); // funcao para gerar um uuid v4 (aleatorio)
         // obs: nao achei que fosse necessario criar uma interface soh para o uuidv4, provavelmente serah a unica versao utilizada
+
         this.usuarioFinal = new Usuario(idUsuario, usuarioDto.nome, usuarioDto.email, usuarioDto.senha); // constructor para o usuario basico
+        return this.usuarioFinal;
     }
 
-    buildNutricionista(crn: string) {
-        const perfilNutricionista = new PerfilNutricionista(this.usuarioFinal.getUuid(), crn);
-        this.usuarioFinal.setPerfilNutricionista(perfilNutricionista);
+    async buildNutricionista(crn: string): Promise<Usuario> {
+        const perfilNutri = new PerfilNutricionista(this.usuarioFinal.uuid, crn);
+        this.usuarioFinal.perfilNutricionista = perfilNutri;
+        return this.usuarioFinal;
     }
 
-    buildPaciente(usuario: Usuario): boolean {
+    async buildPaciente(altura: number, peso: number): Promise<Usuario> {
         const perfilPaciente = new PerfilPaciente();
-        return false;
+        return this.usuarioFinal;
     }
 
-    buildResponsavel(usuario: Usuario): boolean {
+    async buildResponsavel(usuario: Usuario) {
         return false;
     }
 

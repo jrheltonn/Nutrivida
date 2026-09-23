@@ -8,38 +8,38 @@ import { PerfilResponsavel } from "./responsavel/PerfilResponsavel.js";
 // TODO: criar getters e setters de todos os atributos + organizar 
 
 export class Usuario {
-    private uuid: string;
-    private nome: string;
-    private email: string;
-    private senha_hash: string; // pesquisar sobre modulos de criptografia
-    private telefone: string;
-    private foto: any; // pesquisar sobre referencia para arquivos de foto (.png, .jpg, ...)
-    private perfilPaciente: PerfilPaciente;
-    private perfilResponsavel: PerfilResponsavel;
-    private perfilNutricionista: PerfilNutricionista;
-    private documentos: Documento[];
+    private _uuid: string;
+    private _nome: string;
+    private _email: string;
+    private _senha_hash: string; // pesquisar sobre modulos de criptografia
+    private _telefone: string;
+    private _foto: any; // pesquisar sobre referencia para arquivos de foto (.png, .jpg, ...)
+    private _perfilPaciente: PerfilPaciente;
+    private _perfilResponsavel: PerfilResponsavel;
+    private _perfilNutricionista: PerfilNutricionista;
+    private _documentos: Documento[];
 
     constructor(uuid: string, nome: string, email: string, senha_hash: string) { // o constructor basico para a criacao dado um dto
-        this.uuid = uuid;
-        this.nome = nome;
-        this.email = email;
-        this.senha_hash = senha_hash;
+        this._uuid = uuid;
+        this._nome = nome;
+        this._email = email;
+        this._senha_hash = senha_hash;
     }
 
-    getUuid() : string {
-        return this.uuid;
+    get uuid() : string {
+        return this._uuid;
     }
-    getNome() : string {
-        return this.nome;
+    get nome() : string {
+        return this._nome;
     }
-    getEmail(): string {
-        return this.email;
+    get email(): string {
+        return this._email;
     }
-    getPerfilNutricionista() : PerfilNutricionista{
-        return this.perfilNutricionista;
+    get perfilNutricionista() : PerfilNutricionista{
+        return this._perfilNutricionista;
     }
 
-    setPerfilNutricionista(perfilNutricionista : PerfilNutricionista) {
-        this.perfilNutricionista = perfilNutricionista;
+    set perfilNutricionista(perfilNutricionista : PerfilNutricionista) {
+        this._perfilNutricionista = perfilNutricionista;
     }
 }

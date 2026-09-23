@@ -1,17 +1,17 @@
 import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
 
 export class PerfilNutricionista {
-    private uuid: string;
-    private crn: string;
-    private especialidades: string[];
-    private pacientes: PerfilPaciente[];
+    private _uuid: string;
+    private _crn: string;
+    private _especialidades: string[];
+    private _pacientes: PerfilPaciente[];
 
     constructor(uuid : string, crn : string) {
-        this.uuid = uuid;
-        this.crn = crn;
+        this._uuid = uuid;
+        this._crn = crn;
     }
 
-    getCrn() : string {
-        return this.crn;
+    get crn() : string {
+        return this._crn;
     }
 }
