@@ -1,8 +1,7 @@
 
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException, Request } from '@nestjs/common';
 import { jwtConstants } from './constants.js';
 import { JwtService } from '@nestjs/jwt';
-import { Request } from 'express';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -23,14 +22,15 @@ export class AuthGuard implements CanActivate {
             });
 
             request['user'] = payload; 
-        }catch (error) {
-            throw new UnauthorizedException('Token de autenticação inválido');
+        }catch {
+            throw new UnauthorizedException;
         }
+
         return true;
     }
 
-    private extractTokenFromHeader(request: any): string | undefined {
-        const [type, token] = request.headers['authorization']?.split(' ');    
-        return type === 'Bearer' ? token : undefined;
+    private extractTokenFromHeader(request: Request | any): string | undefined {
+        const [type, token] = request.headers['authorization']?.split(' ') ?? [];    
+        return type == 'Bearer' ? token : undefined;
     }
 }

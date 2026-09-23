@@ -1,16 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsuarioDto } from '../../UsuarioDto.js';
-import { LoginDto } from './DTOs/LoginDto.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { CadastroDto } from './DTOs/cadastroDto.js';
+import { LoginDto } from './DTOs/LoginDto.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
     constructor(private jwtService: JwtService) {}
 
-    private mockDatabase: UsuarioDto[] = [];
+    private mockDatabase: CadastroDto[] = [];
 
-    async signup(data: UsuarioDto) {
+    async signup(data: CadastroDto) {
         const userAlreadyExists = this.mockDatabase.find(u => u.email === data.email); //substituir por uma consulta real ao banco de dados dps
 
         if (userAlreadyExists) {
@@ -46,9 +46,9 @@ export class AuthService {
         }
 
         const accessToken = await this.jwtService.signAsync({
-        //id: user.id, // quando tiver um id no banco de dados, adicionar aqui
-         email: user.email,
-         name: user.nome
+            //id: user.id, // quando tiver um id no banco de dados, adicionar aqui
+            name: user.nome, 
+            email: user.email
         }); 
 
         return {

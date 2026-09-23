@@ -9,7 +9,7 @@ import { AuthService } from './auth.service.js';
   imports: [
     JwtModule.register({
     global: true,
-    secret: jwtConstants.secret, // chave secreta para assinar o token,
+    secret: 'secretJWT', // substituir por jwtConstants.secret para usar a chave do arquivo constants.ts
     signOptions: { expiresIn: '600s' }, // tempo de expiração do token
   })], 
   controllers: [AuthController],
