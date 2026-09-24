@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 10,
   },
-  //Usado para estilizar a área que o elemento animado está
+  
   menu: {
     position: "relative",
     gap: 28,

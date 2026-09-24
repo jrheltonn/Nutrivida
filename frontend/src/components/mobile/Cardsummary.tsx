@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
-interface CardsummaryProps {
+type CardsummaryProps = {
     kcal: number;
     protein: number;
     carbs: number;

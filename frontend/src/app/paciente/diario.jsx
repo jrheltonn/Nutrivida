@@ -1,19 +1,25 @@
 import { View, ScrollView, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { Image } from "expo-image";
+import {  useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Cardsummary from "@/components/mobile/Cardsummary";
+import Card from "@/components/mobile/Card";
+import Navabar from "@/components/mobile/Navbarmob";
+
+ 
 
 
 export default function Diario() {
+   const router = useRouter();
     return (
         <SafeAreaView
             style={styles.container}
         >
+           
             <ScrollView>
 
                 {/*Botao de retorno (seta)*/}
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => router.push("/")}>
                     <Ionicons name="arrow-back" size={35} color={'#D9D9D9'} paddingVertical={5} paddingHorizontal={1} />
                 </TouchableOpacity>
 
@@ -33,17 +39,59 @@ export default function Diario() {
                 <View style={styles.databox}>
                     <Text >Hoje, 08 de setembro</Text>
                 </View>
-
+                {/*Card de resumo  */}
                 <Cardsummary
-                kcal={1420}
-                lipids={67}
-                protein={140}
-                carbs={82}
+                    kcal={1420}
+                    lipids={67}
+                    protein={140}
+                    carbs={82}
                 />
 
-                {/* <Image source={require("../../../assets/expo.icon/Assets/Almoco.svg")} style={{ width: 100, height: 100 }} /> */}
+                {/*Cards das refeiçoes */}
+                <Card
+                    kcal={200}
+                    lipids={6}
+                    protein={30}
+                    carbs={24}
+                    icon={require("@/assets/expo.icon/Assets/Cafe.svg")}
+                    time="8:00"
+                    meal="Café da manhã"
+                />
+                <Card
+                    kcal={1200}
+                    lipids={6}
+                    protein={30}
+                    carbs={24}
+                    icon={require("@/assets/expo.icon/Assets/Almoco.svg")}
+                    time="12:00"
+                    meal="Almoço"
+                />
+
+                <Card
+                    kcal={200}
+                    lipids={6}
+                    protein={30}
+                    carbs={24}
+                    icon={require("@/assets/expo.icon/Assets/Lanche.svg")}
+                    time="16:00"
+                    meal="Lanche"
+                />
+
+                <Card
+                    kcal={200}
+                    lipids={6}
+                    protein={30}
+                    carbs={24}
+                    icon={require("@/assets/expo.icon/Assets/Jantar.svg")}
+                    time="20:00"
+                    meal="Jantar"
+                />
+
+
+
 
             </ScrollView>
+            <Navabar/>
         </SafeAreaView>
     );
 }
