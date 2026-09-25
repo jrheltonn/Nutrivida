@@ -14,11 +14,10 @@ export function Textfield() {
     Inter_400Regular,
     Inter_700Bold,
   });
-
+  const [texto, setTexto] = useState("");
   if (!fontsLoaded) {
     return null;
   }
-  const [texto, setTexto] = useState("");
   return (
     <View style={styles.searchContainer}>
       <EvilIcons name="search" size={18} color="#64748B" />

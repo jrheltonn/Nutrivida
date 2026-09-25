@@ -1,12 +1,5 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import {
-  View,
-  Text,
-  Pressable,
-  Image,
-  StyleSheet,
-  Animated,
-} from "react-native";
+import { View, Pressable, Image, StyleSheet, Animated } from "react-native";
 import React, { useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -54,20 +47,38 @@ function mudarPagina(
   }).start();
 }
 //--------------------------------------------------COMPONENTE NAVBAR WEB(NUTRICIONISTA)---------------------------------------------------------------------
-export function Navbar({ page }: { page: PaginaAtiva }) {
+export function Navbar({
+  page,
+  pacienteSelecionado,
+}: {
+  page: PaginaAtiva; //Indica a página em que o nutricionista ta
+  pacienteSelecionado: boolean; //É um booleano que indica se o nutricionista selecionou um paciente
+}) {
+  //Detecta a página atual que o nutricionista está
   const [ativo, setAtivo] = useState<PaginaAtiva>(page);
-  const posicaoY = useRef(new Animated.Value(0)).current;
+  //Indica a posição em que o quadrado verde claro deve estar
+  const posicaoY = useRef(new Animated.Value(posicoes[page])).current;
   return (
     <>
       <View style={styles.navbar}>
-        <Superior ativo={ativo} setAtivo={setAtivo} posicaoY={posicaoY} />
+        <Superior
+          ativo={ativo}
+          setAtivo={setAtivo}
+          posicaoY={posicaoY}
+          pacienteSelecionado={pacienteSelecionado}
+        />
         <Inferior ativo={ativo} setAtivo={setAtivo} posicaoY={posicaoY} />
       </View>
     </>
   );
 }
-
-function Superior({ ativo, setAtivo, posicaoY }: Props) {
+//Parte superior da Navbar
+function Superior({
+  ativo,
+  setAtivo,
+  posicaoY,
+  pacienteSelecionado,
+}: Props & { pacienteSelecionado: boolean }) {
   return (
     <>
       <View style={styles.container}>
@@ -108,6 +119,7 @@ function Superior({ ativo, setAtivo, posicaoY }: Props) {
             />
           </Pressable>
           <Pressable
+            disabled={!pacienteSelecionado}
             style={styles.item}
             onPress={() => mudarPagina("dieta", setAtivo, posicaoY)}
           >
@@ -116,7 +128,11 @@ function Superior({ ativo, setAtivo, posicaoY }: Props) {
               style={{
                 width: 24,
                 height: 24,
-                tintColor: ativo === "dieta" ? "#10b981" : "#6b7280",
+                tintColor: !pacienteSelecionado
+                  ? "#CBD5E1"
+                  : ativo === "dieta"
+                    ? "#10b981"
+                    : "#6b7280",
               }}
             />
           </Pressable>
@@ -135,6 +151,7 @@ function Superior({ ativo, setAtivo, posicaoY }: Props) {
     </>
   );
 }
+//Parte inferior da Navbar
 function Inferior({ ativo, setAtivo, posicaoY }: Props) {
   return (
     <View style={styles.container}>
@@ -164,7 +181,6 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
   );
 }
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
-
 const styles = StyleSheet.create({
   //Barra completa vertical
   navbar: {
