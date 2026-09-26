@@ -1,0 +1,106 @@
+import React, { useRef, useState } from "react";
+import { Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
+import Checkbox from "expo-checkbox";
+import { LinearGradient } from "expo-linear-gradient";
+import { styles } from "./LoginMobile.styles";
+
+//imports usados:
+//npx expo install expo-checkbox
+//npx expo install expo-linear-gradient
+
+export default function LoginMobile() {
+  const [remember, setRemember] = useState(false);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  return (
+    <View style={styles.screen}>
+      <Image
+        source={require("../../../assets/images/login-top.jpg")}
+        style={styles.topImage}
+      />
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+      >
+        <Image
+          source={require("../../../assets/images/logo-provisoria-login.png")}
+          style={styles.logo}
+        />
+
+        <View style={styles.textContainer}>
+          <Text style={styles.title}>Bem-vindo!</Text>
+
+          <Text style={styles.subtitle}>
+            Pronto para nutrir a sua melhor hoje?{"\n"}
+            <Text style={styles.subtitleStrong}>
+              Sua sequência diária aguarda por você.
+            </Text>
+          </Text>
+        </View>
+
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="E-mail"
+            placeholderTextColor="#B3B3B3"
+          />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Senha"
+            placeholderTextColor="#B3B3B3"
+            secureTextEntry
+          />
+        </View>
+
+        <View style={styles.optionsRow}>
+          <View style={styles.rememberRow}>
+            <Checkbox
+              value={remember}
+              onValueChange={setRemember}
+              color={remember ? "#000000" : undefined}
+              style={styles.checkbox}
+            />
+
+            <Text style={styles.rememberText}>Lembre-me</Text>
+          </View>
+
+          <Pressable onPress={() => {}}>
+            <Text style={styles.forgotText}>Esqueceu a senha?</Text>
+          </Pressable>
+        </View>
+
+        <Pressable
+          onPressIn={() =>
+            Animated.spring(scale, {
+              toValue: 0.98,
+              useNativeDriver: true,
+            }).start()
+          }
+          onPressOut={() =>
+            Animated.spring(scale, {
+              toValue: 1,
+              useNativeDriver: true,
+            }).start()
+          }
+        >
+          <Animated.View
+            style={{
+              transform: [{ scale }],
+            }}
+          >
+            <LinearGradient
+              colors={["#10B981", "#059669"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
+            >
+              <Text style={styles.buttonText}>Entrar</Text>
+            </LinearGradient>
+          </Animated.View>
+        </Pressable>
+      </ScrollView>
+    </View>
+  );
+}
