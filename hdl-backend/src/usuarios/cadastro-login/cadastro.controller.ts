@@ -20,7 +20,8 @@ export class CadastroController {
 
         console.log('CRN recebido:', formData.crn);
 
-
+        let nutri = new CadastroNutricionistaDto(formData.crn);
+        
         return {
             message: 'Cadastro de nutricionista efetuado com sucesso!',
             base: resultadoBase
