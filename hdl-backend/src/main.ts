@@ -10,6 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
   });
+  app.enableCors();
   app.useGlobalPipes(new ValidationPipe()); // Adiciona o ValidationPipe globalmente
   await app.listen(process.env.PORT ?? 3000);
   

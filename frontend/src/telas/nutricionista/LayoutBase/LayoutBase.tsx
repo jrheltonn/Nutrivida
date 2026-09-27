@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react"
 import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, Pressable } from "react-native";    
 import { Navbar } from "../../../components/web/Navbar";
 import { styles } from "./styles";
@@ -88,14 +89,37 @@ const coresObjetivo: Record<string, string> = {
 };
 
 export function LayoutBase() {
+    // Estado para guardar a resposta do back
+    const [mensagemBackend, setMensagemBackend] = useState("Conectando ao servidor...");
+
+    // Fazendo a requisicao assim que a tela abre
+    useEffect(() => {
+        const URL_BACKEND = 'http://192.168.1.2:3000/';
+
+        fetch(URL_BACKEND)
+            .then(resposta => resposta.text())
+            .then(texto => {
+                setMensagemBackend(`Conexao OK: ${texto}`);
+            })
+            .catch(error => {
+                console.error("Erro na API:", error);
+                setMensagemBackend("Backend offline (Verifique o IP)");
+            });
+            
+    }, []);
+
     return (
         
         <View style={styles.container}>
-            <Navbar/>
+            <Navbar page="dashboard"/>
             <View style={styles.header}>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.titulo}>Olá, Dra. Camila</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
+                
+                    <Text style={{...styles.subtitulo, color: '#10b981', fontWeight: 'bold', marginTop: 5 }}>
+                        {mensagemBackend}
+                    </Text>
                 </View>
 
                 <View style={styles.iconsContainer}>
