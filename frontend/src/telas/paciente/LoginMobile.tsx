@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "
 import Checkbox from "expo-checkbox";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
+import { router } from "expo-router";
 
 //imports usados:
 //npx expo install expo-checkbox
@@ -32,7 +33,7 @@ export default function LoginMobile() {
           <Text style={styles.title}>Bem-vindo!</Text>
 
           <Text style={styles.subtitle}>
-            Pronto para nutrir a sua melhor hoje?{"\n"}
+            Pronto para nutrir a sua melhor versão hoje?{"\n"}
             <Text style={styles.subtitleStrong}>
               Sua sequência diária aguarda por você.
             </Text>
@@ -66,7 +67,7 @@ export default function LoginMobile() {
             <Text style={styles.rememberText}>Lembre-me</Text>
           </View>
 
-          <Pressable onPress={() => {}}>
+          <Pressable onPress={() => router.push("/paciente/EsqueceuSenha")}>
             <Text style={styles.forgotText}>Esqueceu a senha?</Text>
           </Pressable>
         </View>

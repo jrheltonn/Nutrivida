@@ -28,6 +28,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="nutricionista/Cadastro" options={{ headerShown: false }} />
             <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
+            <Stack.Screen name="paciente/EsqueceuSenha" options={{ headerShown: false }} />
         </Stack>
     );
 }
