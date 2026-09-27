@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConsultaController } from './consulta.controller';
-import { ConsultaService } from './consulta.service';
+import { ConsultaController } from './consulta.controller.js';
+import { ConsultaService } from './consulta.service.js';
 
 describe('ConsultaController', () => {
   let controller: ConsultaController;

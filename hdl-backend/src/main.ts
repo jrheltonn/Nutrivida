@@ -17,7 +17,7 @@ async function bootstrap() {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
 
-  app.setBaseViewsDir(path.join(__dirname, '..', 'views'));
+  app.setBaseViewsDir(path.join(__dirname, '../../views'));
   app.setViewEngine('hbs');
 }
 await bootstrap();
