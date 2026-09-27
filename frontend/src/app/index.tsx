@@ -1,10 +1,8 @@
-import { View } from "react-native";
-import { LayoutBase } from "../../src/telas/nutricionista/LayoutBase/LayoutBase";
+// npx expo start --web
+import { Platform } from "react-native";
+import LoginWeb from "../telas/nutricionista/LoginWeb";
+import LoginMobile from "../telas/paciente/LoginMobile";
 
-export default function Home() {
-    return (
-        <View style={{ flex: 1 }}>
-           <LayoutBase/>
-        </View>
-    );
+export default function Index() {
+    return Platform.OS === "web" ? <LoginWeb /> : <LoginMobile />;
 }

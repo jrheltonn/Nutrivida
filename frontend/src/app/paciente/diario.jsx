@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Cardsummary from "@/components/mobile/Cardsummary";
 import Card from "@/components/mobile/Card";
-import Navabar from "@/components/mobile/Navbarmob";
+import Navbar from "@/components/mobile/Navbarmob";
 
  
 
@@ -91,7 +91,7 @@ export default function Diario() {
 
 
             </ScrollView>
-            <Navabar/>
+            <Navbar/>
         </SafeAreaView>
     );
 }
