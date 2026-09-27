@@ -91,7 +91,7 @@ export function LayoutBase() {
     return (
         
         <View style={styles.container}>
-            <Navbar/>
+            <Navbar page="dashboard"/>
             <View style={styles.header}>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.titulo}>Olá, Dra. Camila</Text>
