@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { LayoutBase } from "../src/telas/nutricionista/LayoutBase/LayoutBase";
+import { LayoutBase } from "../../src/telas/nutricionista/LayoutBase/LayoutBase";
 
 export default function Home() {
     return (
