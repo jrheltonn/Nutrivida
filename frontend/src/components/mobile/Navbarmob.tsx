@@ -6,7 +6,7 @@ type Props = {
     activeTab: string;
 }
 
-export default function Navabar({ activeTab = "Diario" }: Props) {
+export default function Navbar({ activeTab = "Diario" }: Props) {
     const router = useRouter();
 
     const paginas = [
