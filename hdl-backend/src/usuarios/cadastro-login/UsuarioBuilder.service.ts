@@ -18,9 +18,9 @@ import { v4 as uuidv4 } from 'uuid';
 // obs: so adicionei as promises para, mais tarde, fazer a verificacao de usuario no procedimento pai
 
 interface UsuarioBuilder {
-    buildUsuario(usuarioDto: UsuarioDto): Promise<Usuario>;
-    buildNutricionista(crn: string): Promise<Usuario>;
-    buildPaciente(altura: number, peso: number): Promise<Usuario>;
+    buildUsuario(usuarioDto: UsuarioDto): void;
+    buildNutricionista(crn: string): void;
+    buildPaciente(altura: number, peso: number): void;
     buildResponsavel(usuario: Usuario): void;
     getUsuario(): Usuario;
 }
@@ -32,26 +32,23 @@ export class UsuarioBuilderCadastro implements UsuarioBuilder {
 
     private usuarioFinal: Usuario;
 
-    async buildUsuario(usuarioDto: UsuarioDto): Promise<Usuario> {
+    buildUsuario(usuarioDto: UsuarioDto){
         let idUsuario:string = uuidv4(); // funcao para gerar um uuid v4 (aleatorio)
         // obs: nao achei que fosse necessario criar uma interface soh para o uuidv4, provavelmente serah a unica versao utilizada
 
         this.usuarioFinal = new Usuario(idUsuario, usuarioDto.nome, usuarioDto.email, usuarioDto.senha); // constructor para o usuario basico
-        return this.usuarioFinal;
     }
 
-    async buildNutricionista(crn: string): Promise<Usuario> {
+    buildNutricionista(crn: string) {
         const perfilNutri = new PerfilNutricionista(this.usuarioFinal.uuid, crn);
         this.usuarioFinal.perfilNutricionista = perfilNutri;
-        return this.usuarioFinal;
     }
 
-    async buildPaciente(altura: number, peso: number): Promise<Usuario> {
+    buildPaciente(altura: number, peso: number) {
         const perfilPaciente = new PerfilPaciente();
-        return this.usuarioFinal;
     }
 
-    async buildResponsavel(usuario: Usuario) {
+    buildResponsavel(usuario: Usuario) {
         return false;
     }
 

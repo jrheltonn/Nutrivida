@@ -5,7 +5,7 @@ export class UsuarioDto {
     private _email: string;
     private _senha: string;
 
-    get nome(): string {
+   get nome(): string {
         return this._nome;
     }
 
@@ -16,4 +16,5 @@ export class UsuarioDto {
     get senha(): string {
         return this._senha;
     }
+    
 }

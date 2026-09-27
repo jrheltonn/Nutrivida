@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Render, Res } from '@nestjs/common';
-import { UsuarioDto } from '../UsuarioDto.js';
-import { UsuarioBuilderCadastro } from './UsuarioBuilder.service.js';
+import { AuthService } from './auth/auth.service.js';
+import { CadastroNutricionistaDto } from './auth/DTOs/cadastroNutriDto.js';
 
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario
@@ -9,7 +9,26 @@ import { UsuarioBuilderCadastro } from './UsuarioBuilder.service.js';
 
 @Controller('cadastro')
 export class CadastroController {
-    constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder
+    constructor(private authService: AuthService) {} 
+    
+    
+    @Post('nutricionista')
+    async CadastroNutricionista(@Body() formData: CadastroNutricionistaDto) {
+        //delega a funcao de autenticação para o authService, que é responsável por lidar com a lógica de autenticação e cadastro
+        const resultadoBase = await this.authService.signup(formData);
+
+
+        console.log('CRN recebido:', formData.crn);
+
+        return {
+            message: 'Cadastro de nutricionista efetuado com sucesso!',
+            base: resultadoBase
+        };
+
+    }
+    
+    
+    /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder
     // isso eh essencial pois permite que o nest administre a injecao de dependencia corretamente
 
     @Post('nutricionista')
@@ -29,5 +48,5 @@ export class CadastroController {
         console.log('CRN: %s\n', usuario.perfilNutricionista.crn);
         return 'Cadastro efetuado com sucesso!';
     }
-    // por outro lado, tenho que fazer um controlador para login e salvar a instancia do builder para injetar nas funcoes
+    // por outro lado, tenho que fazer um controlador para login e salvar a instancia do builder para injetar nas funcoes*/
 }
