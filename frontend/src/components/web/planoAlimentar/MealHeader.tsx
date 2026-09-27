@@ -1,0 +1,88 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
+import {
+  View,
+  Text,
+  Image,
+  Pressable,
+  StyleSheet,
+  ImageSourcePropType,
+} from "react-native";
+import React from "react";
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
+
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//O tipo refeição indica qual a refeição e dá o path para a imagem da refeição
+type Refeicao = {
+  imgPath: ImageSourcePropType;
+  nomeRef: string;
+};
+//--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
+export function MealHeader({ nomeRef, imgPath }: Refeicao) {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_700Bold,
+  });
+
+  if (!fontsLoaded) {
+    return null;
+  }
+  return (
+    <View style={styles.conteiner}>
+      <View style={styles.gap_refeicao}>
+        <Image
+          source={imgPath}
+          style={{ width: 35, height: 35, resizeMode: "contain" }}
+        />
+        <Text style={styles.refeicao}>{nomeRef}</Text>
+      </View>
+      <Pressable style={styles.botao}>
+        <Image
+          source={require("../../../../assets/images/add.png")}
+          style={{ width: 16, height: 16 }}
+        />
+        <Text style={styles.text_botao}>Adicionar Alimento</Text>
+      </Pressable>
+    </View>
+  );
+}
+//--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
+const styles = StyleSheet.create({
+  conteiner: {
+    width: 640,
+    height: 50,
+    backgroundColor: "#EAEAEA",
+    flexDirection: "row",
+    alignItems: "center",
+    borderTopEndRadius: 12,
+    borderTopStartRadius: 12,
+    gap: 250,
+  },
+  gap_refeicao: {
+    gap: 15,
+    flexDirection: "row",
+    marginLeft: 20,
+    alignItems: "center",
+    width: 200,
+  },
+  refeicao: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    fontWeight: "bold",
+    color: "#1E293B",
+  },
+  text_botao: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    fontWeight: 600,
+    color: "#059669",
+  },
+  botao: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+});

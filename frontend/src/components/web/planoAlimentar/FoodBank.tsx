@@ -156,5 +156,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignItems: "flex-start",
     backgroundColor: "#F5F5F5",
+    width: 640,
   },
 });
