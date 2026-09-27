@@ -9,7 +9,6 @@ import { IsCrn } from '../decorators/IsCrn.js'
 export class CadastroNutricionistaDto extends CadastroDto {
     @IsString()
     @IsNotEmpty({ message: 'O CRN é obrigatório' })
-    @IsCrn
+    @IsCrn()
     crn: string;
-
 }
