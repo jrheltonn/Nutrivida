@@ -29,7 +29,7 @@ function Superior() {
         <FontAwesome6 name="calendar" size={24} color="#6b7280" />
         <View style={styles.quadrado_ativo}>
           <Image
-            source={require("../../assets/images/fork-and-knife.png")}
+           source={require("../../../assets/images/fork-and-knife.png")}
             style={{
               width: 24,
               height: 24,
