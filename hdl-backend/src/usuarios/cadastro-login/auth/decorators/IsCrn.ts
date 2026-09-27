@@ -8,9 +8,7 @@ export function IsCrn(target: any, propertyKey: string) {
     }
 
     const setter = function(newVal: string) {
-        console.log("avaliando crn");
         if (!crnRegex.test(newVal)) {
-                console.log("erro crn");
                 throw new Error(`O CRN inserido não é válido.`);
             }
 

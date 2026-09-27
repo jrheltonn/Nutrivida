@@ -12,8 +12,4 @@ export class CadastroNutricionistaDto extends CadastroDto {
     @IsCrn
     crn: string;
 
-    constructor (crn: string) {
-        super();
-        this.crn = crn;
-    }
 }
