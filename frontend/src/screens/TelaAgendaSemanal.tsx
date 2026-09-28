@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
-import BarraLateral from '../components/BarraLateral';
-import GradeCalendario from '../components/GradeCalendario';
-import ModalNovaConsulta from '../components/ModalNovaConsulta';
-import ModalDetalhesConsulta, { Consulta } from '../components/ModalDetalhesConsulta';
-import { webPointer } from '../utils/plataforma';
+import BarraLateral from '../components/web/BarraLateral';
+import GradeCalendario from '../components/web/GradeCalendario';
+import ModalNovaConsulta from '../components/web/ModalNovaConsulta';
+import ModalDetalhesConsulta, { Consulta } from '../../../src/components/ModalDetalhesConsulta';
+import { webPointer } from '../../../src/utils/plataforma';
 
 export default function TelaAgendaSemanal() {
   const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);

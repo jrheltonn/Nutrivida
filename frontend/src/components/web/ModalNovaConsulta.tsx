@@ -9,7 +9,7 @@ import {
   ScrollView 
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { webPointer } from '../utils/plataforma';
+import { webPointer } from '../../utils/plataforma';
 
 interface ModalNovaConsultaProps {
   visible: boolean;

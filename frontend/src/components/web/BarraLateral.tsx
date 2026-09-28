@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { webPointer } from '../utils/plataforma';
+import { webPointer } from '../../../../src/utils/plataforma';
 
 export default function BarraLateral() {
   return (
