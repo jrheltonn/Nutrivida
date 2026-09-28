@@ -1,10 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Pressable } from "react-native"; 
+import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native"; 
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "@/components/mobile/buscaDeAlimentos/searchBar";
 import FoodItem from "@/components/mobile/buscaDeAlimentos/foodItem";
-import { Navbar } from "@/components/web/Navbar";
 import Navabar from "@/components/mobile/Navbarmob";
 
 // mock de dados até a integração com a tabela TACO
@@ -23,9 +22,9 @@ export default function BuscaDeAlimentos() {
             <View style={styles.header}>
                 <Pressable
                     style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                    onPress={() => router.push("/")}
+                    onPress={() => router.replace("/paciente/diario")}
                     accessibilityRole="button"
-                    accessibilityLabel="Back"
+                    accessibilityLabel="Voltar para o diário"
                 >
                     <Ionicons name="arrow-back" size={20} color="333" />
                 </Pressable>
