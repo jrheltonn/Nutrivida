@@ -5,12 +5,12 @@ import { Feather } from '@expo/vector-icons';
 import BarraLateral from '../components/BarraLateral';
 import GradeCalendario from '../components/GradeCalendario';
 import ModalNovaConsulta from '../components/ModalNovaConsulta';
-import ModalDetalhesConsulta from '../components/ModalDetalhesConsulta';
+import ModalDetalhesConsulta, { Consulta } from '../components/ModalDetalhesConsulta';
 import { webPointer } from '../utils/plataforma';
 
 export default function TelaAgendaSemanal() {
-  const [isModalNovaVisible, setModalNovaVisible] = useState(false);
-  const [consultaSelecionada, setConsultaSelecionada] = useState(null);
+  const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);
+  const [consultaSelecionada, setConsultaSelecionada] = useState<Consulta | null>(null);
 
   return (
     <View style={styles.container}>
@@ -33,7 +33,7 @@ export default function TelaAgendaSemanal() {
         </View>
 
         <GradeCalendario 
-          onAoSelecionarConsulta={(consulta) => setConsultaSelecionada(consulta)} 
+          onAoSelecionarConsulta={(consulta: Consulta) => setConsultaSelecionada(consulta)} 
         />
       </View>
 
@@ -54,11 +54,44 @@ export default function TelaAgendaSemanal() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, height: '100vh', width: '100vw', flexDirection: 'row', backgroundColor: '#f9fafb' },
-  mainContent: { flex: 1, padding: 30 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 30 },
-  pageTitle: { fontSize: 24, fontWeight: 'bold', color: '#1f2937' },
-  pageSubtitle: { fontSize: 14, color: '#9ca3af', marginTop: 4 },
-  button: { backgroundColor: '#10b981', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 6, gap: 8 },
-  buttonText: { color: 'white', fontWeight: '600', fontSize: 14 },
+  container: { 
+    flex: 1, 
+    width: '100%', 
+    flexDirection: 'row', 
+    backgroundColor: '#f9fafb' 
+  },
+  mainContent: { 
+    flex: 1, 
+    padding: 30 
+  },
+  header: { 
+    flexDirection: 'row', 
+    justifyContent: 'space-between', 
+    alignItems: 'flex-start', 
+    marginBottom: 30 
+  },
+  pageTitle: { 
+    fontSize: 24, 
+    fontWeight: 'bold', 
+    color: '#1f2937' 
+  },
+  pageSubtitle: { 
+    fontSize: 14, 
+    color: '#9ca3af', 
+    marginTop: 4 
+  },
+  button: { 
+    backgroundColor: '#10b981', 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    paddingHorizontal: 16, 
+    paddingVertical: 10, 
+    borderRadius: 6, 
+    gap: 8 
+  },
+  buttonText: { 
+    color: 'white', 
+    fontWeight: '600', 
+    fontSize: 14 
+  },
 });

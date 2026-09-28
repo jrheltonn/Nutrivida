@@ -2,19 +2,24 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../utils/plataforma';
+import { Consulta } from './ModalDetalhesConsulta';
 
-export default function GradeCalendario({ onAoSelecionarConsulta }) {
+interface GradeCalendarioProps {
+  onAoSelecionarConsulta?: (consulta: Consulta) => void;
+}
+
+export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalendarioProps) {
 
   // Dados das consultas na agenda
-  const consultas = [
+  const consultas: Consulta[] = [
     { id: 1, titulo: 'Consulta - João', paciente: 'João da Silva', horario: '09:00 - 10:00', data: '15/05/2026', tipo: 'Consulta de Rotina', observacoes: 'Primeira consulta de avaliação nutricional.', topOffset: 70, durationHeight: 70, cor: '#10b981', coluna: 0 },
     { id: 2, titulo: 'Consulta - Maria', paciente: 'Maria Oliveira', horario: '14:00 - 15:00', data: '16/05/2026', tipo: 'Retorno', observacoes: 'Acompanhamento do plano alimentar.', topOffset: 420, durationHeight: 70, cor: '#10b981', coluna: 1 },
     { id: 3, titulo: 'Consulta - Ana', paciente: 'Ana Santos', horario: '10:00 - 11:00', data: '17/05/2026', tipo: 'Avaliação Nutricional', observacoes: '', topOffset: 140, durationHeight: 70, cor: '#10b981', coluna: 2 },
     { id: 4, titulo: 'Consulta - Pedro', paciente: 'Pedro Alves', horario: '11:00 - 12:00', data: '18/05/2026', tipo: 'Retorno', observacoes: 'Exame de bioimpedância agendado.', topOffset: 210, durationHeight: 70, cor: '#10b981', coluna: 3 },
-    { id: 5, titulo: 'Bloqueado', paciente: 'Indisponível', horario: '09:00 - 10:30', data: '19/05/2026', tipo: 'Bloqueio de Agenda', status: 'Indisponível', observacoes: 'Reunião de equipe / Pessoal.', topOffset: 70, durationHeight: 105, cor: '#ef4444', coluna: 4 },
+    { id: 5, titulo: 'Bloqueado', paciente: 'Indisponível', horario: '09:00 - 10:30', data: '19/05/2026', tipo: 'Bloqueio de Agenda', status: 'Indisponível', observacoes: 'Reunião de equipa / Pessoal.', topOffset: 70, durationHeight: 105, cor: '#ef4444', coluna: 4 },
   ];
 
-  const renderCardConsulta = (item) => (
+  const renderCardConsulta = (item: Consulta) => (
     <TouchableOpacity 
       key={item.id}
       style={[
@@ -79,12 +84,25 @@ const styles = StyleSheet.create({
   gmtText: { fontSize: 12, color: '#9ca3af', fontWeight: '600' },
   calendarScroll: { flex: 1 },
   gridBody: { position: 'relative', height: 800 },
-  gridBackground: { ...StyleSheet.absoluteFillObject },
+  gridBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   gridRow: { height: 70, flexDirection: 'row' },
   timeLabelSpace: { width: 60, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 10 },
   timeText: { fontSize: 12, color: '#9ca3af' },
   gridLine: { flex: 1, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  eventsOverlay: { ...StyleSheet.absoluteFillObject, flexDirection: 'row' },
+  eventsOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+  },
   dayEventColumn: { flex: 1, position: 'relative' },
   eventCard: { position: 'absolute', left: 4, right: 4, borderRadius: 6, padding: 8, zIndex: 10 },
   eventTitle: { color: 'white', fontWeight: 'bold', fontSize: 12, marginBottom: 4 },

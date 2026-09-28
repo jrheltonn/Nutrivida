@@ -3,7 +3,28 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../utils/plataforma';
 
-export default function ModalDetalhesConsulta({ visible, onClose, consulta }) {
+export interface Consulta {
+  id: number;
+  titulo: string;
+  paciente: string;
+  horario: string;
+  data: string;
+  tipo: string;
+  observacoes?: string;
+  topOffset: number;
+  durationHeight: number;
+  cor: string;
+  coluna: number;
+  status?: string;
+}
+
+interface ModalDetalhesConsultaProps {
+  visible: boolean;
+  onClose: () => void;
+  consulta: Consulta | null;
+}
+
+export default function ModalDetalhesConsulta({ visible, onClose, consulta }: ModalDetalhesConsultaProps) {
   if (!consulta) return null;
 
   return (
@@ -43,7 +64,7 @@ export default function ModalDetalhesConsulta({ visible, onClose, consulta }) {
             <View style={styles.detailRow}>
               <Feather name="user" size={18} color="#6b7280" />
               <View style={styles.detailTextGroup}>
-                <Text style={styles.detailLabel}>Paciente / Paciente</Text>
+                <Text style={styles.detailLabel}>Paciente</Text>
                 <Text style={styles.detailValue}>{consulta.paciente}</Text>
               </View>
             </View>
