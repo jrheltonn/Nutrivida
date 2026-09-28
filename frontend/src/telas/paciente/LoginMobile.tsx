@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
+import React, { useState } from "react";
+import { Alert, Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import Checkbox from "expo-checkbox";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
@@ -11,7 +11,18 @@ import { router } from "expo-router";
 
 export default function LoginMobile() {
   const [remember, setRemember] = useState(false);
-  const scale = useRef(new Animated.Value(1)).current;
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [scale] = useState(() => new Animated.Value(1));
+
+  const fazerLoginDeTeste = () => {
+    if (email.trim().toLowerCase() === "admin" && senha === "admin") {
+      router.replace("/paciente/diario");
+      return;
+    }
+
+    Alert.alert("Acesso de teste", 'Use "admin" nos dois campos.');
+  };
 
   return (
     <View style={styles.screen}>
@@ -45,6 +56,9 @@ export default function LoginMobile() {
             style={styles.input}
             placeholder="E-mail"
             placeholderTextColor="#B3B3B3"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
           />
 
           <TextInput
@@ -52,6 +66,8 @@ export default function LoginMobile() {
             placeholder="Senha"
             placeholderTextColor="#B3B3B3"
             secureTextEntry
+            value={senha}
+            onChangeText={setSenha}
           />
         </View>
 
@@ -73,6 +89,7 @@ export default function LoginMobile() {
         </View>
 
         <Pressable
+          onPress={fazerLoginDeTeste}
           onPressIn={() =>
             Animated.spring(scale, {
               toValue: 0.98,

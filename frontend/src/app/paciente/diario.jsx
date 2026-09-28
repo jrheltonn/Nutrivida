@@ -47,6 +47,16 @@ export default function Diario() {
                     carbs={82}
                 />
 
+                <TouchableOpacity
+                    style={styles.addFoodButton}
+                    onPress={() => router.push("/paciente/BuscaDeAlimentos")}
+                    accessibilityRole="button"
+                    accessibilityLabel="Teste: buscar alimentos"
+                >
+                    <Ionicons name="search" size={16} color="#6B7280" />
+                    <Text style={styles.addFoodButtonText}>Teste: buscar alimentos</Text>
+                </TouchableOpacity>
+
                 {/*Cards das refeiçoes */}
                 <Card
                     kcal={200}
@@ -127,6 +137,26 @@ const styles = StyleSheet.create({
         marginTop: 30
 
 
+    },
+
+    addFoodButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 6,
+        marginLeft: 20,
+        marginTop: 12,
+        paddingVertical: 7,
+        paddingHorizontal: 10,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: '#D1D5DB',
+        backgroundColor: '#F3F4F6',
+    },
+    addFoodButtonText: {
+        color: '#4B5563',
+        fontSize: 12,
+        fontWeight: '500',
     },
 
     reviewbox: {
