@@ -18,6 +18,13 @@ export const styles = StyleSheet.create({
     height: "100%",
     resizeMode: "cover",
   },
+ 
+  errorText: {
+  color: "#DC2626",
+  fontSize: 14,
+  marginBottom: 12,
+  textAlign: "center",
+},
 
   formSide: {
     width: 580,

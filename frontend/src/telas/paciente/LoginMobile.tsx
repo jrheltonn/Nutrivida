@@ -4,6 +4,7 @@ import Checkbox from "expo-checkbox";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
 import { router } from "expo-router";
+import { login } from "@/services/autenticacao";
 
 //imports usados:
 //npx expo install expo-checkbox
@@ -15,6 +16,8 @@ export default function LoginMobile() {
   const [senha, setSenha] = useState("");
   const [scale] = useState(() => new Animated.Value(1));
 
+  const [erro, setErro] = useState("");
+
   const fazerLoginDeTeste = () => {
     if (email.trim().toLowerCase() === "admin" && senha === "admin") {
       router.replace("/paciente/diario");
@@ -23,6 +26,32 @@ export default function LoginMobile() {
 
     Alert.alert("Acesso de teste", 'Use "admin" nos dois campos.');
   };
+
+
+  const fazerLogin = async () => {
+
+    if (email === 'admin' && senha === 'admin') {
+      router.replace('/paciente/diario' as any);
+      return;
+    }
+
+    try {
+      // Chamada real ao backend
+      const { acess_token } = await login({ email, senha });
+            
+      router.replace('/nutricionista/layoutbase' as any);
+    
+    } catch (e: any) {
+      setErro(
+        e instanceof TypeError
+        ? "Não foi possível conectar ao servidor."
+        : e.message
+      )
+    }
+
+  };  
+
+
 
   return (
     <View style={styles.screen}>
