@@ -41,7 +41,7 @@ export default function Cadastro() {
                 style={styles.input}
                 placeholder="Informe seu nome completo"
                 placeholderTextColor="#B3B3B3"
-                secureTextEntry
+                
               />
             </View>
 
@@ -71,7 +71,7 @@ export default function Cadastro() {
                 style={styles.input}
                 placeholder="Informe seu número de inscrição"
                 placeholderTextColor="#B3B3B3"
-                secureTextEntry
+                
               />
             </View>
 
