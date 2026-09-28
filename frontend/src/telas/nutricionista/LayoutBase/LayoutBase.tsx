@@ -112,7 +112,7 @@ export function LayoutBase() {
     return (
         
         <View style={styles.container}>
-            <Navbar page="dashboard"/>
+            <Navbar page="dashboard" pacienteSelecionado={false} />
             <View style={styles.header}>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.titulo}>Olá, Dra. Camila</Text>
@@ -134,6 +134,11 @@ export function LayoutBase() {
 
             <View style={styles.consultas}>
                 <Text style={styles.titulo}>Consultas de hoje</Text>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
                 <TouchableOpacity
                     onPress={() => router.push("/nutricionista/planoAlimentar")}
                     style={{
@@ -144,14 +149,63 @@ export function LayoutBase() {
                         paddingVertical: 8,
                         paddingHorizontal: 12,
                         borderRadius: 10,
-                        marginTop: 12,
-                        marginBottom: 4,
-                    }}
-                >
+                    }}>
                     <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
                         Teste: abrir plano alimentar
                     </Text>
+                    
                 </TouchableOpacity>
+                <TouchableOpacity
+                    onPress={() => router.push("/nutricionista/gradeCalendario")}
+                    style={{
+                        alignSelf: "flex-start",
+                        backgroundColor: "#F3F4F6",
+                        borderWidth: 1,
+                        borderColor: "#D1D5DB",
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 10,
+                    }}
+                    >
+                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
+                        Teste: abrir calendário
+                    </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    onPress={() => router.push("/nutricionista/novaConsultaTeste")}
+                    style={{
+                        alignSelf: "flex-start",
+                        backgroundColor: "#F3F4F6",
+                        borderWidth: 1,
+                        borderColor: "#D1D5DB",
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 10,
+                    }}
+                >
+                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
+                        Teste: nova consulta
+                    </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    onPress={() => router.push("/nutricionista/detalhesConsultaTeste")}
+                    style={{
+                        alignSelf: "flex-start",
+                        backgroundColor: "#F3F4F6",
+                        borderWidth: 1,
+                        borderColor: "#D1D5DB",
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 10,
+                    }}
+                >
+                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
+                        Teste: detalhes consulta
+                    </Text>
+                </TouchableOpacity>
+                </ScrollView>
                 <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={styles.lista}>
                     {consultas.map((consulta, index) => (
                         <View key={index} style={{ marginRight: 10 }}>
