@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react"
 import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, Pressable } from "react-native";    
 import { Navbar } from "../../../components/web/Navbar";
 import { styles } from "./styles";
+import { router } from "expo-router";
 
 const consultas = [
     {
@@ -91,7 +92,7 @@ const coresObjetivo: Record<string, string> = {
 export function LayoutBase() {
     // Estado para guardar a resposta do back
     const [mensagemBackend, setMensagemBackend] = useState("Conectando ao servidor...");
-
+    
     // Fazendo a requisicao assim que a tela abre
     useEffect(() => {
         const URL_BACKEND = 'http://192.168.1.2:3000/';
@@ -133,7 +134,24 @@ export function LayoutBase() {
 
             <View style={styles.consultas}>
                 <Text style={styles.titulo}>Consultas de hoje</Text>
-
+                <TouchableOpacity
+                    onPress={() => router.push("/nutricionista/planoAlimentar")}
+                    style={{
+                        alignSelf: "flex-start",
+                        backgroundColor: "#F3F4F6",
+                        borderWidth: 1,
+                        borderColor: "#D1D5DB",
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 10,
+                        marginTop: 12,
+                        marginBottom: 4,
+                    }}
+                >
+                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
+                        Teste: abrir plano alimentar
+                    </Text>
+                </TouchableOpacity>
                 <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={styles.lista}>
                     {consultas.map((consulta, index) => (
                         <View key={index} style={{ marginRight: 10 }}>
