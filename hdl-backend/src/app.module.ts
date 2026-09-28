@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { UsuarioModule } from './usuarios/usuario.module.js';
 import { AuthModule } from './usuarios/cadastro-login/auth/auth.module.js';
 import { ConsultaModule } from './consulta/consulta.module.js';
+import { AlimentoModule } from './alimento/alimento.module.js';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -21,7 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'hdl-backend', 
     }),
 
-    UsuarioModule, AuthModule, ConsultaModule,
+    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule
   ],
   controllers: [AppController],
   providers: [AppService],
