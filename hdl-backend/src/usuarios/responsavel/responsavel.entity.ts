@@ -1,4 +1,4 @@
-import { Usuario } from "../Usuario.js";
+import { Usuario } from "../usuario.entity.js";
 
 export class PerfilResponsavel {
     uuid: string;

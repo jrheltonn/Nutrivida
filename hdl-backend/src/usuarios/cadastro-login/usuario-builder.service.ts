@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PerfilNutricionista } from "../nutricionista/PerfilNutricionista.js";
 import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
-import { Usuario } from "../Usuario.js";
+import { Usuario } from "../usuario.entity.js";
 import { UsuarioDto } from "../UsuarioDto.js";
 import { v4 as uuidv4 } from 'uuid';
 
