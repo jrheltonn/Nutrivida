@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, Text, TextInput, View, Alert } from "react-
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginWeb.styles";
 import { router } from "expo-router";
+import { login } from "@/services/autenticacao";  //separei a logica da requisicao de singin eu um service
 
 export default function LoginWeb() {
   const loginScale = useRef(new Animated.Value(1)).current;
@@ -12,13 +13,11 @@ export default function LoginWeb() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
 
+  const [erro, setErro] = useState("");            
+
   // Função que conecta com o backend e faz a navegação
   const fazerLogin = async () => {
-    if (!email || !senha) {
-      Alert.alert("Aviso", "Preencha todos os campos!");
-      return;
-    }
-
+    
     // PLANO B:  caso o backend falhe
     if (email === 'admin' && senha === 'admin') {
       router.replace('/nutricionista/layoutbase' as any);
@@ -27,27 +26,18 @@ export default function LoginWeb() {
 
     try {
       // Chamada real ao backend
-      const resposta = await fetch('http://localhost:3000/usuarios/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, senha })
-      });
-
-      const dados = await resposta.json();
-
-      if (resposta.ok) {
+      const { acess_token } = await login({ email, senha });
         
-        router.replace('/nutricionista/layoutbase' as any);
-      } else {
-        
-        Alert.alert("Erro", dados.message || "Email ou senha inválidos.");
-      }
-    } catch (erro) {
-      console.error(erro);
-      Alert.alert("Erro", "Não foi possível conectar ao servidor.");
+      router.replace('/nutricionista/layoutbase' as any);
+
+    } catch (e: any) {
+      setErro(
+        e instanceof TypeError
+        ? "Não foi possível conectar ao servidor."
+        : e.message
+      )
     }
+
   };
 
   return (
@@ -90,6 +80,16 @@ export default function LoginWeb() {
                 />
               </View>
             </View>
+
+
+
+            {erro !== "" && (
+              <Text style={styles.errorText} accessibilityRole="alert"> 
+                {erro}
+              </Text> 
+            )}   
+
+
 
             <Pressable style={styles.forgotLink} onPress={() => {}}>
               <Text style={styles.forgotText}>Esqueceu a senha?</Text>
