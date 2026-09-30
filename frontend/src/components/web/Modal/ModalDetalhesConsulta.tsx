@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { webPointer } from '../../utils/plataforma';
+import { webPointer } from '../../../utils/plataforma';
 
 export interface Consulta {
   id: number;

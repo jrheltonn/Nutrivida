@@ -56,7 +56,7 @@ export default function LoginMobile() {
   return (
     <View style={styles.screen}>
       <Image
-        source={require("../../../assets/images/login-top.jpg")}
+        source={require("../../../../assets/images/login-top.jpg")}
         style={styles.topImage}
       />
 
@@ -65,7 +65,7 @@ export default function LoginMobile() {
         contentContainerStyle={styles.content}
       >
         <Image
-          source={require("../../../assets/images/logo-provisoria-login.png")}
+          source={require("../../../../assets/images/logo-provisoria-login.png")}
           style={styles.logo}
         />
 
