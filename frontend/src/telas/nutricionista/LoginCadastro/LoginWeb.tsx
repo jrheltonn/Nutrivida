@@ -44,7 +44,7 @@ export default function LoginWeb() {
     <View style={styles.screen}>
       <View style={styles.imageSide}>
         <Image
-          source={require("../../../assets/images/login-top.jpg")}
+          source={require("../../../../assets/images/login-top.jpg")}
           style={styles.image}
         />
       </View>

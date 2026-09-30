@@ -1,1 +1,1 @@
-export { default } from "../../telas/paciente/LoginMobile";
+export { default } from "../../telas/paciente/Login/LoginMobile";

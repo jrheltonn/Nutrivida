@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../../utils/plataforma';
-import { Consulta } from './ModalDetalhesConsulta';
+import { Consulta } from './Modal/ModalDetalhesConsulta';
 
 interface GradeCalendarioProps {
   onAoSelecionarConsulta?: (consulta: Consulta) => void;
