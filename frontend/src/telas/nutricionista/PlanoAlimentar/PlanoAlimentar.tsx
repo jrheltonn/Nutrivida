@@ -1,5 +1,4 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { Navbar } from "@/components/web/Navbar";
 import { BottomBar } from "@/components/web/planoAlimentar/BottomBar";
 import { FoodBank } from "@/components/web/planoAlimentar/FoodBank";
 import { MealBank } from "@/components/web/planoAlimentar/MealBank";
@@ -29,7 +28,6 @@ export function PlanoAlimentar() {
         <MealBank />
       </View>
       <BottomBar infoObj={objetivoTeste} infoPlano={planoTeste} />
-      <Navbar page="dieta" pacienteSelecionado={true} />
     </>
   );
 }
@@ -39,6 +37,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F5F5F5",
     flexDirection: "row",
-    gap: 200,
+    gap: 24,
   },
 });

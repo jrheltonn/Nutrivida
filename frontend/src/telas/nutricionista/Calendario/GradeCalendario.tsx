@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { webPointer } from '../../utils/plataforma';
-import { Consulta } from './Modal/ModalDetalhesConsulta';
+import { webPointer } from '../../../utils/plataforma';
+import { Consulta } from '../../../components/web/Modal/ModalDetalhesConsulta';
 
 interface GradeCalendarioProps {
   onAoSelecionarConsulta?: (consulta: Consulta) => void;
@@ -18,7 +18,7 @@ export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalenda
     { id: 4, titulo: 'Consulta - Pedro', paciente: 'Pedro Alves', horario: '11:00 - 12:00', data: '18/05/2026', tipo: 'Retorno', observacoes: 'Exame de bioimpedância agendado.', topOffset: 210, durationHeight: 70, cor: '#10b981', coluna: 3 },
     { id: 5, titulo: 'Bloqueado', paciente: 'Indisponível', horario: '09:00 - 10:30', data: '19/05/2026', tipo: 'Bloqueio de Agenda', status: 'Indisponível', observacoes: 'Reunião de equipa / Pessoal.', topOffset: 70, durationHeight: 105, cor: '#ef4444', coluna: 4 },
   ];
-
+  
   const renderCardConsulta = (item: Consulta) => (
     <TouchableOpacity 
       key={item.id}
@@ -38,6 +38,7 @@ export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalenda
   );
 
   return (
+    
     <View style={styles.calendarContainer}>
       <View style={styles.daysHeader}>
         <View style={styles.timeLabelSpace}><Text style={styles.gmtText}>GMT-3</Text></View>
