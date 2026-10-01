@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-
-import BarraLateral from '../../../components/web/BarraLateral';
-import GradeCalendario from '../../../components/web/GradeCalendario';
 import ModalNovaConsulta from '../../../components/web/Modal/ModalNovaConsulta';
 import ModalDetalhesConsulta, { Consulta } from '../../../components/web/Modal/ModalDetalhesConsulta';
 import { webPointer } from '../../../utils/plataforma';
+import GradeCalendario from './GradeCalendario';
 
 export default function TelaAgendaSemanal() {
   const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);
@@ -14,8 +12,6 @@ export default function TelaAgendaSemanal() {
 
   return (
     <View style={styles.container}>
-      <BarraLateral />
-
       <View style={styles.mainContent}>
         <View style={styles.header}>
           <View>
@@ -57,7 +53,6 @@ const styles = StyleSheet.create({
   container: { 
     flex: 1, 
     width: '100%', 
-    flexDirection: 'row', 
     backgroundColor: '#f9fafb' 
   },
   mainContent: { 
