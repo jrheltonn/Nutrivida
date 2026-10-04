@@ -1,13 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState } from "react";
 import { StyleSheet, Text, View, Pressable } from "react-native";
+import { fonts } from "@/styles/fonts";
 
 type AlimentoItemProps = {
     name: string;
-    onAdd?: () => void;
+    onSelecionarAlimento?: () => void;
 };
 
-export default function FoodItem({ name, onAdd }: AlimentoItemProps) {
+export default function FoodItem({ name, onSelecionarAlimento }: AlimentoItemProps) {
 
     return (
         <View style={styles.container}>
@@ -15,7 +15,7 @@ export default function FoodItem({ name, onAdd }: AlimentoItemProps) {
 
             <Pressable
                 style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                onPress={onAdd}
+                onPress={onSelecionarAlimento}
                 accessibilityRole="button"
                 accessibilityLabel={`Add${name}`}
             >
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 1,
         borderColor: '#6B7280',
-        borderRadius: 8,
+        borderRadius: 20,
         backgroundColor: '#fff',
         paddingHorizontal: '4%',
     },
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#6B7280',
         paddingRight: 12,
+        fontFamily: fonts.regular,
     },
 
 });
