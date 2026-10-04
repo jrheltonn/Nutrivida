@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { StyleSheet, TextInput, View, Pressable } from "react-native";
+import { fonts } from "@/styles/fonts";
 
 type SearchBarProps = {
     placeholder?: string;
@@ -47,9 +48,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 1,
         borderColor: '#ccc',
-        borderRadius: 8,
+        borderRadius: 20,
         backgroundColor: '#fff',
-        paddingHorizontal: '1%',
+        paddingHorizontal: '4%',
     },
 
     button: {
@@ -69,6 +70,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#000',
         paddingLeft: '1%',
+        fontFamily: fonts.regular,
     },
 
 });

@@ -2,14 +2,27 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native"; 
 import { SafeAreaView } from "react-native-safe-area-context";
-import SearchBar from "@/components/mobile/buscaDeAlimentos/searchBar";
-import FoodItem from "@/components/mobile/buscaDeAlimentos/foodItem";
+import SearchBar from "@/components/mobile/buscaDeAlimentos/SearchBar";
+import FoodItem from "@/components/mobile/buscaDeAlimentos/FoodItem";
 import Navabar from "@/components/mobile/Navbarmob";
+import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
+import { useState } from "react";
+import { fonts } from "@/styles/fonts";
 
 // mock de dados até a integração com a tabela TACO
-const foodsMock = ['Iogurte natural', 'Banana prata', 'Ovo cozido', 'Cenoura cozida', 'Macarrão', 'Castanha-de-caju', 'Manteiga sem sal', 'Arroz integral', 'Tofu'];
+const foodsMock: FoodDetails[] = [
+    {nome: 'Iogurte Natural', grupoAlimentar: 'Leite e derivados', proteina: 4.10, carboidrato: 1.9, gordura: 3, calorias: 51},
+    {nome: 'Banana prata', grupoAlimentar: 'Frutas e derivados', proteina: 1.30, carboidrato: 26, gordura: 0.1, calorias: 98},
+    {nome: 'Ovo cozido', grupoAlimentar: 'Ovos e derivados', proteina: 13.3, carboidrato: 0.6, gordura: 9.5, calorias: 146},
+    {nome: 'Cenoura cozida', grupoAlimentar: 'Verduras, hortaliças e derivados', proteina: 0.8, carboidrato: 6.7, gordura: 0.2, calorias: 30},
+    {nome: 'Arroz integral', grupoAlimentar: 'Cereais e derivados', proteina: 2.6, carboidrato: 25.8, gordura: 1, calorias: 124},
+]    
+
 
 export default function BuscaDeAlimentos() {
+const [alimentoSelecionado, setAlimentoSelecionado] = useState<FoodDetails | null>(null);
+const [isModalOpen, setIsModalOpen] = useState(false);
+
 
    const router = useRouter();
    
@@ -39,10 +52,16 @@ export default function BuscaDeAlimentos() {
 
             <View style={styles.foodContainer}> 
                 {foodsMock.map((food) => (
-                <FoodItem key={food} name={food} onAdd={() => console.log(food)} />
+                    <FoodItem key={food.nome} name={food.nome} onSelecionarAlimento={() => {
+                            setAlimentoSelecionado(food);
+                            setIsModalOpen(true);
+                        }
+                    } />
 
                 ))}
             </View> 
+
+            <ModalAlimento visible={isModalOpen} food={alimentoSelecionado} onClose={() => setIsModalOpen(false)}/>
 
         </ScrollView>
 
@@ -83,7 +102,7 @@ const styles = StyleSheet.create({
         color: '#000000',
         fontSize: 24,
         fontWeight: 'bold',
-        fontFamily: 'Arial',
+        fontFamily: fonts.regular,
         marginLeft: 12,
     },
 
