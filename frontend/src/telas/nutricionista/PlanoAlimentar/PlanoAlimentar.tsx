@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F5F5F5",
     flexDirection: "row",
-    gap: 24,
+    gap: 100,
   },
 });

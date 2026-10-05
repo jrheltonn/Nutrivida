@@ -37,7 +37,7 @@ export function PageHeader({
 const styles = StyleSheet.create({
   //Utilizado no View que engloba o título e o subtitulo
   container: {
-    paddingHorizontal: 120,
+    paddingHorizontal: 64,
     paddingVertical: 30,
     justifyContent: "flex-start",
     alignItems: "flex-start",

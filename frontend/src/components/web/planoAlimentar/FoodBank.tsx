@@ -152,7 +152,7 @@ export function FoodBank() {
 const styles = StyleSheet.create({
   //Utilizado no View que engloba o título e o subtitulo
   container: {
-    paddingHorizontal: 120,
+    paddingHorizontal: 64,
     justifyContent: "flex-start",
     alignItems: "flex-start",
     backgroundColor: "#F5F5F5",

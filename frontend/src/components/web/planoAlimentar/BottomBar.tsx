@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     height: 82,
     position: "absolute",
     bottom: 0,
-    left: 90,
+    left: 0,
     right: 0,
 
     flexDirection: "row",

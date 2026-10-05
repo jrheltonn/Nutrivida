@@ -5,6 +5,7 @@ import { SectionHeaderRF } from "./SectionHeaderRF";
 import { MealHeader } from "./MealHeader";
 import { MealList } from "./MealList";
 import { MealSubtotal } from "./MealSubtotal";
+import { SeletorSemana } from "./SeletorSemana";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -46,6 +47,7 @@ export function MealBank() {
   return (
     <View style={styles.container}>
       <SectionHeaderRF />
+      <SeletorSemana />
       <View style={styles.mealsArea}>
         <ScrollView
           style={styles.container}
@@ -135,8 +137,8 @@ const styles = StyleSheet.create({
   },
   //Usado para determinar a área do scroll
   mealsArea: {
-    height: 526,
+    height: 477,
     overflow: "hidden",
-    marginTop: 20,
+    marginTop: 12,
   },
 });
