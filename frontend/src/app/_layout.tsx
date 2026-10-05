@@ -20,7 +20,7 @@ export default function RootLayout() {
     });
 
     return (
-        <Stack>
+        <Stack screenOptions={{headerShown: false}}>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
             <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
