@@ -3,18 +3,29 @@ import { ConsultaController } from './consulta.controller.js';
 import { ConsultaService } from './consulta.service.js';
 
 describe('ConsultaController', () => {
-  let controller: ConsultaController;
+    let controller: ConsultaController;
+    let consultaServiceMock: Partial<ConsultaService>
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [ConsultaController],
-      providers: [ConsultaService],
-    }).compile();
+    beforeEach(async () => {
+        consultaServiceMock = {};
 
-    controller = module.get<ConsultaController>(ConsultaController);
-  });
+        const module: TestingModule = await Test.createTestingModule({
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+            controllers: [ConsultaController],
+            providers: [
+                {
+                    provide: ConsultaService,
+                    useValue: consultaServiceMock    
+                }
+                
+            ],
+        
+        }).compile();
+
+        controller = module.get<ConsultaController>(ConsultaController);
+    });
+
+    it('consegue criar uma instancia de consulta controller', () => {
+        expect(controller).toBeDefined();
+    });
 });
