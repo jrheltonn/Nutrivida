@@ -6,6 +6,7 @@ import { MealHeader } from "./MealHeader";
 import { MealList } from "./MealList";
 import { MealSubtotal } from "./MealSubtotal";
 import { SeletorSemana } from "./SeletorSemana";
+import { FoodSubstituteModal } from "./substituicaoPop/FoodSubstituteModal";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -18,6 +19,17 @@ type Alimentoref = {
 };
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
 export function MealBank() {
+  //Flag
+  const [alimentoSelecionado, setAlimentoSelecionado] =
+    useState<Alimentoref | null>(null);
+  function abrirSubstitutos(alimento: Alimentoref) {
+    // Lógica para abrir os substitutos do alimento(pop up)
+    setAlimentoSelecionado(alimento);
+  }
+  function fecharSubstitutos() {
+    // Lógica para fechar os substitutos do alimento(pop up)
+    setAlimentoSelecionado(null);
+  }
   const alimentosTeste: Alimentoref[] = [
     {
       id: 0,
@@ -59,7 +71,10 @@ export function MealBank() {
               nomeRef="Café da Manhã"
               imgPath={require("../../../../assets/images/flat-white.png")}
             />
-            <MealList alimentos={alimentosTeste} />
+            <MealList
+              alimentos={alimentosTeste}
+              abrirSubstitutos={abrirSubstitutos}
+            />
             <MealSubtotal
               kcal={659}
               proteina={57.5}
@@ -72,7 +87,10 @@ export function MealBank() {
               nomeRef="Almoço"
               imgPath={require("../../../../assets/images/chicken-biryani.png")}
             />
-            <MealList alimentos={alimentosTeste} />
+            <MealList
+              alimentos={alimentosTeste}
+              abrirSubstitutos={abrirSubstitutos}
+            />
             <MealSubtotal
               kcal={659}
               proteina={57.5}
@@ -85,7 +103,10 @@ export function MealBank() {
               nomeRef="Lanche da tarde"
               imgPath={require("../../../../assets/images/bread.png")}
             />
-            <MealList alimentos={alimentosTeste} />
+            <MealList
+              alimentos={alimentosTeste}
+              abrirSubstitutos={abrirSubstitutos}
+            />
             <MealSubtotal
               kcal={659}
               proteina={57.5}
@@ -98,7 +119,10 @@ export function MealBank() {
               nomeRef="Jantar"
               imgPath={require("../../../../assets/images/red-soup.png")}
             />
-            <MealList alimentos={alimentosTeste} />
+            <MealList
+              alimentos={alimentosTeste}
+              abrirSubstitutos={abrirSubstitutos}
+            />
             <MealSubtotal
               kcal={659}
               proteina={57.5}
@@ -111,7 +135,10 @@ export function MealBank() {
               nomeRef="Extra"
               imgPath={require("../../../../assets/images/cereal-bar.png")}
             />
-            <MealList alimentos={alimentosTeste} />
+            <MealList
+              alimentos={alimentosTeste}
+              abrirSubstitutos={abrirSubstitutos}
+            />
             <MealSubtotal
               kcal={659}
               proteina={57.5}
@@ -121,6 +148,11 @@ export function MealBank() {
           </View>
         </ScrollView>
       </View>
+      <FoodSubstituteModal
+        visible={alimentoSelecionado !== null}
+        alimento={alimentoSelecionado}
+        onClose={fecharSubstitutos}
+      />
     </View>
   );
 }

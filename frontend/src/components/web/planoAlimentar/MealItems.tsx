@@ -3,6 +3,7 @@ import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
+import Octicons from "@expo/vector-icons/Octicons";
 import {
   useFonts,
   Inter_400Regular,
@@ -20,7 +21,13 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE ITEM SELECIONADO PARA A REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
-export function MealItems({ alimento }: { alimento: Alimentoref }) {
+export function MealItems({
+  alimento,
+  abrirSubstitutos,
+}: {
+  alimento: Alimentoref;
+  abrirSubstitutos: (alimento: Alimentoref) => void;
+}) {
   const [quantidade, setQuantidade] = useState("");
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -53,6 +60,9 @@ export function MealItems({ alimento }: { alimento: Alimentoref }) {
           />
           <Text style={styles.unidade}>g</Text>
         </View>
+        <Pressable onPress={() => abrirSubstitutos(alimento)}>
+          <Octicons name="arrow-switch" size={18} color="#7a879f" />
+        </Pressable>
         <Pressable>
           <Feather name="trash" size={18} color="#EF4444" />
         </Pressable>
@@ -70,7 +80,7 @@ const styles = StyleSheet.create({
     height: 60,
     flexDirection: "row",
     alignItems: "center",
-    gap: 180,
+    gap: 150,
   },
   conteiner_nutrientes: {
     marginLeft: 20,

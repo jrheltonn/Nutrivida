@@ -14,14 +14,24 @@ type Alimentoref = {
   gordura: number;
 };
 //-----------------------------------COMPONENTE TABELA DE ALIMENTOS SELECIONADOS PARA AQUELA REFEIÇÃO---------------------------------------------------------------------
-export function MealList({ alimentos }: { alimentos: Alimentoref[] }) {
+export function MealList({
+  alimentos,
+  abrirSubstitutos,
+}: {
+  alimentos: Alimentoref[];
+  abrirSubstitutos: (alimento: Alimentoref) => void;
+}) {
   if (alimentos.length === 0) {
     return null;
   }
   return (
     <View style={styles.lista}>
       {alimentos.map((alimento) => (
-        <MealItems key={alimento.id} alimento={alimento} />
+        <MealItems
+          key={alimento.id}
+          alimento={alimento}
+          abrirSubstitutos={abrirSubstitutos}
+        />
       ))}
     </View>
   );
