@@ -31,37 +31,34 @@ export function FoodItem({ alimento }: { alimento: Alimento }) {
     return null;
   }
   return (
-    <View style={styles.container}>
-      <View>
-        <Text style={styles.text_alimento}>{alimento.nome}</Text>
-        <View style={styles.container_macro}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
-          <AntDesign
-            name="line"
-            size={10}
-            color="#E2E8F0"
-            style={{ transform: [{ rotate: "90deg" }] }}
-          />
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#F43F5E" />
-            <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
-          </View>
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#3B82F6" />
-            <Text style={styles.text_macro}>C: {alimento.carboidrato}g</Text>
-          </View>
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#EAB308" />
-            <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+    <Pressable>
+      <View style={styles.container}>
+        <View>
+          <Text style={styles.text_alimento}>{alimento.nome}</Text>
+          <View style={styles.container_macro}>
+            <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
+            <AntDesign
+              name="line"
+              size={10}
+              color="#E2E8F0"
+              style={{ transform: [{ rotate: "90deg" }] }}
+            />
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#F43F5E" />
+              <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
+            </View>
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#3B82F6" />
+              <Text style={styles.text_macro}>C: {alimento.carboidrato}g</Text>
+            </View>
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#EAB308" />
+              <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+            </View>
           </View>
         </View>
       </View>
-      <Pressable>
-        <View style={styles.circulo_add}>
-          <Ionicons name="add-outline" size={24} color="#10B981" />
-        </View>
-      </Pressable>
-    </View>
+    </Pressable>
   );
 }
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------

@@ -1,5 +1,5 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import React from "react";
 import { FoodItem } from "./FoodItem";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -15,18 +15,20 @@ type Alimento = {
 };
 //-----------------------------------------COMPONENTE TABELA DE ALIMENTAS MAIS USADOS PELO NUTRICIONISTA---------------------------------------------------------------------
 export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
-  const limite = 7;
-  const alimentosExibidos = alimentos
-    .sort((a, b) => b.usos - a.usos)
-    .slice(0, limite);
+  const alimentosExibidos = alimentos.sort((a, b) => b.usos - a.usos);
   if (alimentosExibidos.length === 0) {
     return null;
   }
   return (
     <View style={styles.lista}>
-      {alimentosExibidos.map((alimento) => (
-        <FoodItem key={alimento.id} alimento={alimento} />
-      ))}
+      <ScrollView
+        showsVerticalScrollIndicator={true}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {alimentosExibidos.map((alimento) => (
+          <FoodItem key={alimento.id} alimento={alimento} />
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -44,5 +46,9 @@ const styles = StyleSheet.create({
 
     backgroundColor: "#FFFFFF",
     overflow: "hidden",
+  },
+  scrollContent: {
+    flexGrow: 0,
+    maxHeight: 477,
   },
 });

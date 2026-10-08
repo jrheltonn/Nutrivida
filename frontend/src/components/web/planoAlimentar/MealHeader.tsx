@@ -6,13 +6,15 @@ import {
   Pressable,
   StyleSheet,
   ImageSourcePropType,
+  TextInput,
 } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import {
   useFonts,
   Inter_400Regular,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
+import AntDesign from "@expo/vector-icons/AntDesign";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //O tipo refeição indica qual a refeição e dá o path para a imagem da refeição
@@ -22,6 +24,7 @@ type Refeicao = {
 };
 //--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealHeader({ nomeRef, imgPath }: Refeicao) {
+  const [horario, setHorario] = useState("");
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_700Bold,
@@ -38,6 +41,17 @@ export function MealHeader({ nomeRef, imgPath }: Refeicao) {
           style={{ width: 35, height: 35, resizeMode: "contain" }}
         />
         <Text style={styles.refeicao}>{nomeRef}</Text>
+      </View>
+      <View style={styles.horarioContainer}>
+        <AntDesign name="clock-circle" size={16} color="#64748B" />
+        <TextInput
+          value={horario}
+          onChangeText={setHorario}
+          placeholder="--:--"
+          keyboardType="numeric"
+          maxLength={5}
+          style={styles.horarioInput}
+        />
       </View>
       <Pressable style={styles.botao}>
         <Image
@@ -59,14 +73,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderTopEndRadius: 12,
     borderTopStartRadius: 12,
-    gap: 250,
   },
   gap_refeicao: {
     gap: 15,
     flexDirection: "row",
     marginLeft: 20,
     alignItems: "center",
-    width: 200,
   },
   refeicao: {
     fontSize: 16,
@@ -84,5 +96,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    marginLeft: 140,
+  },
+  horarioContainer: {
+    width: 105,
+    height: 36,
+
+    flexDirection: "row",
+    alignItems: "center",
+
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 8,
+
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 10,
+    gap: 8,
+    marginLeft: 15,
+  },
+  horarioInput: {
+    flex: 1,
+    fontSize: 14,
+    color: "#1E293B",
+    padding: 0,
   },
 });
