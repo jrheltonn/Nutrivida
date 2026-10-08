@@ -35,23 +35,25 @@ export function MealHeader({ nomeRef, imgPath }: Refeicao) {
   }
   return (
     <View style={styles.conteiner}>
-      <View style={styles.gap_refeicao}>
-        <Image
-          source={imgPath}
-          style={{ width: 35, height: 35, resizeMode: "contain" }}
-        />
-        <Text style={styles.refeicao}>{nomeRef}</Text>
-      </View>
-      <View style={styles.horarioContainer}>
-        <AntDesign name="clock-circle" size={16} color="#64748B" />
-        <TextInput
-          value={horario}
-          onChangeText={setHorario}
-          placeholder="--:--"
-          keyboardType="numeric"
-          maxLength={5}
-          style={styles.horarioInput}
-        />
+      <View style={styles.conteiner_gap}>
+        <View style={styles.gap_refeicao}>
+          <Image
+            source={imgPath}
+            style={{ width: 35, height: 35, resizeMode: "contain" }}
+          />
+          <Text style={styles.refeicao}>{nomeRef}</Text>
+        </View>
+        <View style={styles.horarioContainer}>
+          <AntDesign name="clock-circle" size={16} color="#64748B" />
+          <TextInput
+            value={horario}
+            onChangeText={setHorario}
+            placeholder="--:--"
+            keyboardType="numeric"
+            maxLength={5}
+            style={styles.horarioInput}
+          />
+        </View>
       </View>
       <Pressable style={styles.botao}>
         <Image
@@ -73,6 +75,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderTopEndRadius: 12,
     borderTopStartRadius: 12,
+  },
+  conteiner_gap: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: 300,
   },
   gap_refeicao: {
     gap: 15,
@@ -96,7 +103,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    marginLeft: 140,
+    marginLeft: 160,
   },
   horarioContainer: {
     width: 105,
@@ -119,5 +126,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#1E293B",
     padding: 0,
+    ...({ outlineStyle: "none" } as any),
   },
 });
