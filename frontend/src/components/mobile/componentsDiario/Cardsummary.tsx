@@ -57,7 +57,8 @@ const styles = StyleSheet.create({
     cardbox: {
         backgroundColor: '#D8F3DC',
         minWidth: '80%',
-        marginLeft: 30,
+        marginLeft: 10,
+        marginRight: 20,
         borderRadius: 30,
         marginTop: 10,
         paddingVertical: 10,
