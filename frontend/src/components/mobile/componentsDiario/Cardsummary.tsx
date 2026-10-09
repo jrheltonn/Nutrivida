@@ -28,19 +28,19 @@ export default function Cardsummary({
                 {/* Bloco do P (Proteína) */}
                 <View style={styles.block}>
                     <Image source={require("@/assets/images/P.png")} style={{ width: 15, height: 15 }} />
-                    <Text>{protein}g</Text>
+                    <Text style={{marginLeft:2}}>{protein}g</Text>
                 </View>
 
                 {/* Bloco do C (Carboidrato) */}
                 <View style={styles.block}>
                     <Image source={require("@/assets/images/C.png")} style={{ width: 15, height: 15 }} />
-                    <Text>{carbs}g</Text>
+                    <Text style={{marginLeft:2}}>{carbs}g</Text>
                 </View>
 
                 {/* Bloco do L (Lipídios/Gordura) */}
                 <View style={styles.block}>
                     <Image source={require("@/assets/images/L.png")} style={{ width: 15, height: 15 }} />
-                    <Text>{lipids}g</Text>
+                    <Text style={{marginLeft:2}}>{lipids}g</Text>
                 </View>
 
             </View>
@@ -56,12 +56,12 @@ export default function Cardsummary({
 const styles = StyleSheet.create({
     cardbox: {
         backgroundColor: '#D8F3DC',
-        width: '75%',
+        minWidth: '80%',
         marginLeft: 30,
         borderRadius: 30,
         marginTop: 10,
         paddingVertical: 10,
-        paddingHorizontal:14,
+        paddingHorizontal:12,
         position: 'relative'
     },
 
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         color: "#000000",
         marginVertical: 4,
+        marginHorizontal: 12,
     },
 
 

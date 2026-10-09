@@ -2,8 +2,8 @@ import { View, ScrollView, Text, StyleSheet, TouchableOpacity } from "react-nati
 import {  useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import Cardsummary from "@/components/mobile/Cardsummary";
-import Card from "@/components/mobile/Card";
+import Cardsummary from "@/components/mobile/componentsDiario/Cardsummary";
+import Card from "@/components/mobile/componentsDiario/Card";
 import Navbar from "@/components/mobile/Navbarmob";
 
  
