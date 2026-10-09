@@ -47,15 +47,8 @@ export default function Diario() {
                     carbs={82}
                 />
 
-                <TouchableOpacity
-                    style={styles.addFoodButton}
-                    onPress={() => router.push("/paciente/BuscaDeAlimentos")}
-                    accessibilityRole="button"
-                    accessibilityLabel="Teste: buscar alimentos"
-                >
-                    <Ionicons name="search" size={16} color="#6B7280" />
-                    <Text style={styles.addFoodButtonText}>Teste: buscar alimentos</Text>
-                </TouchableOpacity>
+            
+            
 
                 {/*Cards das refeiçoes */}
                 <Card
