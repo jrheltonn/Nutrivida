@@ -27,22 +27,13 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         return result;
     }
 
-    async read(data: LoginDto | string): Promise<{}[]> { // vai ser usado apenas no inicio da sessao para montar o objeto usuario com o builder
+    async read(data: LoginDto): Promise<{}[]> { // vai ser usado apenas no inicio da sessao para montar o objeto usuario com o builder
         let result;
 
-        if (data instanceof LoginDto) {
-            result = await db.selectFrom('usuario')
+        result = await db.selectFrom('usuario')
                 .selectAll()
                 .where('email', '=', data.email)
                 .execute();
-        }
-
-        else {
-            result = await db.selectFrom('usuario')
-                .selectAll()
-                .where('uuid', '=', data)
-                .execute();
-        }
 
         return result;
     }
