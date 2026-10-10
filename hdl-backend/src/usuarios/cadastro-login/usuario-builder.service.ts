@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PerfilNutricionista } from "../nutricionista/PerfilNutricionista.js";
 import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
 import { Usuario } from "../usuario.entity.js";
-import { UsuarioDto } from "../UsuarioDto.js";
+import { UsuarioDto } from "../create-usuario.dto.js";
 import { v4 as uuidv4 } from 'uuid';
 
 // interface que utiliza o padrao de projeto builder para construir gradativamente um usuario.
@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 // TODO: terminar implementacao das funcoes para outros casos de usuario
 // TODO: implementar outra classe para construcao da sessao do usuario ao efetuar login
 // TODO (talvez...): com o desenvolvimento da interface, eh possivel que um factory seja necessario
+// TODO: agora, o builder deverah receber uma query pura do pg e transformar em um objeto
 
 // obs: so adicionei as promises para, mais tarde, fazer a verificacao de usuario no procedimento pai
 
@@ -57,5 +58,5 @@ export class UsuarioBuilderCadastro implements UsuarioBuilder {
     }
 }
 
-// export class UsuarioBuilderLogin implements UsuarioBuilder {}
+//export class UsuarioBuilderLogin implements UsuarioBuilder {}
 

@@ -1,7 +1,7 @@
 import { Documento } from "./documentos/Documento.js";
 import { PerfilNutricionista } from "./nutricionista/PerfilNutricionista.js";
 import { PerfilPaciente } from "./paciente/PerfilPaciente.js";
-import { PerfilResponsavel } from "./responsavel/PerfilResponsavel.js";
+import { PerfilResponsavel } from "./responsavel/responsavel.entity.js";
 
 // classe geral de modelo de usuario. Aqui, fiz uma composicao com os perfis para uma melhor adaptacao de caso de uso.
 
