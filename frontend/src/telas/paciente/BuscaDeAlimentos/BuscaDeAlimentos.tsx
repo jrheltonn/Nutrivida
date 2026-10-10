@@ -26,11 +26,14 @@ const [searchTerm,setSearchTerm] = useState('');
 console.log(searchTerm.length)
    const router = useRouter();
 
-   
+   function handleSearch(text:string ){
+       
+        setSearchTerm(text)
+   }
   
 
    const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
-   const data = searchTerm.length === 0 ?   foodsMock : filteredFoods
+   const data = searchTerm === null ?   foodsMock : filteredFoods
     return(
         <SafeAreaView
             style={styles.container}
@@ -53,7 +56,7 @@ console.log(searchTerm.length)
 
                 </View>
 
-            <SearchBar onSearch={(text) => setSearchTerm(text)} />
+            <SearchBar onSearch={handleSearch} />
 
             <View style={styles.foodContainer}> 
                 {data.map((food) => (

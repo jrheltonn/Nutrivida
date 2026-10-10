@@ -66,7 +66,7 @@ export default function Card({
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={toggleExpand} style={styles.chevronIcon}>
+        <TouchableOpacity onPress={toggleExpand} style={styles.chevronIcon} accessibilityLabel='Expandir card'>
 
           <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'}
             size={20} color={'#717680'} />
