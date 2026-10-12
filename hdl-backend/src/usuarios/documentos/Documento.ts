@@ -1,4 +1,4 @@
-import { Usuario } from "../Usuario.js";
+import { Usuario } from "../usuario.entity.js";
 import { TipoDocumento } from "./TipoDocumento.js";
 
 export class Documento {

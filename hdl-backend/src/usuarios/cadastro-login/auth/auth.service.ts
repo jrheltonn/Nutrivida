@@ -3,17 +3,18 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { CadastroDto } from './DTOs/cadastroDto.js';
 import { LoginDto } from './DTOs/LoginDto.js';
+import { CRUDUsuario } from '../crud-usuarios.service.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
-    constructor(private jwtService: JwtService) {}
+    constructor(private jwtService: JwtService, private crudUsuarioService: CRUDUsuario) {} 
 
     private mockDatabase: CadastroDto[] = [];
 
     async signup(data: CadastroDto) {
-        const userAlreadyExists = this.mockDatabase.find(u => u.email === data.email); //substituir por uma consulta real ao banco de dados dps
+        const userAlreadyExists = await this.crudUsuarioService.read(data);
 
-        if (userAlreadyExists) {
+        if (userAlreadyExists.length !== 0) {
             throw new UnauthorizedException('Usuário já cadastrado');
         }
 
@@ -21,7 +22,7 @@ export class AuthService {
 
         data.senha = hashedPassword;
 
-        this.mockDatabase.push(data); //subtituir por uma inserção real no banco de dados dps
+        this.crudUsuarioService.create(data);
 
         console.log('Banco de dados atual:', this.mockDatabase);
 

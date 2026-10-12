@@ -3,6 +3,7 @@ import { jwtConstants } from './constants.js';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { CRUDUsuario } from '../crud-usuarios.service.js';
 
 
 @Module({
@@ -13,7 +14,7 @@ import { AuthService } from './auth.service.js';
     signOptions: { expiresIn: '600s' }, // tempo de expiração do token
   })], 
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, CRUDUsuario],
   exports: [AuthService],
 })
 export class AuthModule {}
