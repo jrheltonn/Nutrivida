@@ -88,6 +88,13 @@ const coresObjetivo: Record<string, string> = {
     "Melhora na Performance": "#34d399", // Verde
 };
 
+export interface Usuario {
+    nome: string;
+    fotoPerfil: string;
+}
+
+const nutri: Usuario = {nome: 'Camila', fotoPerfil: require('frontend/assets/images/fotoNutri.png')}
+
 export function LayoutBase() {
     // Estado para guardar a resposta do back
     const [mensagemBackend, setMensagemBackend] = useState("Conectando ao servidor...");
@@ -121,7 +128,7 @@ export function LayoutBase() {
         <View style={styles.container}>
             <View style={styles.header}>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.titulo}>Olá, Dra. Camila</Text>
+                    <Text style={styles.titulo}>Olá, Dra. {nutri.nome}</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
                 
                     <Text style={{...styles.subtitulo, color: '#10b981', fontWeight: 'bold', marginTop: 5 }}>
@@ -134,7 +141,7 @@ export function LayoutBase() {
                         <Image source={require("../../../../assets/images/notificacao.png")} style={styles.notificacao} />
                     </TouchableOpacity>
                     
-                    <Image source={require("../../../../assets/images/user.png")} style={styles.user} />
+                    <Image source={nutri.fotoPerfil} style={styles.user} />
                 </View>
             </View>
 
@@ -186,7 +193,7 @@ export function LayoutBase() {
 
             <View style={styles.pacientes}>
                 <View style={styles.header}>
-                    <View style={{ flex: 1, marginTop: 10 }}>
+                    <View style={{ flex: 1 }}>
                         <Text style={styles.titulo}>Meus Pacientes</Text>
                         <Text style={styles.subtitulo}>Lista de acompanhamento ativo</Text>
                     </View>
@@ -210,7 +217,7 @@ export function LayoutBase() {
                 </View>
 
                 <View style={styles.listaPacientes}>
-                    <ScrollView showsVerticalScrollIndicator={true} style={{ marginTop: 10, height: 300 }} contentContainerStyle={{ paddingBottom: 20 }}>
+                    <ScrollView showsVerticalScrollIndicator={true} style={{ marginTop: 10, height: 350 }} contentContainerStyle={{ paddingBottom: 20 }}>
                         {pacientes.map((paciente, index) => (
                             <View key={index} style={styles.pacienteItem}>
                                 <View style={[styles.pacienteInfo, styles.colunaPaciente]}>
