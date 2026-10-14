@@ -1,0 +1,50 @@
+export type MetodoCalculo = "HarrisBenedict" | "MifflinStJeor";
+
+export interface GastoEnergetico {
+  uuid_paciente: string;
+  data_calculo: string;
+  peso_kg: number;
+  altura_cm: number;
+  idade_anos: number;
+  sexo_calculo: "M" | "F";
+  metodo: MetodoCalculo;
+  tmb_kcal: number;
+  nivel_atividade: string;
+  fator_atividade: number;
+  get_kcal: number;
+}
+
+const API = "http://localhost:3000/calculo";
+
+async function verificarResposta(response: Response) {
+  if (!response.ok) {
+    const erro = await response.json().catch(() => null);
+    throw new Error(erro?.message ?? "Erro ao processar gastos energéticos");
+  }
+
+  return response.json();
+}
+
+export async function calcularGastoEnergetico(
+  uuidPaciente: string
+): Promise<GastoEnergetico> {
+  const response = await fetch(`${API}/calcular/${uuidPaciente}`, {
+    method: "POST",
+  });
+
+  return verificarResposta(response);
+}
+
+export async function salvarGastoEnergetico(
+  dados: GastoEnergetico
+): Promise<GastoEnergetico> {
+  const response = await fetch(`${API}/salvar`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(dados),
+  });
+
+  return verificarResposta(response);
+}
