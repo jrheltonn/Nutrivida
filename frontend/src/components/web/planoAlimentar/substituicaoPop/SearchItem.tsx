@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
@@ -16,7 +17,7 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
-
+//--------------------------------------------------COMPONENTE ITEM DA PESQUISA DE SUBSTITUIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function SearchItem({ alimentoSub }: { alimentoSub: Alimentoref }) {
   const [adicionado, setAdicionado] = useState(false);
   const [fontsLoaded] = useFonts({
@@ -82,12 +83,14 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 14,
   },
+  //Estilização do texto do botão antes do item ser selecionado
   text_botao: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",
     fontWeight: 700,
     color: "#2fcb94",
   },
+  //Estilização do texto do botão do item selecionado
   text_botao_adicionado: {
     color: "#FFFFFF",
   },
@@ -126,12 +129,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 4,
   },
+  //Estilização do botão antes de ser selecionado
   botao: {
     gap: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
+  //Estilização do botão selecionado
   botao_adicionado: {
     backgroundColor: "#58D3AA",
     paddingHorizontal: 14,

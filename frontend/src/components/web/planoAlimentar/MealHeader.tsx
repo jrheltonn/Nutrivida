@@ -15,6 +15,7 @@ import {
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
 import AntDesign from "@expo/vector-icons/AntDesign";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //O tipo refeição indica qual a refeição e dá o path para a imagem da refeição
@@ -24,6 +25,7 @@ type Refeicao = {
 };
 //--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealHeader({ nomeRef, imgPath }: Refeicao) {
+  const [ativo, setAtivo] = useState(false);
   const [horario, setHorario] = useState("");
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -55,12 +57,21 @@ export function MealHeader({ nomeRef, imgPath }: Refeicao) {
           />
         </View>
       </View>
-      <Pressable style={styles.botao}>
-        <Image
-          source={require("../../../../assets/images/add.png")}
-          style={{ width: 16, height: 16 }}
-        />
-        <Text style={styles.text_botao}>Adicionar Alimento</Text>
+      <Pressable
+        style={[styles.botao, ativo && styles.botao_ativo]}
+        onPress={() => setAtivo((ativo) => !ativo)}
+      >
+        {ativo ? (
+          <MaterialIcons name="check-circle" size={16} color="white" />
+        ) : (
+          <Image
+            source={require("../../../../assets/images/add.png")}
+            style={{ width: 16, height: 16 }}
+          />
+        )}
+        <Text style={[styles.text_botao, ativo && styles.text_botao_ativo]}>
+          {ativo ? `Adicionando ao ${nomeRef}` : "Adicionar Alimento"}
+        </Text>
       </Pressable>
     </View>
   );
@@ -99,11 +110,24 @@ const styles = StyleSheet.create({
     fontWeight: 600,
     color: "#059669",
   },
+  text_botao_ativo: {
+    color: "#FFFFFF",
+  },
   botao: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    marginLeft: 160,
+    marginLeft: "auto",
+    marginRight: 12,
+
+    paddingHorizontal: 10,
+    height: 32,
+    borderRadius: 10,
+
+    flexShrink: 0,
+  },
+  botao_ativo: {
+    backgroundColor: "#148c56",
   },
   horarioContainer: {
     width: 105,

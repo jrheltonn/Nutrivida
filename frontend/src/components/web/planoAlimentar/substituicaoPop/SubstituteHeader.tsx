@@ -1,11 +1,14 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import React from "react";
 import Feather from "@expo/vector-icons/Feather";
 
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//Recebe a função para fechar o pop up
 type Props = {
   onClose: () => void;
 };
-
+//--------------------------------------------------COMPONENTE HEADER DO POP UP DE SUSBSTITUIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function SubstituteHeader({ onClose }: Props) {
   return (
     <View style={styles.container}>

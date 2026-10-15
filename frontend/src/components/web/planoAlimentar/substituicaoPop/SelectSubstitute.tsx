@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Pressable, StyleSheet, TextInput } from "react-native";
 import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
@@ -18,6 +19,7 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+//--------------------------------------------------COMPONENTE LINHA QUE MOSTRA O SUBSTITUTO ESCOLHIDO(NUTRICIONISTA)---------------------------------------------------------------------
 export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
   const [quantidade, setQuantidade] = useState("");
   const [fontsLoaded] = useFonts({
@@ -86,19 +88,23 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 14,
   },
+  //Conteiner que agrupa o Textinput e o botão de remover
   conteiner_crud: {
     flexDirection: "row",
     alignItems: "center",
     gap: 20,
   },
+  //Conteiner do botao de excluir
   conteiner_botao: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
+  //Deetermina o tamanho do view
   container_info: {
     width: 485,
   },
+  //Container que agrupa o TEXTINPUT + text
   inputContainer: {
     width: 80,
     height: 36,
@@ -113,6 +119,7 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 10,
   },
+  //Estilização do Teextinput
   input: {
     flex: 1,
     fontSize: 14,
@@ -124,7 +131,7 @@ const styles = StyleSheet.create({
     padding: 0,
     ...({ outlineStyle: "none" } as any),
   },
-
+  //Estilização do texto da unidade
   unidade: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",
@@ -158,6 +165,7 @@ const styles = StyleSheet.create({
     fontWeight: "regular",
     color: "#64748B",
   },
+  //Estilização do texto do botão de remover
   text_remover: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",

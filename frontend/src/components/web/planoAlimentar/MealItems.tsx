@@ -9,6 +9,7 @@ import {
   Inter_400Regular,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
+import { RegisteredSubstitutes } from "./substituicaoPop/RegisteredSubstitutes";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -38,35 +39,49 @@ export function MealItems({
     return null;
   }
   return (
-    <View style={styles.conteiner}>
-      <View style={styles.container_junta}>
-        <Text style={styles.text_nome}>{alimento.nome}</Text>
-        <View style={styles.conteiner_nutrientes}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+    <View style={styles.conteiner_subs}>
+      <View style={styles.conteiner}>
+        <View style={styles.container_junta}>
+          <Text style={styles.text_nome}>{alimento.nome}</Text>
+          <View style={styles.conteiner_nutrientes}>
+            <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+          </View>
+        </View>
+        <View style={styles.conteiner_crud}>
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              value={quantidade}
+              onChangeText={setQuantidade}
+            />
+            <Text style={styles.unidade}>g</Text>
+          </View>
+          <Pressable onPress={() => abrirSubstitutos(alimento)}>
+            <Octicons name="arrow-switch" size={18} color="#7a879f" />
+          </Pressable>
+          <Pressable>
+            <Feather name="trash" size={18} color="#EF4444" />
+          </Pressable>
         </View>
       </View>
-      <View style={styles.conteiner_crud}>
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            value={quantidade}
-            onChangeText={setQuantidade}
-          />
-          <Text style={styles.unidade}>g</Text>
-        </View>
-        <Pressable onPress={() => abrirSubstitutos(alimento)}>
-          <Octicons name="arrow-switch" size={18} color="#7a879f" />
-        </Pressable>
-        <Pressable>
-          <Feather name="trash" size={18} color="#EF4444" />
-        </Pressable>
-      </View>
+      <RegisteredSubstitutes
+        substitutos={[
+          { id: 1, nome: "Batata doce", gramas: 100 },
+          { id: 2, nome: "Mandioca", gramas: 80 },
+          { id: 3, nome: "Batata doce", gramas: 100 },
+          { id: 4, nome: "Mandioca", gramas: 80 },
+          { id: 5, nome: "Batata doce", gramas: 100 },
+          { id: 6, nome: "Mandioca", gramas: 80 },
+          { id: 7, nome: "Batata doce", gramas: 100 },
+          { id: 8, nome: "Mandioca", gramas: 80 },
+        ]}
+      />
     </View>
   );
 }
@@ -74,13 +89,18 @@ export function MealItems({
 const styles = StyleSheet.create({
   conteiner: {
     backgroundColor: "white",
-    borderColor: "#E2E8F0",
-    borderWidth: 1,
+
     width: 640,
     height: 60,
     flexDirection: "row",
     alignItems: "center",
     gap: 150,
+  },
+  conteiner_subs: {
+    width: 640,
+    flexDirection: "column",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
   conteiner_nutrientes: {
     marginLeft: 20,

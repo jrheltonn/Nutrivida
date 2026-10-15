@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import {
   View,
   Text,
@@ -13,7 +14,8 @@ import { AllBottoms } from "./AllBottoms";
 import { SearchList } from "./SearchList";
 import { SelectList } from "./SelectList";
 import Entypo from "@expo/vector-icons/Entypo";
-
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
   id: number;
   nome: string;
@@ -22,11 +24,13 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+//Indica se o modal está visivel,função para fechar o pop up e qual alimento estamos nos referindo
 type Props = {
   alimento: Alimentoref | null;
   visible: boolean;
   onClose: () => void;
 };
+//--------------------------------------------------COMPONENTE POP UP SUBSTITUTOS(NUTRICIONISTA)---------------------------------------------------------------------
 export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
   const alimentosTeste: Alimentoref[] = [
     {
@@ -136,14 +140,16 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
     </Modal>
   );
 }
+//--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
 const styles = StyleSheet.create({
+  //Overlay para deixar o fundo desfocado
   overlay: {
     flex: 1,
     backgroundColor: "rgba(15, 23, 42, 0.45)",
     justifyContent: "center",
     alignItems: "center",
   },
-
+  //Container que une o que ta presente no modal
   modalContainer: {
     width: "80%",
     maxWidth: 850,
@@ -162,12 +168,15 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 8,
   },
+  //Estilização do conteúdo do scroll
   scrollContent: {
     paddingBottom: 10,
   },
+  //Define como o scroll cresce
   scroll: {
     flex: 1,
   },
+  //Estilização do botão de adicionar
   botao_adiciona: {
     flexDirection: "row",
     alignItems: "center",
@@ -178,6 +187,7 @@ const styles = StyleSheet.create({
     height: 32,
     width: 160,
   },
+  //Estilização do botão de cancelar
   botao_cancelar: {
     flexDirection: "row",
     alignItems: "center",
@@ -188,18 +198,21 @@ const styles = StyleSheet.create({
     height: 32,
     width: 80,
   },
+  //Container que agrupa os botões
   container_botao: {
     flexDirection: "row",
     gap: 10,
     marginTop: 10,
     marginLeft: 32,
   },
+  //Estilização do texto do botão de adicionar
   text_botao: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",
     fontWeight: 600,
     color: "white",
   },
+  //Estilização do texto do botão de cancelar
   text_botao_cancel: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",

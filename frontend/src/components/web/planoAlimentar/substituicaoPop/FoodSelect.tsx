@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, Image } from "react-native";
 import React from "react";
 import Entypo from "@expo/vector-icons/Entypo";
@@ -7,6 +8,8 @@ import {
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
 
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
   id: number;
   nome: string;
@@ -15,9 +18,11 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+//Indica que o alimento ou null
 type Props = {
   alimento: Alimentoref | null;
 };
+//--------------------------------------------------COMPONENTE INDICA O ALIMENTO QUE QUEREMOS SUBSTITUIR(NUTRICIONISTA)---------------------------------------------------------------------
 export function FoodSelect({ alimento }: Props) {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -76,6 +81,7 @@ export function FoodSelect({ alimento }: Props) {
 }
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
 const styles = StyleSheet.create({
+  //Conteiner que engloba todos os elementos
   conteiner: {
     backgroundColor: "#f4faf8",
     borderColor: "#c2cac7",
@@ -85,6 +91,7 @@ const styles = StyleSheet.create({
     marginLeft: 32,
     borderRadius: 10,
   },
+  //Circulo que engloba a imagem
   conteiner_circulo: {
     marginTop: 10,
     width: 90,
@@ -95,13 +102,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginLeft: 20,
   },
+  //Container que engloba o nome do alimento,kcal e macronutrientes
   conteiner_info: {
     marginTop: 20,
     marginLeft: 20,
   },
+  //Container para deixar tudo na mesma linha
   conteiner_simples: {
     flexDirection: "row",
   },
+  //Container que engloba as informações nutricionais do alimento
   conteiner_dados: {
     alignItems: "center",
     justifyContent: "center",
@@ -113,25 +123,28 @@ const styles = StyleSheet.create({
     minWidth: 80,
     height: 30,
   },
+  //Engloba todos os containers de dados
   conteiner_nutrientes: {
     marginTop: 8,
     gap: 20,
     flexDirection: "row",
     alignItems: "center",
   },
+  //Elemento visual ao lado das macro
   ponto: {
     width: 9,
     height: 9,
     borderRadius: "100%",
   },
+  //Variação de cor do ponto
   pontoProteina: {
     backgroundColor: "#F43F5E",
   },
-
+  //Variação de cor do ponto
   pontoCarboidrato: {
     backgroundColor: "#3B82F6",
   },
-
+  //Variação de cor do ponto
   pontoGordura: {
     backgroundColor: "#EAB308",
   },
@@ -144,12 +157,14 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginLeft: 20,
   },
+  //Estilização do nome do alimento
   text_nome: {
     fontSize: 16,
     fontFamily: "Inter_400Regular",
     fontWeight: 700,
     color: "#1E293B",
   },
+  //Estilização do subtítulo
   text_subtitulo: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",
@@ -157,19 +172,21 @@ const styles = StyleSheet.create({
     color: "#babfc7",
     marginTop: 2,
   },
+  //Estilização do texto de kcal
   text_kcal: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",
     fontWeight: "bold",
     color: "#37b985",
   },
+  //Estilização do texto de macros
   text_macro: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",
     fontWeight: 400,
     color: "#64748B",
   },
-
+  //Estilização do texto da unidade
   unidade: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",

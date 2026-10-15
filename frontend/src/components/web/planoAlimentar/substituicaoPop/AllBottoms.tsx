@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
 import {
@@ -7,11 +8,23 @@ import {
 } from "@expo-google-fonts/inter";
 import { CheckBottom } from "./CheckBottom";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
+import { AdicionarManualmente } from "./adicionarManualmente";
 
+//--------------------------------------------------COMPONENTE DE TODOS OS BOTÕES(Cheacks + pesquisa) POP UP SUBSTITUTOS(NUTRICIONISTA)---------------------------------------------------------------------
 export function AllBottoms() {
   const [carboidratoAtivo, setCarboidratoAtivo] = useState(false);
   const [proteinaAtiva, setProteinaAtiva] = useState(false);
   const [gorduraAtiva, setGorduraAtiva] = useState(false);
+  //Flag
+  const [adicionarManualmente, setAdicionarManualmente] = useState(false);
+  function abrirManualmente() {
+    // Lógica para abrir adicionar alimentos substitutos manualmente(pop up)
+    setAdicionarManualmente(true);
+  }
+  function fecharSubstitutos() {
+    // Lógica para fechar adicionar alimentos substitutos manualmente(pop up)
+    setAdicionarManualmente(false);
+  }
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_700Bold,
@@ -45,25 +58,32 @@ export function AllBottoms() {
           <EvilIcons name="search" size={26} color="white" />
           <Text style={styles.text_search}>Buscar alimentos</Text>
         </Pressable>
-        <Pressable style={styles.botao_manual}>
+        <Pressable style={styles.botao_manual} onPress={abrirManualmente}>
           <EvilIcons name="search" size={26} color="#03ba7f" />
           <Text style={styles.search_manual}>Buscar manualmente</Text>
         </Pressable>
       </View>
+      <AdicionarManualmente
+        visible={adicionarManualmente}
+        onClose={fecharSubstitutos}
+      />
     </View>
   );
 }
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
 const styles = StyleSheet.create({
+  //Container que agrupa todos os botões
   container: {
     marginTop: 10,
     paddingHorizontal: 32,
   },
+  //Conatiner que agrupa botões na mesma linha - check + pesquisa
   container_bottom: {
     gap: 15,
     flexDirection: "row",
     marginTop: 10,
   },
+  //Estilização do botão de pesquisa
   botao_search: {
     height: 42,
     width: 180,
@@ -74,6 +94,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 15,
   },
+  //Estilização do botão de pesquisa manual
   botao_manual: {
     height: 42,
     width: 210,
@@ -86,18 +107,21 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#03ba7f",
   },
+  //Estilização do texto da seção
   text: {
     fontSize: 13,
     fontFamily: "Inter_700Bold",
     fontWeight: 600,
     color: "#1E293B",
   },
+  //Estilização do texto do botão de pesquisa
   text_search: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",
     fontWeight: 600,
     color: "#FFFFFF",
   },
+  //Estilização do texto do botão de pesquisa manual
   search_manual: {
     fontSize: 14,
     fontFamily: "Inter_700Bold",

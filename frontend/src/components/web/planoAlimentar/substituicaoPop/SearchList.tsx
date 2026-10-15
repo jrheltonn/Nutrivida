@@ -1,3 +1,4 @@
+//--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import React from "react";
 import { SearchItem } from "./SearchItem";
@@ -12,6 +13,7 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+//--------------------------------------------------COMPONENTE QUE AGRUPA SUBSTITUTOS RECOMENDADOAS(NUTRICIONISTA)---------------------------------------------------------------------
 export function SearchList({ alimentos }: { alimentos: Alimentoref[] }) {
   if (alimentos.length === 0) {
     return null;
@@ -48,6 +50,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     overflow: "hidden",
   },
+  //Estilização do texto
   text: {
     fontSize: 13,
     fontFamily: "Inter_700Bold",
@@ -56,6 +59,7 @@ const styles = StyleSheet.create({
     marginLeft: 32,
     marginTop: 15,
   },
+  //Estilização do scroll
   scrollContent: {
     flexGrow: 0,
     maxHeight: 204,
