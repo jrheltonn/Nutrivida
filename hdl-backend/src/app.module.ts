@@ -7,7 +7,8 @@ import { UsuarioModule } from './usuarios/usuario.module.js';
 import { AuthModule } from './usuarios/cadastro-login/auth/auth.module.js';
 import { ConsultaModule } from './consulta/consulta.module.js';
 import { AlimentoModule } from './alimento/alimento.module.js';
-
+import { SupabaseModule } from './supabase/supabase.module.js';
+import { GastoEnergeticoModule } from './gasto-energetico/gasto-energetico.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -22,7 +23,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'hdl-backend', 
     }),
 
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule
+    SupabaseModule,
+    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule
   ],
   controllers: [AppController],
   providers: [AppService],

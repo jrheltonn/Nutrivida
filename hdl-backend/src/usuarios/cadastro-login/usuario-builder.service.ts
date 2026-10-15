@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PerfilNutricionista } from "../nutricionista/PerfilNutricionista.js";
 import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
-import { Usuario } from "../Usuario.js";
-import { UsuarioDto } from "../UsuarioDto.js";
-import { v4 as uuidv4 } from 'uuid';
+import { Usuario } from "../usuario.entity.js";
+import { LoginDto } from "./auth/DTOs/LoginDto.js";
+import { CRUDUsuario } from "./crud-usuarios.service.js";
 
 // interface que utiliza o padrao de projeto builder para construir gradativamente um usuario.
 // A principio, a interface terah duas classes de implementacao, uma para cadastro e outra para login.
@@ -14,34 +14,39 @@ import { v4 as uuidv4 } from 'uuid';
 // TODO: terminar implementacao das funcoes para outros casos de usuario
 // TODO: implementar outra classe para construcao da sessao do usuario ao efetuar login
 // TODO (talvez...): com o desenvolvimento da interface, eh possivel que um factory seja necessario
+// TODO: agora, o builder deverah receber uma query pura do pg e transformar em um objeto
 
 // obs: so adicionei as promises para, mais tarde, fazer a verificacao de usuario no procedimento pai
 
-interface UsuarioBuilder {
-    buildUsuario(usuarioDto: UsuarioDto): void;
-    buildNutricionista(crn: string): void;
-    buildPaciente(altura: number, peso: number): void;
-    buildResponsavel(usuario: Usuario): void;
-    getUsuario(): Usuario;
-}
-
 @Injectable()
-export class UsuarioBuilderCadastro implements UsuarioBuilder {
+export class UsuarioBuilder {
     // Vi uma demonstracao do padrao builder e eh sugerivel que, ao inves de usar metodos e atributos estaticos, criemos uma instancia
     // do builder, para controlar onde e quando a criacao de objetos serah feita
+    constructor(private crudUsuarioService: CRUDUsuario) {};
 
     private usuarioFinal: Usuario;
 
-    buildUsuario(usuarioDto: UsuarioDto){
-        let idUsuario:string = uuidv4(); // funcao para gerar um uuid v4 (aleatorio)
-        // obs: nao achei que fosse necessario criar uma interface soh para o uuidv4, provavelmente serah a unica versao utilizada
+    async buildUsuario(data: LoginDto) {
+        const result = await this.crudUsuarioService.read(data);
 
-        this.usuarioFinal = new Usuario(idUsuario, usuarioDto.nome, usuarioDto.email, usuarioDto.senha); // constructor para o usuario basico
+        try {
+            let queryObject = JSON.parse(JSON.stringify(result));
+            Object.assign(this.usuarioFinal, queryObject)
+
+        } catch (error) {
+            console.log('Houve algum erro ao construir o objeto do usuário');
+        }
     }
 
-    buildNutricionista(crn: string) {
-        const perfilNutri = new PerfilNutricionista(this.usuarioFinal.uuid, crn);
-        this.usuarioFinal.perfilNutricionista = perfilNutri;
+    async buildNutricionista() {
+        const result = await this.crudUsuarioService.readNutri(this.usuarioFinal.uuid);
+
+        try {
+            let queryObject = JSON.parse(JSON.stringify(result));
+            Object.assign(this.usuarioFinal.perfilNutricionista, queryObject)
+        } catch (error) {
+            console.log('Houve algum erro ao construir o objeto do nutricionista');
+        }
     }
 
     buildPaciente(altura: number, peso: number) {
@@ -55,7 +60,8 @@ export class UsuarioBuilderCadastro implements UsuarioBuilder {
     getUsuario(): Usuario {
         return this.usuarioFinal;
     }
+
 }
 
-// export class UsuarioBuilderLogin implements UsuarioBuilder {}
+
 

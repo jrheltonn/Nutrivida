@@ -1,0 +1,5 @@
+De acordo com as tarefas da Sprint atual, as alterações a seguir foram feitas :
+
+-Controle geral com o Banco de dados e a configuração do pool de conexões
+-Seed inicial da tabela de alimentos
+-Criação da tabela para armazenar os cálculos de Gastos Energéticos

@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { InsertResult } from 'kysely';
 
 export interface CRUDInterface <T, CreateDto = Partial<T>, UpdateDto = Partial<T>>{
-    create(data: CreateDto): Promise<T>;
-    read(id: string): Promise<T>;
-    update(id: string, data: UpdateDto): Promise<T>;
+    create(data: CreateDto): Promise<InsertResult[]>;
+    read(id: string | CreateDto): Promise<{}[]>;
+    update(id: string, data: UpdateDto): Promise<T> | Promise<boolean>;
     delete(id: string): Promise<void>;
 }
