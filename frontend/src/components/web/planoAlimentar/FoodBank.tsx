@@ -25,13 +25,18 @@ type Alimento = {
 //--------------------------------------------------COMPONENTE FOOD BANK COMPLETO---------------------------------------------------------------------
 export function FoodBank() {
   const [alimentos, setAlimentos] = useState<Alimento[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(true); //Para saber se esta carregando o bd
+  const [texto, setTexto] = useState(""); //Texto digitado no textFiled
   useEffect(() => {
     async function carregarAlimentos() {
       try {
+        //Ativa o carregamento - skeleton aparece
         setCarregando(true);
+        //Pega os alimentos do bd usando o service
         const dados = await buscarAlimentos();
+        //Espera 2 seg para mostrar o bd carregado
         await new Promise((resolve) => setTimeout(resolve, 2000));
+        //Formata a lista de alimentos(bd) do jeito que a gente quer
         const alimentosFormatados = dados.map((alimento) => ({
           id: alimento.id_alimento,
           nome: alimento.descricao,
@@ -40,16 +45,21 @@ export function FoodBank() {
           carboidrato: alimento.carboidratos_g,
           gordura: alimento.lipidios_g,
         }));
-
+        //Guarda a lista de alimentos formatados
         setAlimentos(alimentosFormatados);
       } catch (erro) {
         console.error("Erro ao carregar alimentos:", erro);
       } finally {
+        //Termina o carregamento
         setCarregando(false);
       }
     }
     carregarAlimentos();
   }, []);
+  //Filtrando os alimentos pela barra de pesquisa
+  const alimentosFiltrados = alimentos.filter((alimento) =>
+    alimento.nome.split(",")[0].toLowerCase().includes(texto.toLowerCase()),
+  );
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_700Bold,
@@ -60,11 +70,11 @@ export function FoodBank() {
   return (
     <View style={styles.container}>
       <SectionHeaderFoodB />
-      <Textfield />
+      <Textfield texto={texto} setTexto={setTexto} />
       {carregando ? (
         <SkeletonFoodBank />
       ) : (
-        <FrequentFoods alimentos={alimentos} />
+        <FrequentFoods alimentos={alimentosFiltrados} />
       )}
     </View>
   );
