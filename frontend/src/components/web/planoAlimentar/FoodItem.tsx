@@ -18,7 +18,6 @@ type Alimento = {
   proteina: number;
   carboidrato: number;
   gordura: number;
-  usos: number;
 };
 //--------------------------------------------------COMPONENTE ITEM DA TABELA DE RECOMENDAÇÃO(FOOD BANK)---------------------------------------------------------------------
 export function FoodItem({ alimento }: { alimento: Alimento }) {

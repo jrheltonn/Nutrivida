@@ -11,12 +11,10 @@ type Alimento = {
   proteina: number;
   carboidrato: number;
   gordura: number;
-  usos: number;
 };
 //-----------------------------------------COMPONENTE TABELA DE ALIMENTAS MAIS USADOS PELO NUTRICIONISTA---------------------------------------------------------------------
 export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
-  const alimentosExibidos = alimentos.sort((a, b) => b.usos - a.usos);
-  if (alimentosExibidos.length === 0) {
+  if (alimentos.length === 0) {
     return null;
   }
   return (
@@ -25,7 +23,7 @@ export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
         showsVerticalScrollIndicator={true}
         contentContainerStyle={styles.scrollContent}
       >
-        {alimentosExibidos.map((alimento) => (
+        {alimentos.map((alimento) => (
           <FoodItem key={alimento.id} alimento={alimento} />
         ))}
       </ScrollView>
