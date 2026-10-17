@@ -26,4 +26,5 @@ export class CadastroDto {
     })
     senha: string;
 
+    uuid: string;
 }
