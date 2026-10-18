@@ -1,5 +1,5 @@
-import { Usuario } from "../usuario.entity.js";
-import { TipoDocumento } from "./TipoDocumento.js";
+import { Usuario } from "../../usuarios/entities/usuario.entity.js";
+import { TipoDocumento } from "./tipo-documento.entity.js";
 
 export class Documento {
     private nutricionista: Usuario;

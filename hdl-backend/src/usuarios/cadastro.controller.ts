@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Render, Res } from '@nestjs/common';
-import { AuthService } from './auth/auth.service.js';
-import { CadastroNutricionistaDto } from './auth/DTOs/cadastroNutriDto.js';
+import { AuthService } from '../auth/auth.service.js';
+import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario

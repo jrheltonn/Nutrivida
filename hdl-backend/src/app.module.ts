@@ -4,7 +4,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsuarioModule } from './usuarios/usuario.module.js';
-import { AuthModule } from './usuarios/cadastro-login/auth/auth.module.js';
+import { AuthModule } from './auth/auth.module.js';
 import { ConsultaModule } from './consulta/consulta.module.js';
 import { AlimentoModule } from './alimento/alimento.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';

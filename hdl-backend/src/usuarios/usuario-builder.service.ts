@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { PerfilNutricionista } from "../nutricionista/PerfilNutricionista.js";
-import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
-import { Usuario } from "../usuario.entity.js";
-import { LoginDto } from "./auth/DTOs/LoginDto.js";
+import { PerfilPaciente } from "./entities/perfil-paciente.entity.js";
+import { Usuario } from "./entities/usuario.entity.js";
+import { LoginDto } from "../auth/DTOs/LoginDto.js";
 import { CRUDUsuario } from "./crud-usuarios.service.js";
 
 // interface que utiliza o padrao de projeto builder para construir gradativamente um usuario.

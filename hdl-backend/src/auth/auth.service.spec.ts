@@ -3,7 +3,7 @@ import { AuthService } from './auth.service.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UnauthorizedException } from '@nestjs/common';
-import { Usuario } from '../../usuario.entity.js';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 describe('AuthService', () => {
     let service: AuthService

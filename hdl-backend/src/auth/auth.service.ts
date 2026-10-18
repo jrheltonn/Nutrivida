@@ -2,10 +2,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './DTOs/LoginDto.js';
-import { CRUDUsuario } from '../crud-usuarios.service.js';
+import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { v4 as uuidv4 } from 'uuid';
-import { Usuario } from '../../usuario.entity.js';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
