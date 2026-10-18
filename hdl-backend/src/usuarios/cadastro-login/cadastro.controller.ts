@@ -15,7 +15,7 @@ export class CadastroController {
     @Post('nutricionista')
     async CadastroNutricionista(@Body() formData: CadastroNutricionistaDto) {
         //delega a funcao de autenticação para o authService, que é responsável por lidar com a lógica de autenticação e cadastro
-        const resultadoBase = await this.authService.signup(formData);
+        const resultadoBase = await this.authService.signupNutri(formData);
 
 
         console.log('CRN recebido:', formData.crn);

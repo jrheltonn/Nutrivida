@@ -19,11 +19,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     async create(data: CadastroDto): Promise<InsertResult[]>{ // vai ser usado apenas para criar o registro do novo usuario no banco de dados
         const result = await db.insertInto('usuario')
             .values({
-                uuid: uuidv4(),
+                uuid: data.uuid,
                 nome: data.nome,
                 email: data.email,
                 senha_hash: data.senha
             }).execute();
+
         return result;
     }
 
@@ -49,10 +50,10 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         })
     }
 
-    async createNutri(data: CadastroNutricionistaDto, usuario: Usuario): Promise<InsertResult[]> {
+    async createNutri(data: CadastroNutricionistaDto): Promise<InsertResult[]> {
         const result = await db.insertInto('nutricionista')
             .values({
-                uuid: usuario.uuid,
+                uuid: data.uuid,
                 crn: data.crn
             })
             .execute();
