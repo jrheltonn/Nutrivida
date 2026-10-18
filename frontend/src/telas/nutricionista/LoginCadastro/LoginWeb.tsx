@@ -13,6 +13,9 @@ export default function LoginWeb() {
   // Estados para guardar os dados digitados
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [nome, setNome] = useState("");
+  const [crn, setCrn] = useState("");
+  const [numeroInscricao, setNumeroInscricao] = useState("");
 
   const [erro, setErro] = useState("");            
 
@@ -36,8 +39,6 @@ export default function LoginWeb() {
         : e.message
       )
     }
-
-  };
 
   return (
     <View style={styles.screen}>
@@ -162,4 +163,5 @@ export default function LoginWeb() {
       </View>
     </View>
   );
+}
 }

@@ -3,11 +3,18 @@ import { Animated, Image, Pressable, Text, TextInput, View, } from "react-native
 import { LinearGradient } from "expo-linear-gradient";
 import Select from "react-select";
 import { styles, selectStyles } from "./Cadastro.styles";
-
+import axios from "axios";
+import { useState } from "react";
 //imports:
 //npm install react-select
 
 export default function Cadastro() {
+  const [nomeDigitado, setNomeDigitado] = useState("");
+  const [emailDigitado, setEmailDigitado] = useState("");
+  const [senhaDigitada, setSenhaDigitada] = useState("");
+  const [crnSelecionado, setCrnSelecionado] = useState("");
+  const [numeroInscricaoDigitado, setNumeroInscricaoDigitado] = useState("");
+
   const scale = useRef(new Animated.Value(1)).current;
 
   const options = [
@@ -15,6 +22,31 @@ export default function Cadastro() {
     { value: "crn2", label: "CRN 2" },
     { value: "crn3", label: "CRN 3" },
   ];
+
+  const fazerCadastroNutri = async () => {
+    try {
+      const dadosParaEnviar = {
+        nome: nomeDigitado,
+        email: emailDigitado,
+        senha: senhaDigitada,
+        crn: crnSelecionado,
+      };
+
+      const response = await axios.post('http://localhost:3000/cadastro/nutricionista', dadosParaEnviar);
+      console.log('Cadastro realizado com sucesso:', response.data);
+      alert("Nutricionista cadastrado com sucesso!");
+
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        console.error("Erro ao fazer cadastro:", error.response?.data);
+        const message = error.response?.data?.message;
+        alert(message ?? "Falha ao fazer cadastro.");
+      } else {
+        console.error("Erro desconhecido ao fazer cadastro:", error);
+        alert("Falha desconhecida ao fazer cadastro.");
+      }
+    }
+  };
 
   return (
     <View style={styles.screen}>
@@ -31,6 +63,10 @@ export default function Cadastro() {
                 style={styles.input}
                 placeholder="Informe seu e-mail"
                 placeholderTextColor="#B3B3B3"
+                value={emailDigitado}
+                onChangeText={setEmailDigitado}
+                autoCapitalize="none"
+                keyboardType="email-address"
               />
             </View>
 
@@ -41,7 +77,8 @@ export default function Cadastro() {
                 style={styles.input}
                 placeholder="Informe seu nome completo"
                 placeholderTextColor="#B3B3B3"
-                
+                value={nomeDigitado}
+                onChangeText={setNomeDigitado}
               />
             </View>
 
@@ -59,6 +96,7 @@ export default function Cadastro() {
                     ? document.body
                     : null
                 }
+                onChange={(option) => setCrnSelecionado(option?.value || "")}
               />
             </View>
 
@@ -71,6 +109,8 @@ export default function Cadastro() {
                 style={styles.input}
                 placeholder="Informe seu número de inscrição"
                 placeholderTextColor="#B3B3B3"
+                value={numeroInscricaoDigitado}
+                onChangeText={setNumeroInscricaoDigitado}
                 
               />
             </View>
@@ -83,10 +123,13 @@ export default function Cadastro() {
                 placeholder="Crie sua senha"
                 placeholderTextColor="#B3B3B3"
                 secureTextEntry
+                value={senhaDigitada}
+                onChangeText={setSenhaDigitada}
               />
             </View>
 
             <Pressable
+              onPress={fazerCadastroNutri}
               onPressIn={() =>
                 Animated.spring(scale, {
                   toValue: 0.98,
