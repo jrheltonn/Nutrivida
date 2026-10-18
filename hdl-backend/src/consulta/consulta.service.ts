@@ -62,6 +62,14 @@ export class ConsultaService {
       );
     }
 
+    findPacientesDoMedico(nutricionista: string): string[] {
+      const pacientes = this.consultas
+        .filter((c) => c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() && c.paciente)
+        .map((c) => c.paciente as string);
+
+      return [...new Set(pacientes)];
+    }
+
   update(id: string, updateConsultaDto: UpdateConsultaDto): Consulta {
     const index = this.consultas.findIndex((c) => c.id === id);
 

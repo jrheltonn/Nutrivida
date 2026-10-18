@@ -19,10 +19,15 @@ export class ConsultaController {
 
   @Get('nutricionista/:nutricionista')
   findByNutricionista(
-    @Param('medico') medico: string,
+    @Param('nutricionista') medico: string,
     @Query('data') data?: string,
   ) {
     return this.consultaService.findByNutricionistaNoDia(medico, data);
+  }
+
+  @Get('medico/:medico/pacientes')
+  findPacientes(@Param('nutricionista') medico: string) {
+    return this.consultaService.findPacientesDoMedico(medico);
   }
 
   @Get(':id')
