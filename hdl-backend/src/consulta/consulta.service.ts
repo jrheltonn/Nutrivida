@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
+import { randomUUID } from 'node:crypto';
 
 
 export interface Consulta {
@@ -8,7 +9,7 @@ export interface Consulta {
   paciente?: string;
   medico?: string;
   data?: Date;
-  status: 'agendada' | 'cancelada' | 'concluida';
+  status: string;
 }
 
 @Injectable()
@@ -16,17 +17,18 @@ export class ConsultaService {
 
   private consultas: Consulta[] = [];
 
-  create(createConsultaDto: CreateConsultaDto) {
+  create(createConsultaDto: CreateConsultaDto): Consulta {
+  const novaConsulta: Consulta = {
+    id: randomUUID(),
+    paciente: createConsultaDto.paciente,
+    medico: createConsultaDto.medico,
+    status: createConsultaDto.status,
+    data: new Date(createConsultaDto.data),
+  };
 
-    const novaConsulta: Consulta = {
-    id: Date.now().toString(),
-    ...createConsultaDto,
-    status: 'agendada',
-    };
-
-    this.consultas.push(novaConsulta);
-    return novaConsulta;
-  }
+  this.consultas.push(novaConsulta);
+  return novaConsulta;
+}
 
   findAll(): Consulta[] {
     return this.consultas;
@@ -52,6 +54,10 @@ export class ConsultaService {
     this.consultas[index] = {
       ...this.consultas[index],
       ...updateConsultaDto,
+      status: (updateConsultaDto.status as Consulta['status']) ?? this.consultas[index].status,
+      data: updateConsultaDto.data
+        ? new Date(updateConsultaDto.data)
+        : this.consultas[index].data,
     };
 
     return this.consultas[index];
