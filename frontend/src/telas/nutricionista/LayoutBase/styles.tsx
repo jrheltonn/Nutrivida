@@ -4,7 +4,6 @@ import { colors } from "../../../styles/colors";
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingLeft: 100,
         backgroundColor: colors.secondary,
         
     },
@@ -28,14 +27,15 @@ export const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: 18,
         paddingVertical: 16,
-        marginTop: 20,
-        marginBottom: 20,
+        marginTop: 10,
+        
         
     },
     iconsContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
+        marginBottom: 'auto',
     },
     notificacao: {
         width: 36,
@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
     },
     consultas: {
         marginTop: 20,
-        marginBottom: 20,
+        marginBottom: 5,
         paddingHorizontal: 18,
         paddingVertical: 16,
         width: '100%',
@@ -92,20 +92,24 @@ export const styles = StyleSheet.create({
 
 
     pacientes: {
-        marginTop: 20,
-        marginBottom: 20,
+        marginTop: 10,
+        marginBottom: 10,
         paddingHorizontal: 18,
         paddingVertical: 16,
         width: '100%',
         backgroundColor: "white",
         borderRadius: 8,
-        
+        alignSelf: 'center',
+        borderColor: '#d1d5db',
+        height: '100%'
     },
     cabecalhoPacientes: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: 16,
+        marginBottom: 0,
+        marginTop: 10,
+        marginLeft: 19,
     },
     tituloColuna: {
         fontSize: 16,
@@ -145,6 +149,8 @@ export const styles = StyleSheet.create({
     inputBusca: {
         padding: 8,
         marginLeft: 8,
+        width: '100%',
+        height: '100%'
     },
     botaoAdicionar: {
         backgroundColor: colors.primary,
@@ -159,7 +165,9 @@ export const styles = StyleSheet.create({
         fontWeight: "bold",
     },
     listaPacientes: {
-        marginTop: 16,
+        marginTop: 5,
+        marginLeft: 20,
+        marginRight: 10,
     },
     pacienteItem: {
         flexDirection: "row",

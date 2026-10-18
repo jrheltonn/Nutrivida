@@ -1,1 +1,1 @@
-export { default } from "../../telas/paciente/EsqueceuSenha";
+export { default } from "../../telas/paciente/Login/EsqueceuSenha";

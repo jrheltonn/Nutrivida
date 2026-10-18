@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react"
 import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, Pressable } from "react-native";    
-import { Navbar } from "../../../components/web/Navbar";
 import { styles } from "./styles";
 import { router } from "expo-router";
 
@@ -89,33 +88,47 @@ const coresObjetivo: Record<string, string> = {
     "Melhora na Performance": "#34d399", // Verde
 };
 
+export interface Usuario {
+    nome: string;
+    fotoPerfil: string;
+}
+
+const nutri: Usuario = {nome: 'Camila', fotoPerfil: require('frontend/assets/images/fotoNutri.png')}
+
 export function LayoutBase() {
     // Estado para guardar a resposta do back
     const [mensagemBackend, setMensagemBackend] = useState("Conectando ao servidor...");
     
     // Fazendo a requisicao assim que a tela abre
     useEffect(() => {
-        const URL_BACKEND = 'http://192.168.1.2:3000/';
+        const URL_BACKEND = 'http://localhost:3000';
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        fetch(URL_BACKEND)
-            .then(resposta => resposta.text())
-            .then(texto => {
+        fetch(URL_BACKEND, { signal: controller.signal })
+            .then(async resposta => {
+                const texto = await resposta.text();
                 setMensagemBackend(`Conexao OK: ${texto}`);
             })
             .catch(error => {
-                console.error("Erro na API:", error);
-                setMensagemBackend("Backend offline (Verifique o IP)");
+                if (error instanceof Error && error.name === 'AbortError') {
+                    setMensagemBackend('Backend offline (tempo limite excedido)');
+                } else {
+                    console.error('Erro na API:', error);
+                    setMensagemBackend('Backend offline (verifique o servidor)');
+                }
+            })
+            .finally(() => {
+                clearTimeout(timeoutId);
             });
-            
     }, []);
 
     return (
         
         <View style={styles.container}>
-            <Navbar page="dashboard" pacienteSelecionado={false} />
             <View style={styles.header}>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.titulo}>Olá, Dra. Camila</Text>
+                    <Text style={styles.titulo}>Olá, Dra. {nutri.nome}</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
                 
                     <Text style={{...styles.subtitulo, color: '#10b981', fontWeight: 'bold', marginTop: 5 }}>
@@ -128,7 +141,7 @@ export function LayoutBase() {
                         <Image source={require("../../../../assets/images/notificacao.png")} style={styles.notificacao} />
                     </TouchableOpacity>
                     
-                    <Image source={require("../../../../assets/images/user.png")} style={styles.user} />
+                    <Image source={nutri.fotoPerfil} style={styles.user} />
                 </View>
             </View>
 
@@ -155,56 +168,7 @@ export function LayoutBase() {
                     </Text>
                     
                 </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => router.push("/nutricionista/gradeCalendario")}
-                    style={{
-                        alignSelf: "flex-start",
-                        backgroundColor: "#F3F4F6",
-                        borderWidth: 1,
-                        borderColor: "#D1D5DB",
-                        paddingVertical: 8,
-                        paddingHorizontal: 12,
-                        borderRadius: 10,
-                    }}
-                    >
-                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
-                        Teste: abrir calendário
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    onPress={() => router.push("/nutricionista/novaConsultaTeste")}
-                    style={{
-                        alignSelf: "flex-start",
-                        backgroundColor: "#F3F4F6",
-                        borderWidth: 1,
-                        borderColor: "#D1D5DB",
-                        paddingVertical: 8,
-                        paddingHorizontal: 12,
-                        borderRadius: 10,
-                    }}
-                >
-                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
-                        Teste: nova consulta
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    onPress={() => router.push("/nutricionista/detalhesConsultaTeste")}
-                    style={{
-                        alignSelf: "flex-start",
-                        backgroundColor: "#F3F4F6",
-                        borderWidth: 1,
-                        borderColor: "#D1D5DB",
-                        paddingVertical: 8,
-                        paddingHorizontal: 12,
-                        borderRadius: 10,
-                    }}
-                >
-                    <Text style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}>
-                        Teste: detalhes consulta
-                    </Text>
-                </TouchableOpacity>
+               
                 </ScrollView>
                 <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={styles.lista}>
                     {consultas.map((consulta, index) => (
@@ -229,7 +193,7 @@ export function LayoutBase() {
 
             <View style={styles.pacientes}>
                 <View style={styles.header}>
-                    <View style={{ flex: 1, marginTop: 10 }}>
+                    <View style={{ flex: 1 }}>
                         <Text style={styles.titulo}>Meus Pacientes</Text>
                         <Text style={styles.subtitulo}>Lista de acompanhamento ativo</Text>
                     </View>
@@ -253,7 +217,7 @@ export function LayoutBase() {
                 </View>
 
                 <View style={styles.listaPacientes}>
-                    <ScrollView showsVerticalScrollIndicator={true} style={{ marginTop: 10, height: 300 }} contentContainerStyle={{ paddingBottom: 20 }}>
+                    <ScrollView showsVerticalScrollIndicator={true} style={{ marginTop: 10, height: 350 }} contentContainerStyle={{ paddingBottom: 20 }}>
                         {pacientes.map((paciente, index) => (
                             <View key={index} style={styles.pacienteItem}>
                                 <View style={[styles.pacienteInfo, styles.colunaPaciente]}>

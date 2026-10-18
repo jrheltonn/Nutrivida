@@ -1,11 +1,12 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Pressable, Image, StyleSheet, Animated } from "react-native";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
+import { router } from "expo-router";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Os tipos de páginas presentes no projeto
 type PaginaAtiva =
@@ -58,6 +59,18 @@ export function Navbar({
   const [ativo, setAtivo] = useState<PaginaAtiva>(page);
   //Indica a posição em que o quadrado verde claro deve estar
   const posicaoY = useRef(new Animated.Value(posicoes[page])).current;
+
+  useEffect(() => {
+    setAtivo(page);
+    Animated.spring(posicaoY, {
+      toValue: posicoes[page],
+      useNativeDriver: true,
+      damping: 13,
+      stiffness: 100,
+      mass: 0.8,
+    }).start();
+  }, [page, posicaoY]);
+
   return (
     <>
       <View style={styles.navbar}>
@@ -100,7 +113,10 @@ function Superior({
           />
           <Pressable
             style={styles.item}
-            onPress={() => mudarPagina("dashboard", setAtivo, posicaoY)}
+            onPress={() => {
+              mudarPagina("dashboard", setAtivo, posicaoY);
+              router.push("/nutricionista/layoutbase");
+            }}
           >
             <MaterialCommunityIcons
               name="grid"
@@ -110,7 +126,10 @@ function Superior({
           </Pressable>
           <Pressable
             style={styles.item}
-            onPress={() => mudarPagina("calendar", setAtivo, posicaoY)}
+            onPress={() => {
+              mudarPagina("calendar", setAtivo, posicaoY);
+              router.push("/nutricionista/gradeCalendario");
+            }}
           >
             <FontAwesome6
               name="calendar"
@@ -121,7 +140,10 @@ function Superior({
           <Pressable
             disabled={!pacienteSelecionado}
             style={styles.item}
-            onPress={() => mudarPagina("dieta", setAtivo, posicaoY)}
+            onPress={() => {
+              mudarPagina("dieta", setAtivo, posicaoY);
+              router.push("/nutricionista/planoAlimentar");
+            }}
           >
             <Image
               source={require("../../../assets/images/fork-and-knife.png")}
@@ -138,7 +160,10 @@ function Superior({
           </Pressable>
           <Pressable
             style={styles.item}
-            onPress={() => mudarPagina("mensagem", setAtivo, posicaoY)}
+            onPress={() => {
+              mudarPagina("mensagem", setAtivo, posicaoY);
+              //router.push("/nutricionista/mensagens");
+            }}
           >
             <Feather
               name="message-circle"
@@ -184,9 +209,8 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
 const styles = StyleSheet.create({
   //Barra completa vertical
   navbar: {
-    position: "absolute",
-    top: 0,
-    left: 0,
+    position: "relative",
+    width: 100,
     height: "100%",
     alignItems: "center",
     gap: 300,

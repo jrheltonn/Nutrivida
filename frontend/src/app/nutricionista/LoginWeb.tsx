@@ -1,1 +1,1 @@
-export { default } from "../../telas/nutricionista/LoginWeb";
+export { default } from "../../telas/nutricionista/LoginCadastro/LoginWeb";
