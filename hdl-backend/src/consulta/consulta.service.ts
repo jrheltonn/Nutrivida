@@ -44,6 +44,24 @@ export class ConsultaService {
       return consulta;
     }
 
+    findByNutricionistaNoDia(nutricionista: string, data?: string): Consulta[] {
+      const dia = data ? new Date(data) : new Date();
+
+      const inicio = new Date(dia);
+      inicio.setUTCHours(0, 0, 0, 0);
+
+      const fim = new Date(dia);
+      fim.setUTCHours(23, 59, 59, 999);
+
+      return this.consultas.filter(
+        (c) =>
+          c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() &&
+          c.data &&
+          c.data >= inicio &&
+          c.data <= fim,
+      );
+    }
+
   update(id: string, updateConsultaDto: UpdateConsultaDto): Consulta {
     const index = this.consultas.findIndex((c) => c.id === id);
 

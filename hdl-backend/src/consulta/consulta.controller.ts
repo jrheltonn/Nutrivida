@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ConsultaService } from './consulta.service.js';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
@@ -15,6 +15,14 @@ export class ConsultaController {
   @Get()
   findAll() {
     return this.consultaService.findAll();
+  }
+
+  @Get('nutricionista/:nutricionista')
+  findByNutricionista(
+    @Param('medico') medico: string,
+    @Query('data') data?: string,
+  ) {
+    return this.consultaService.findByNutricionistaNoDia(medico, data);
   }
 
   @Get(':id')
