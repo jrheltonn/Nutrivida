@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Injectable } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "./auth/DTOs/cadastroNutriDto.js";
 
-
+ 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
