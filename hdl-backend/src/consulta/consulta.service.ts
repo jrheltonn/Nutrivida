@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 export interface Consulta {
   id: string;
   paciente?: string;
-  medico?: string;
+  nutricionista?: string;
   data?: Date;
   status: string;
 }
@@ -21,7 +21,7 @@ export class ConsultaService {
   const novaConsulta: Consulta = {
     id: randomUUID(),
     paciente: createConsultaDto.paciente,
-    medico: createConsultaDto.medico,
+    nutricionista: createConsultaDto.nutricionista,
     status: createConsultaDto.status,
     data: new Date(createConsultaDto.data),
   };

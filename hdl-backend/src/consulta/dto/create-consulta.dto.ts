@@ -8,7 +8,7 @@ export class CreateConsultaDto {
     paciente: string;
 
     @IsString()
-    medico: string;
+    nutricionista: string;
 
     @IsDateString()
     data: string;
