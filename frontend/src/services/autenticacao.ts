@@ -1,3 +1,8 @@
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+
+const TOKEN_KEY = "nutrivida_access_token";
+
 export interface LoginCredentials {  
     email: string;
     senha: string;
@@ -8,6 +13,31 @@ export interface LoginResponse {
   message: string;
 }
 
+export async function salvarToken(token: string): Promise<void> {
+  if (Platform.OS === "web") {
+    localStorage.setItem(TOKEN_KEY, token);
+    return;
+  }
+
+  await SecureStore.setItemAsync(TOKEN_KEY, token);
+}
+
+export async function obterToken(): Promise<string | null> {
+  if (Platform.OS === "web") {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  return SecureStore.getItemAsync(TOKEN_KEY);
+}
+
+export async function removerToken(): Promise<void> {
+  if (Platform.OS === "web") {
+    localStorage.removeItem(TOKEN_KEY);
+    return;
+  }
+
+  await SecureStore.deleteItemAsync(TOKEN_KEY);
+}
 
 
 
@@ -26,4 +56,25 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
   }
 
   return response.json();
+}
+
+export async function fetchAutenticado(
+  url: string, 
+  options: RequestInit = {}): Promise<Response> {
+  const token = await obterToken();
+
+  const headers = new Headers(options.headers);
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(url, { ...options, headers });
+
+  if (response.status === 401) {
+    await removerToken();
+    throw new Error("Não autorizado. Faça login novamente.");
+  }
+
+  return response;
 }

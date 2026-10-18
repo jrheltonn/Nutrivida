@@ -1,32 +1,23 @@
 import React, { useState } from "react";
-import { Alert, Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
+import { Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import Checkbox from "expo-checkbox";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
 import { router } from "expo-router";
-import { login } from "@/services/autenticacao";
+import { useAuth } from "@/context/AuthContext";
 
 //imports usados:
 //npx expo install expo-checkbox
 //npx expo install expo-linear-gradient
 
 export default function LoginMobile() {
+  const { login } = useAuth();
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [scale] = useState(() => new Animated.Value(1));
 
   const [erro, setErro] = useState("");
-
-  const fazerLoginDeTeste = () => {
-    if (email.trim().toLowerCase() === "admin" && senha === "admin") {
-      router.replace("/paciente/diario");
-      return;
-    }
-
-    Alert.alert("Acesso de teste", 'Use "admin" nos dois campos.');
-  };
-
 
   const fazerLogin = async () => {
 
@@ -36,10 +27,8 @@ export default function LoginMobile() {
     }
 
     try {
-      // Chamada real ao backend
-      const { acess_token } = await login({ email, senha });
-            
-      router.replace('/nutricionista/layoutbase' as any);
+      await login({ email, senha });
+      router.replace("/paciente/diario");
     
     } catch (e: any) {
       setErro(
@@ -50,8 +39,6 @@ export default function LoginMobile() {
     }
 
   };  
-
-
 
   return (
     <View style={styles.screen}>
@@ -118,7 +105,7 @@ export default function LoginMobile() {
         </View>
 
         <Pressable
-          onPress={fazerLoginDeTeste}
+          onPress={fazerLogin}
           onPressIn={() =>
             Animated.spring(scale, {
               toValue: 0.98,

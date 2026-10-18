@@ -1,6 +1,7 @@
 // npx expo install @expo-google-fonts/outfit expo-font
 
 import { Stack } from "expo-router";
+import { AuthProvider } from "@/context/AuthContext";
 import {
     useFonts,
     Outfit_400Regular,
@@ -20,6 +21,7 @@ export default function RootLayout() {
     });
 
     return (
+      <AuthProvider>
         <Stack screenOptions={{headerShown: false}}>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
@@ -29,5 +31,6 @@ export default function RootLayout() {
             <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
             <Stack.Screen name="paciente/mensagens" options={{ headerShown: false }} />
         </Stack>
+      </AuthProvider>
     );
 }

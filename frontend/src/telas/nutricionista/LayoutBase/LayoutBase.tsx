@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react"
 import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, Pressable } from "react-native";    
 import { styles } from "./styles";
 import { router } from "expo-router";
+import { fetchAutenticado } from "@/services/autenticacao";
 
 const consultas = [
     {
@@ -98,7 +99,7 @@ export function LayoutBase() {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        fetch(URL_BACKEND, { signal: controller.signal })
+        fetchAutenticado(URL_BACKEND, { signal: controller.signal })
             .then(async resposta => {
                 const texto = await resposta.text();
                 setMensagemBackend(`Conexao OK: ${texto}`);

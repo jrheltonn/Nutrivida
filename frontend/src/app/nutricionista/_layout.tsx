@@ -1,6 +1,7 @@
 import { Slot, usePathname } from "expo-router";
 import { View, StyleSheet } from "react-native";
 import { Navbar } from "@/components/web/Navbar";
+import { useAuth } from "@/context/AuthContext";
 
 type PaginaAtiva =
   | "dashboard"
@@ -41,3 +42,5 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
+const { token, carregando } = useAuth();
