@@ -30,9 +30,10 @@ export default function Cadastro() {
         email: emailDigitado,
         senha: senhaDigitada,
         crn: crnSelecionado,
+        numeroInscricao: numeroInscricaoDigitado,
       };
 
-      const response = await axios.post('http://localhost:3000/cadastro/nutricionista', dadosParaEnviar);
+      const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
       console.log('Cadastro realizado com sucesso:', response.data);
       alert("Nutricionista cadastrado com sucesso!");
 

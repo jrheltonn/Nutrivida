@@ -42,7 +42,7 @@ export async function removerToken(): Promise<void> {
 
 
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch('http://localhost:3000/auth/signin', {
+  const response = await fetch('http://localhost:3000/auth/signin/nutricionista', {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

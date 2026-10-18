@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react"
-import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, Pressable } from "react-native";    
+import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, useWindowDimensions } from "react-native";
 import { styles } from "./styles";
 import { router } from "expo-router";
 import { fetchAutenticado } from "@/services/autenticacao";
@@ -90,6 +90,9 @@ const coresObjetivo: Record<string, string> = {
 };
 
 export function LayoutBase() {
+    const { width } = useWindowDimensions();
+    const isCompact = width < 900;
+
     // Estado para guardar a resposta do back
     const [mensagemBackend, setMensagemBackend] = useState("Conectando ao servidor...");
     
@@ -119,8 +122,8 @@ export function LayoutBase() {
 
     return (
         
-        <View style={styles.container}>
-            <View style={styles.header}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.dashboardContent} showsVerticalScrollIndicator={false}>
+            <View style={[styles.header, isCompact && styles.headerCompact]}>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.titulo}>Olá, Dra. Camila</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
@@ -130,7 +133,7 @@ export function LayoutBase() {
                     </Text>
                 </View>
 
-                <View style={styles.iconsContainer}>
+                <View style={[styles.iconsContainer, isCompact && styles.iconsContainerCompact]}>
                     <TouchableOpacity>
                         <Image source={require("../../../../assets/images/notificacao.png")} style={styles.notificacao} />
                     </TouchableOpacity>
@@ -166,8 +169,8 @@ export function LayoutBase() {
                 </ScrollView>
                 <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={styles.lista}>
                     {consultas.map((consulta, index) => (
-                        <View key={index} style={{ marginRight: 10 }}>
-                            <View style={[styles.cardHeader,
+                        <View key={index} style={styles.consultaItem}>
+                            <View style={[styles.cardHeader, isCompact && styles.cardHeaderCompact,
                                 index === 0 && styles.cardHeaderPrimeiro,
                             ]}>
                                 <View style={styles.statusContainer}>
@@ -186,16 +189,16 @@ export function LayoutBase() {
             </View>
 
             <View style={styles.pacientes}>
-                <View style={styles.header}>
+                <View style={[styles.pacientesHeader, isCompact && styles.pacientesHeaderCompact]}>
                     <View style={{ flex: 1, marginTop: 10 }}>
                         <Text style={styles.titulo}>Meus Pacientes</Text>
                         <Text style={styles.subtitulo}>Lista de acompanhamento ativo</Text>
                     </View>
-                    <View style={styles.campoBusca}>
+                    <View style={[styles.campoBusca, isCompact && styles.campoBuscaCompact]}>
                         <Image source={require("../../../../assets/images/lupa.png")} style={styles.lupa} />
                         <TextInput placeholder="Buscar paciente..." style={[styles.inputBusca, styles.subtitulo]} />
                     </View>
-                    <View style={styles.botaoAdicionar}>
+                    <View style={[styles.botaoAdicionar, isCompact && styles.botaoAdicionarCompact]}>
                         <TouchableOpacity>
                             <Text style={styles.textoBotaoAdicionar}>+ Adicionar Paciente</Text>
                         </TouchableOpacity>
@@ -203,15 +206,21 @@ export function LayoutBase() {
 
                 </View>
 
-                <View style={styles.cabecalhoPacientes}>
-                    <Text style={[styles.tituloColuna, styles.colunaPaciente]}>Paciente</Text>
-                    <Text style={[styles.tituloColuna, styles.colunaObjetivo]}>Objetivo</Text>
-                    <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>Última Consulta</Text>
-                    <Text style={[styles.tituloColuna, styles.colunaAcoes]}>Ações</Text>
-                </View>
+                <ScrollView
+                    horizontal={isCompact}
+                    showsHorizontalScrollIndicator={isCompact}
+                    contentContainerStyle={styles.tabelaScrollContent}
+                >
+                    <View style={isCompact ? styles.tabelaPacientesCompact : styles.tabelaPacientes}>
+                        <View style={styles.cabecalhoPacientes}>
+                            <Text style={[styles.tituloColuna, styles.colunaPaciente]}>Paciente</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaObjetivo]}>Objetivo</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>Última Consulta</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaAcoes]}>Ações</Text>
+                        </View>
 
                 <View style={styles.listaPacientes}>
-                    <ScrollView showsVerticalScrollIndicator={true} style={{ marginTop: 10, height: 300 }} contentContainerStyle={{ paddingBottom: 20 }}>
+                    <ScrollView showsVerticalScrollIndicator={true} style={styles.listaPacientesScroll} contentContainerStyle={{ paddingBottom: 20 }}>
                         {pacientes.map((paciente, index) => (
                             <View key={index} style={styles.pacienteItem}>
                                 <View style={[styles.pacienteInfo, styles.colunaPaciente]}>
@@ -241,9 +250,10 @@ export function LayoutBase() {
                     ))}</ScrollView>
                     
                 </View>
+                    </View>
+                </ScrollView>
             </View>
             
-        </View>
+        </ScrollView>
     );
 }
-

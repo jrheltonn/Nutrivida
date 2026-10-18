@@ -39,6 +39,7 @@ export default function LoginWeb() {
         : e.message
       )
     }
+  };
 
   return (
     <View style={styles.screen}>
@@ -163,5 +164,4 @@ export default function LoginWeb() {
       </View>
     </View>
   );
-}
 }
