@@ -3,6 +3,7 @@ import { AuthService } from './auth.service.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UnauthorizedException } from '@nestjs/common';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 describe('AuthService', () => {
     let service: AuthService
@@ -14,7 +15,9 @@ describe('AuthService', () => {
     const mockUsuario = () => ({
         nome:   'godofredo',
         email:  'godofredo@godofredo.com',
-        senha:  'senha123'
+        senha:  'senha123',
+        uuid: '9294ef9d-49a8-4b42-ac6b-4e4336c2f704',
+        crn: 'CRN-1 1234'
     });
 
     beforeEach(async () => {
@@ -44,7 +47,7 @@ describe('AuthService', () => {
     describe('signup', () => {
 
         it('deve cadastrar um usuário, retornando seu nome, email, e uma mensagem', async () => {
-            const result = await service.signup(mockUsuario());
+            const result = await service.signupNutri(mockUsuario());
             expect(result).toEqual({
                 nome:   'godofredo',
                 email:  'godofredo@godofredo.com',
@@ -54,16 +57,17 @@ describe('AuthService', () => {
 
         it('deve encriptar a senha corretamente', async () => {
 
-            await service.signup(mockUsuario());
-            const usuario_salvo = service['mockDatabase'][0];
-            expect(usuario_salvo.senha).not.toBe('senha123');
-            expect(await bcrypt.compare('senha123', usuario_salvo.senha)).toBe(true);
+            await service.signupNutri(mockUsuario());
+            const resultado_querie = await service['crudUsuarioService'].read(mockUsuario());
+            const usuario_salvo : Usuario = JSON.parse(JSON.stringify(resultado_querie));
+            expect(usuario_salvo.senhaHash).not.toBe('senha123');
+            expect(await bcrypt.compare('senha123', usuario_salvo.senhaHash)).toBe(true);
         });
 
         it('deve lancar uma exeção caso o usuario ja esteja cadastrado', async () => {
 
-            await service.signup(mockUsuario());
-            await expect(service.signup(mockUsuario())).rejects.toThrow(
+            await service.signupNutri(mockUsuario());
+            await expect(service.signupNutri(mockUsuario())).rejects.toThrow(
                 new UnauthorizedException('Usuário já cadastrado'),
             );
         });
@@ -74,7 +78,7 @@ describe('AuthService', () => {
     describe('signin', () => {
 
         beforeEach(async () => {
-            await service.signup(mockUsuario());
+            await service.signupNutri(mockUsuario());
         })
 
         it('deve retornar o access token com as credenciais validas', async () => {

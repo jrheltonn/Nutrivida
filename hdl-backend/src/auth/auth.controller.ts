@@ -3,18 +3,18 @@ import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { CadastroDto } from './DTOs/cadastroDto.js';
 import { LoginDto } from './DTOs/LoginDto.js';
+import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 
 @Controller('auth')
 export class AuthController {
     constructor(private authService: AuthService) {} //  gera uma dependencia, para o controller funcionar ele precisa de uma instancia do service
     
-    @Post ('signup')
-    async signup(@Body() body : CadastroDto){
-        return await this.authService.signup(body);
+    @Post ('signup/nutricionista')
+    async signup(@Body() body : CadastroNutricionistaDto){
+        return await this.authService.signupNutri(body);
     }
 
-
-    @Post ('signin')
+    @Post ('signin/nutricionista')
     async signin(@Body() body : LoginDto){
         return await this.authService.signin(body);
     }

@@ -1,6 +1,6 @@
-import { PerfilNutricionista } from "../nutricionista/PerfilNutricionista.js";
-import { MedidasCorporais } from "./MedidasCorporais.js";
-import { Restricoes } from "./Restricoes.js";
+import { MedidasCorporais } from "./medidas-corporais.entity.js";
+import { PerfilNutricionista } from "./perfil-nutricionista.entity.js";
+import { Restricoes } from "./restricoes.entity.js";
 
 export class PerfilPaciente {
     private uuid: string;

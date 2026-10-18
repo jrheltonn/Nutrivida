@@ -1,4 +1,4 @@
-import { PerfilPaciente } from "../paciente/PerfilPaciente.js";
+import { PerfilPaciente } from "../entities/perfil-paciente.entity.js";
 
 export class PerfilNutricionista {
     private _uuid: string;
