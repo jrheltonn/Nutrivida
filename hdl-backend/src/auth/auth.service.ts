@@ -40,7 +40,13 @@ export class AuthService {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        const passwordMatches = await bcrypt.compare(data.senha, user.senhaHash); 
+        if (!result || result.length === 0) {
+            throw new UnauthorizedException('Credenciais inválidas');
+        }
+
+        const userData: any = result[0];
+
+        const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash); 
 
         if (!passwordMatches) {
             throw new UnauthorizedException('Credenciais inválidas');
@@ -50,7 +56,6 @@ export class AuthService {
             id: user.uuid, // quando tiver um id no banco de dados, adicionar aqui
             name: user.nome, 
             email: user.email,
-            roles: ['nutricionista']
         }); 
 
         return {
