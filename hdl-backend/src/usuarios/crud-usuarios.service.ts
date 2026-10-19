@@ -32,7 +32,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         let result;
 
         result = await db.selectFrom('usuario')
-                .selectAll()
+                .select([
+                    'uuid',
+                    'nome',
+                    'email',
+                    'senha_hash as senhaHash',
+                ])
                 .where('email', '=', data.email)
                 .execute();
 

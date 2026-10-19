@@ -18,9 +18,9 @@ export default function Cadastro() {
   const scale = useRef(new Animated.Value(1)).current;
 
   const options = [
-    { value: "crn1", label: "CRN 1" },
-    { value: "crn2", label: "CRN 2" },
-    { value: "crn3", label: "CRN 3" },
+    { value: "CRN-1", label: "CRN 1" },
+    { value: "CRN-2", label: "CRN 2" },
+    { value: "CRN-3", label: "CRN 3" },
   ];
 
   const fazerCadastroNutri = async () => {
@@ -29,8 +29,7 @@ export default function Cadastro() {
         nome: nomeDigitado,
         email: emailDigitado,
         senha: senhaDigitada,
-        crn: crnSelecionado,
-        numeroInscricao: numeroInscricaoDigitado,
+        crn: `${crnSelecionado} ${numeroInscricaoDigitado}`.trim(),
       };
 
       const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
