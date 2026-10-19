@@ -9,6 +9,8 @@ import { UpdateDietaDto } from "./dto/update-dieta.dto.js";
 export class DietaController {
         constructor(private readonly dietaService: DietaService) {}
 
+        @UserGuards(AuthGuard, RolesGuard)
+        @Roles('nutricionista')
         @Post('paciente:pacienteId')
         async create (
                 @Param('pacienteId') pacienteId: string,
