@@ -1,6 +1,15 @@
 import { View, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+interface MeiaLuaProps {
+  value: number;
+  max: number;
+  size?: number;
+  strokeWidth?: number;
+  color?: string;
+  trackColor?: string;
+}
+
 export default function MeiaLua({
   value,
   max,
@@ -8,7 +17,7 @@ export default function MeiaLua({
   strokeWidth = 10,
   color = '#52b788',
   trackColor = '#E0F5E3',
-}) {
+}: MeiaLuaProps) {
   const radius = (size - strokeWidth) / 2;
   const cx = size / 2;
   const cy = size / 2;

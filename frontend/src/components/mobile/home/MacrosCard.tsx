@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text, Image } from "react-native";
+import { StyleSheet, View, Text, Image, type ImageSourcePropType } from "react-native";
 import { fonts } from "@/styles/fonts";
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +7,7 @@ interface Macros {
     tipo: string;
     meta: number;
     total: number;
-    icone: string;
+    icone: ImageSourcePropType;
 }
 
 export default function MacrosCard({tipo, meta, total, icone}: Macros) {
@@ -85,4 +85,3 @@ const styles = StyleSheet.create({
     },
 
 });
-

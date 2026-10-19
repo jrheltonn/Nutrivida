@@ -3,15 +3,19 @@ import { Animated, Image, Pressable, Text, TextInput, View, Alert } from "react-
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginWeb.styles";
 import { router } from "expo-router";
-import { login } from "@/services/autenticacao";  //separei a logica da requisicao de singin eu um service
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginWeb() {
+  const { login } = useAuth();
   const loginScale = useRef(new Animated.Value(1)).current;
   const registerScale = useRef(new Animated.Value(1)).current;
 
   // Estados para guardar os dados digitados
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [nome, setNome] = useState("");
+  const [crn, setCrn] = useState("");
+  const [numeroInscricao, setNumeroInscricao] = useState("");
 
   const [erro, setErro] = useState("");            
 
@@ -25,9 +29,7 @@ export default function LoginWeb() {
     }
 
     try {
-      // Chamada real ao backend
-      const { acess_token } = await login({ email, senha });
-        
+      await login({ email, senha });
       router.replace('/nutricionista/layoutbase' as any);
 
     } catch (e: any) {
@@ -37,7 +39,6 @@ export default function LoginWeb() {
         : e.message
       )
     }
-
   };
 
   return (

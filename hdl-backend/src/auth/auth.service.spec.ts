@@ -3,7 +3,13 @@ import { AuthService } from './auth.service.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UnauthorizedException } from '@nestjs/common';
-import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
+
+const crudUsuarioMock = {
+    create: vi.fn(),
+    read: vi.fn(),
+    createNutri: vi.fn(),
+};
 
 describe('AuthService', () => {
     let service: AuthService
@@ -22,6 +28,9 @@ describe('AuthService', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
+
+        crudUsuarioMock.read.mockResolvedValue([]);
+
         const module = await Test.createTestingModule({
 
             providers: [
@@ -29,7 +38,11 @@ describe('AuthService', () => {
                 {
                     provide: JwtService,
                     useValue: jwtServiceMock 
-                }
+                },
+                {
+                    provide: CRUDUsuario,
+                    useValue: crudUsuarioMock,
+                },
             ]
 
         }).compile();
@@ -56,15 +69,15 @@ describe('AuthService', () => {
         });
 
         it('deve encriptar a senha corretamente', async () => {
-
             await service.signupNutri(mockUsuario());
-            const resultado_querie = await service['crudUsuarioService'].read(mockUsuario());
-            const usuario_salvo : Usuario = JSON.parse(JSON.stringify(resultado_querie));
-            expect(usuario_salvo.senhaHash).not.toBe('senha123');
-            expect(await bcrypt.compare('senha123', usuario_salvo.senhaHash)).toBe(true);
+            const usuarioSalvo = crudUsuarioMock.create.mock.calls[0][0];
+
+            expect(usuarioSalvo.senha).not.toBe('senha123');
+            expect(await bcrypt.compare('senha123', usuarioSalvo.senha)).toBe(true);
         });
 
         it('deve lancar uma exeção caso o usuario ja esteja cadastrado', async () => {
+            crudUsuarioMock.read.mockResolvedValueOnce([]).mockResolvedValueOnce([mockUsuario()]);
 
             await service.signupNutri(mockUsuario());
             await expect(service.signupNutri(mockUsuario())).rejects.toThrow(
@@ -78,8 +91,23 @@ describe('AuthService', () => {
     describe('signin', () => {
 
         beforeEach(async () => {
-            await service.signupNutri(mockUsuario());
-        })
+            const senhaHash = await bcrypt.hash("senha123", 10);
+
+            crudUsuarioMock.read.mockImplementation(async (data) => {
+                if (data.email !== "godofredo@godofredo.com") {
+                    return [];
+                }
+
+                return [
+                    {
+                        uuid: "9294ef9d-49a8-4b42-ac6b-4e4336c2f704",
+                        nome: "godofredo",
+                        email: "godofredo@godofredo.com",
+                        senhaHash,
+                    },
+                ];
+            });
+        });
 
         it('deve retornar o access token com as credenciais validas', async () => {
             jwtServiceMock.signAsync.mockResolvedValue('mockToken'); //singup usa o mockTocken no lugar do accessToken
@@ -88,6 +116,7 @@ describe('AuthService', () => {
                 senha: 'senha123'
             });
             expect(jwtServiceMock.signAsync).toHaveBeenCalledWith({
+                id: '9294ef9d-49a8-4b42-ac6b-4e4336c2f704',
                 name: 'godofredo',
                 email: 'godofredo@godofredo.com'
             });
@@ -118,9 +147,6 @@ describe('AuthService', () => {
 
 
 });
-
-
-
 
 
 

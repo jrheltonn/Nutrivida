@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Injectable } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 
-
+ 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
@@ -32,7 +32,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         let result;
 
         result = await db.selectFrom('usuario')
-                .selectAll()
+                .select([
+                    'uuid',
+                    'nome',
+                    'email',
+                    'senha_hash as senhaHash',
+                ])
                 .where('email', '=', data.email)
                 .execute();
 
