@@ -49,7 +49,8 @@ export class AuthService {
         const accessToken = await this.jwtService.signAsync({
             id: user.uuid, // quando tiver um id no banco de dados, adicionar aqui
             name: user.nome, 
-            email: user.email
+            email: user.email,
+            roles: ['nutricionista']
         }); 
 
         return {
