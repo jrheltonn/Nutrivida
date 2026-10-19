@@ -1,14 +1,14 @@
 // esta classe implementa CRUDInterface, com objetivo de fazer operacoes de usuarios no banco de dados
 
-import { CRUDInterface } from "../../database/crud.interface.js";
-import { Usuario } from "../usuario.entity.js";
-import { CadastroDto } from "./auth/DTOs/cadastroDto.js";
-import { LoginDto } from "./auth/DTOs/LoginDto.js";
-import { db } from '../../database/db.js'
+import { CRUDInterface } from "../database/crud.interface.js";
+import { Usuario } from "./entities/usuario.entity.js";
+import { CadastroDto } from "../auth/DTOs/cadastroDto.js";
+import { LoginDto } from "../auth/DTOs/LoginDto.js";
+import { db } from '../database/db.js'
 import { InsertResult } from "kysely";
 import { v4 as uuidv4 } from 'uuid';
 import { Injectable } from "@nestjs/common";
-import { CadastroNutricionistaDto } from "./auth/DTOs/cadastroNutriDto.js";
+import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 
  
 @Injectable()

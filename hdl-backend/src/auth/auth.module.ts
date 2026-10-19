@@ -3,7 +3,7 @@ import { jwtConstants } from './constants.js';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { CRUDUsuario } from '../crud-usuarios.service.js';
+import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 
 
 @Module({

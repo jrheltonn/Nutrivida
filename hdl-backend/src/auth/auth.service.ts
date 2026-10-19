@@ -1,11 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { CadastroDto } from './DTOs/cadastroDto.js';
 import { LoginDto } from './DTOs/LoginDto.js';
-import { CRUDUsuario } from '../crud-usuarios.service.js';
+import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { v4 as uuidv4 } from 'uuid';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -34,14 +34,14 @@ export class AuthService {
 
     async signin(data: LoginDto) {
         const result = await this.crudUsuarioService.read(data);
-        let user = JSON.parse(JSON.stringify(result));
+        let user = result[0] as Usuario | undefined;
         
         if (!user) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        const passwordMatches = await bcrypt.compare(data.senha, user.senha); 
- 
+        const passwordMatches = await bcrypt.compare(data.senha, user.senhaHash); 
+
         if (!passwordMatches) {
             throw new UnauthorizedException('Credenciais inválidas');
         }

@@ -1,14 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
+import { randomUUID } from 'node:crypto';
 
 
 export interface Consulta {
   id: string;
   paciente?: string;
-  medico?: string;
+  nutricionista?: string;
   data?: Date;
-  status: 'agendada' | 'cancelada' | 'concluida';
+  status: string;
 }
 
 @Injectable()
@@ -16,17 +17,18 @@ export class ConsultaService {
 
   private consultas: Consulta[] = [];
 
-  create(createConsultaDto: CreateConsultaDto) {
+  create(createConsultaDto: CreateConsultaDto): Consulta {
+  const novaConsulta: Consulta = {
+    id: randomUUID(),
+    paciente: createConsultaDto.paciente,
+    nutricionista: createConsultaDto.nutricionista,
+    status: createConsultaDto.status,
+    data: new Date(createConsultaDto.data),
+  };
 
-    const novaConsulta: Consulta = {
-    id: Date.now().toString(),
-    ...createConsultaDto,
-    status: 'agendada',
-    };
-
-    this.consultas.push(novaConsulta);
-    return novaConsulta;
-  }
+  this.consultas.push(novaConsulta);
+  return novaConsulta;
+}
 
   findAll(): Consulta[] {
     return this.consultas;
@@ -42,6 +44,32 @@ export class ConsultaService {
       return consulta;
     }
 
+    findByNutricionistaNoDia(nutricionista: string, data?: string): Consulta[] {
+      const dia = data ? new Date(data) : new Date();
+
+      const inicio = new Date(dia);
+      inicio.setUTCHours(0, 0, 0, 0);
+
+      const fim = new Date(dia);
+      fim.setUTCHours(23, 59, 59, 999);
+
+      return this.consultas.filter(
+        (c) =>
+          c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() &&
+          c.data &&
+          c.data >= inicio &&
+          c.data <= fim,
+      );
+    }
+
+    findPacientesDoMedico(nutricionista: string): string[] {
+      const pacientes = this.consultas
+        .filter((c) => c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() && c.paciente)
+        .map((c) => c.paciente as string);
+
+      return [...new Set(pacientes)];
+    }
+
   update(id: string, updateConsultaDto: UpdateConsultaDto): Consulta {
     const index = this.consultas.findIndex((c) => c.id === id);
 
@@ -52,6 +80,10 @@ export class ConsultaService {
     this.consultas[index] = {
       ...this.consultas[index],
       ...updateConsultaDto,
+      status: (updateConsultaDto.status as Consulta['status']) ?? this.consultas[index].status,
+      data: updateConsultaDto.data
+        ? new Date(updateConsultaDto.data)
+        : this.consultas[index].data,
     };
 
     return this.consultas[index];
