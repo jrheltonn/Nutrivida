@@ -4,16 +4,22 @@ import React from "react";
 import { FoodItem } from "./FoodItem";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
 };
 //-----------------------------------------COMPONENTE TABELA DE ALIMENTAS MAIS USADOS PELO NUTRICIONISTA---------------------------------------------------------------------
-export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
+export function FrequentFoods({
+  alimentos,
+  adicionarAlimento,
+}: {
+  alimentos: Alimentoref[];
+  adicionarAlimento: (alimento: Alimentoref) => void;
+}) {
   if (alimentos.length === 0) {
     return null;
   }
@@ -24,7 +30,11 @@ export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
         contentContainerStyle={styles.scrollContent}
       >
         {alimentos.map((alimento) => (
-          <FoodItem key={alimento.id} alimento={alimento} />
+          <FoodItem
+            key={alimento.id}
+            alimento={alimento}
+            adicionarAlimento={adicionarAlimento}
+          />
         ))}
       </ScrollView>
     </View>

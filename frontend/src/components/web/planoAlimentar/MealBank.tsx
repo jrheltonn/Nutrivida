@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import React, { useState } from "react";
+import React, { useState, forwardRef, useImperativeHandle } from "react";
 import { SectionHeaderRF } from "./SectionHeaderRF";
 import { MealHeader } from "./MealHeader";
 import { MealList } from "./MealList";
@@ -17,8 +17,22 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+//Qual refeição está ativa?
+type TipoRefeicao =
+  | "cafe_da_manha"
+  | "brunch"
+  | "almoco"
+  | "lanche_tarde"
+  | "jantar"
+  | "lanche_noite"
+  | "ceia";
+//Passando a função de adicionar - informa que a refencia do mealBank vai mandar essa função
+export type MealBankRef = {
+  adicionarAlimento: (alimento: Alimentoref) => void;
+};
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
-export function MealBank() {
+//o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
+export const MealBank = forwardRef<MealBankRef>((props, ref) => {
   //Flag
   const [alimentoSelecionado, setAlimentoSelecionado] =
     useState<Alimentoref | null>(null);
@@ -30,32 +44,35 @@ export function MealBank() {
     // Lógica para fechar os substitutos do alimento(pop up)
     setAlimentoSelecionado(null);
   }
-  const alimentosTeste: Alimentoref[] = [
-    {
-      id: 0,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carb: 28.1,
-      gordura: 0.2,
-    },
-    {
-      id: 1,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carb: 14,
-      gordura: 0.5,
-    },
-    {
-      id: 2,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carb: 0,
-      gordura: 2.5,
-    },
-  ];
+  //Botão de selecionar refeição
+  const [refeicaoAtiva, setRefeicaoAtiva] = useState<TipoRefeicao | null>(null);
+  //Tipamos os objetos - chave é a refeição e o valor é uma lista o que vem em alimentoRef
+  type Refeicoes = Record<TipoRefeicao, Alimentoref[]>;
+  //Lista de alimentos de cada lista
+  const [refeicoes, setRefeicoes] = useState<Refeicoes>({
+    cafe_da_manha: [],
+    brunch: [],
+    almoco: [],
+    lanche_tarde: [],
+    jantar: [],
+    lanche_noite: [],
+    ceia: [],
+  });
+  function adicionarAlimento(alimento: Alimentoref) {
+    //Se não tem refeição selecionada, não faço nada
+    if (refeicaoAtiva == null) return;
+    setRefeicaoAtiva(null);
+    setRefeicoes((atual) => ({
+      //Mantem o estado atual de todas as refeições
+      ...atual,
+      //[chave para a lista]: [conserva o que já ta na lista e adiciona]
+      [refeicaoAtiva]: [...atual[refeicaoAtiva], alimento],
+    }));
+  }
+  //Permite que o componente pai(PlanoAlimentar) acesse a função
+  useImperativeHandle(ref, () => ({
+    adicionarAlimento,
+  }));
   return (
     <View style={styles.container}>
       <SectionHeaderRF />
@@ -70,9 +87,35 @@ export function MealBank() {
             <MealHeader
               nomeRef="Café da Manhã"
               imgPath={require("../../../../assets/images/flat-white.png")}
+              ativo={refeicaoAtiva === "cafe_da_manha"}
+              setAtivo={() =>
+                setRefeicaoAtiva(
+                  refeicaoAtiva === "cafe_da_manha" ? null : "cafe_da_manha",
+                )
+              }
             />
             <MealList
-              alimentos={alimentosTeste}
+              alimentos={refeicoes.cafe_da_manha}
+              abrirSubstitutos={abrirSubstitutos}
+            />
+            <MealSubtotal
+              kcal={659}
+              proteina={57.5}
+              carb={70.2}
+              gordura={14.65}
+            />
+          </View>
+          <View>
+            <MealHeader
+              nomeRef="Brunch"
+              imgPath={require("../../../../assets/images/chicken-biryani.png")}
+              ativo={refeicaoAtiva === "brunch"}
+              setAtivo={() =>
+                setRefeicaoAtiva(refeicaoAtiva === "brunch" ? null : "brunch")
+              }
+            />
+            <MealList
+              alimentos={refeicoes.brunch}
               abrirSubstitutos={abrirSubstitutos}
             />
             <MealSubtotal
@@ -86,9 +129,13 @@ export function MealBank() {
             <MealHeader
               nomeRef="Almoço"
               imgPath={require("../../../../assets/images/chicken-biryani.png")}
+              ativo={refeicaoAtiva === "almoco"}
+              setAtivo={() =>
+                setRefeicaoAtiva(refeicaoAtiva === "almoco" ? null : "almoco")
+              }
             />
             <MealList
-              alimentos={alimentosTeste}
+              alimentos={refeicoes.almoco}
               abrirSubstitutos={abrirSubstitutos}
             />
             <MealSubtotal
@@ -101,10 +148,16 @@ export function MealBank() {
           <View>
             <MealHeader
               nomeRef="Lanche da tarde"
-              imgPath={require("../../../../assets/images/bread.png")}
+              imgPath={require("../../../../assets/images/chicken-biryani.png")}
+              ativo={refeicaoAtiva === "lanche_tarde"}
+              setAtivo={() =>
+                setRefeicaoAtiva(
+                  refeicaoAtiva === "lanche_tarde" ? null : "lanche_tarde",
+                )
+              }
             />
             <MealList
-              alimentos={alimentosTeste}
+              alimentos={refeicoes.lanche_tarde}
               abrirSubstitutos={abrirSubstitutos}
             />
             <MealSubtotal
@@ -117,10 +170,14 @@ export function MealBank() {
           <View>
             <MealHeader
               nomeRef="Jantar"
-              imgPath={require("../../../../assets/images/red-soup.png")}
+              imgPath={require("../../../../assets/images/bread.png")}
+              ativo={refeicaoAtiva === "jantar"}
+              setAtivo={() =>
+                setRefeicaoAtiva(refeicaoAtiva === "jantar" ? null : "jantar")
+              }
             />
             <MealList
-              alimentos={alimentosTeste}
+              alimentos={refeicoes.jantar}
               abrirSubstitutos={abrirSubstitutos}
             />
             <MealSubtotal
@@ -132,11 +189,37 @@ export function MealBank() {
           </View>
           <View>
             <MealHeader
-              nomeRef="Extra"
-              imgPath={require("../../../../assets/images/cereal-bar.png")}
+              nomeRef="Lanche da Noite"
+              imgPath={require("../../../../assets/images/red-soup.png")}
+              ativo={refeicaoAtiva === "lanche_noite"}
+              setAtivo={() =>
+                setRefeicaoAtiva(
+                  refeicaoAtiva === "lanche_noite" ? null : "lanche_noite",
+                )
+              }
             />
             <MealList
-              alimentos={alimentosTeste}
+              alimentos={refeicoes.lanche_noite}
+              abrirSubstitutos={abrirSubstitutos}
+            />
+            <MealSubtotal
+              kcal={659}
+              proteina={57.5}
+              carb={70.2}
+              gordura={14.65}
+            />
+          </View>
+          <View>
+            <MealHeader
+              nomeRef="Ceia"
+              imgPath={require("../../../../assets/images/cereal-bar.png")}
+              ativo={refeicaoAtiva === "ceia"}
+              setAtivo={() =>
+                setRefeicaoAtiva(refeicaoAtiva === "ceia" ? null : "ceia")
+              }
+            />
+            <MealList
+              alimentos={refeicoes.ceia}
               abrirSubstitutos={abrirSubstitutos}
             />
             <MealSubtotal
@@ -155,7 +238,7 @@ export function MealBank() {
       />
     </View>
   );
-}
+});
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
 const styles = StyleSheet.create({
   //Engloba todos os elementos presentes no meal bank

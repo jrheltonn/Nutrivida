@@ -11,16 +11,22 @@ import {
 } from "@expo-google-fonts/inter";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE ITEM DA TABELA DE RECOMENDAÇÃO(FOOD BANK)---------------------------------------------------------------------
-export function FoodItem({ alimento }: { alimento: Alimento }) {
+export function FoodItem({
+  alimento,
+  adicionarAlimento,
+}: {
+  alimento: Alimentoref;
+  adicionarAlimento: (alimento: Alimentoref) => void;
+}) {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_700Bold,
@@ -30,7 +36,7 @@ export function FoodItem({ alimento }: { alimento: Alimento }) {
     return null;
   }
   return (
-    <Pressable>
+    <Pressable onPress={() => adicionarAlimento(alimento)}>
       <View style={styles.container}>
         <View>
           <Text style={styles.text_alimento}>{alimento.nome}</Text>
@@ -48,7 +54,7 @@ export function FoodItem({ alimento }: { alimento: Alimento }) {
             </View>
             <View style={styles.gap_macros_grama}>
               <Entypo name="dot-single" size={18} color="#3B82F6" />
-              <Text style={styles.text_macro}>C: {alimento.carboidrato}g</Text>
+              <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
             </View>
             <View style={styles.gap_macros_grama}>
               <Entypo name="dot-single" size={18} color="#EAB308" />

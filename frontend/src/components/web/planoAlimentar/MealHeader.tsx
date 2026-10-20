@@ -22,10 +22,11 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 type Refeicao = {
   imgPath: ImageSourcePropType;
   nomeRef: string;
+  ativo: boolean;
+  setAtivo: () => void;
 };
 //--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
-export function MealHeader({ nomeRef, imgPath }: Refeicao) {
-  const [ativo, setAtivo] = useState(false);
+export function MealHeader({ nomeRef, imgPath, ativo, setAtivo }: Refeicao) {
   const [horario, setHorario] = useState("");
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -59,7 +60,7 @@ export function MealHeader({ nomeRef, imgPath }: Refeicao) {
       </View>
       <Pressable
         style={[styles.botao, ativo && styles.botao_ativo]}
-        onPress={() => setAtivo((ativo) => !ativo)}
+        onPress={setAtivo}
       >
         {ativo ? (
           <MaterialIcons name="check-circle" size={16} color="white" />

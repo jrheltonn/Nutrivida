@@ -14,17 +14,21 @@ import { SkeletonFoodBank } from "./SkeletonFoodBank";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE FOOD BANK COMPLETO---------------------------------------------------------------------
-export function FoodBank() {
-  const [alimentos, setAlimentos] = useState<Alimento[]>([]);
+export function FoodBank({
+  adicionarAlimento,
+}: {
+  adicionarAlimento: (alimento: Alimentoref) => void;
+}) {
+  const [alimentos, setAlimentos] = useState<Alimentoref[]>([]);
   const [carregando, setCarregando] = useState(true); //Para saber se esta carregando o bd
   const [texto, setTexto] = useState(""); //Texto digitado no textFiled
   useEffect(() => {
@@ -42,7 +46,7 @@ export function FoodBank() {
           nome: alimento.descricao,
           kcal: alimento.energia_kcal,
           proteina: alimento.proteina_g,
-          carboidrato: alimento.carboidratos_g,
+          carb: alimento.carboidratos_g,
           gordura: alimento.lipidios_g,
         }));
         //Guarda a lista de alimentos formatados
@@ -74,7 +78,10 @@ export function FoodBank() {
       {carregando ? (
         <SkeletonFoodBank />
       ) : (
-        <FrequentFoods alimentos={alimentosFiltrados} />
+        <FrequentFoods
+          alimentos={alimentosFiltrados}
+          adicionarAlimento={adicionarAlimento}
+        />
       )}
     </View>
   );
