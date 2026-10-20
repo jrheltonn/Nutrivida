@@ -13,16 +13,20 @@ export class AuthService {
 
     async signupNutri(data: CadastroNutricionistaDto) {
         const userAlreadyExists = await this.crudUsuarioService.read(data);
+        const nutriAlreadyExists = await this.crudUsuarioService.readNutriByCrn(data.crn);
 
         if (userAlreadyExists.length !== 0) {
             throw new UnauthorizedException('Usuário já cadastrado');
         }
 
+        if (nutriAlreadyExists.length !== 0) {
+            throw new UnauthorizedException('CRN já cadastrado');
+        }
+
         const hashedPassword = await bcrypt.hash(data.senha, 10);  
         data.senha = hashedPassword;
-        data.uuid = uuidv4();
-
-        this.crudUsuarioService.create(data);
+        
+        data.uuid = await this.crudUsuarioService.create(data);
         this.crudUsuarioService.createNutri(data);
         
         return { 

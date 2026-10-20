@@ -38,7 +38,7 @@ export class UsuarioBuilder {
     }
 
     async buildNutricionista() {
-        const result = await this.crudUsuarioService.readNutri(this.usuarioFinal.uuid);
+        const result = await this.crudUsuarioService.readNutriById(this.usuarioFinal.uuid);
 
         try {
             let queryObject = JSON.parse(JSON.stringify(result));
