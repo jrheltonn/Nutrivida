@@ -16,9 +16,11 @@ type Alimentoref = {
 export function MealList({
   alimentos,
   abrirSubstitutos,
+  removerAlimento,
 }: {
   alimentos: Alimentoref[];
   abrirSubstitutos: (alimento: Alimentoref) => void;
+  removerAlimento: (id: number) => void;
 }) {
   if (alimentos.length === 0) {
     return null;
@@ -30,6 +32,7 @@ export function MealList({
           key={alimento.id}
           alimento={alimento}
           abrirSubstitutos={abrirSubstitutos}
+          removerAlimento={removerAlimento}
         />
       ))}
     </View>

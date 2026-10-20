@@ -73,6 +73,17 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
   useImperativeHandle(ref, () => ({
     adicionarAlimento,
   }));
+  //Função de remover o alimento da refeição
+  function removerAlimento(refeicao: TipoRefeicao, idAlimento: number) {
+    setRefeicoes((atual) => ({
+      //Mantem o estado atual
+      ...atual,
+      //[chave para a lista]: pega a lista e faz um filter nela pelo id
+      [refeicao]: atual[refeicao].filter(
+        (alimento) => alimento.id !== idAlimento,
+      ),
+    }));
+  }
   return (
     <View style={styles.container}>
       <SectionHeaderRF />
@@ -97,6 +108,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.cafe_da_manha}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("cafe_da_manha", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -117,6 +129,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.brunch}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("brunch", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -137,6 +150,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.almoco}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("almoco", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -159,6 +173,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.lanche_tarde}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("lanche_tarde", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -179,6 +194,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.jantar}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("jantar", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -201,6 +217,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.lanche_noite}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("lanche_noite", id)}
             />
             <MealSubtotal
               kcal={659}
@@ -221,6 +238,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             <MealList
               alimentos={refeicoes.ceia}
               abrirSubstitutos={abrirSubstitutos}
+              removerAlimento={(id) => removerAlimento("ceia", id)}
             />
             <MealSubtotal
               kcal={659}

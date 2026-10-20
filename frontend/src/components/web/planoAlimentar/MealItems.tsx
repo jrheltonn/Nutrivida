@@ -20,9 +20,11 @@ type Alimentoref = {
 export function MealItems({
   alimento,
   abrirSubstitutos,
+  removerAlimento,
 }: {
   alimento: Alimentoref;
   abrirSubstitutos: (alimento: Alimentoref) => void;
+  removerAlimento: (id: number) => void;
 }) {
   const [quantidade, setQuantidade] = useState("");
   //Usado quando terminou de digitar
@@ -72,7 +74,7 @@ export function MealItems({
           <Pressable onPress={() => abrirSubstitutos(alimento)}>
             <Octicons name="arrow-switch" size={18} color="#7a879f" />
           </Pressable>
-          <Pressable>
+          <Pressable onPress={() => removerAlimento(alimento.id)}>
             <Feather name="trash" size={18} color="#EF4444" />
           </Pressable>
         </View>

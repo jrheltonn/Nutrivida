@@ -10,6 +10,11 @@ import {
   Outfit_800ExtraBold,
 } from "@expo-google-fonts/outfit";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
+import Feather from "@expo/vector-icons/Feather";
+import Entypo from "@expo/vector-icons/Entypo";
+import AntDesign from "@expo/vector-icons/AntDesign";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import Octicons from "@expo/vector-icons/Octicons";
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -20,6 +25,12 @@ export default function RootLayout() {
     Outfit_800ExtraBold,
     Inter_400Regular,
     Inter_700Bold,
+
+    ...Feather.font,
+    ...Entypo.font,
+    ...AntDesign.font,
+    ...MaterialIcons.font,
+    ...Octicons.font,
   });
   if (fontError) {
     throw fontError;
