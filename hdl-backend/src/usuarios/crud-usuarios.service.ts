@@ -69,4 +69,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
         return result;
     }
+
+    async readPaciente(uuid: string): Promise<{}[]> {
+        const result = await db.selectFrom('paciente')
+            .selectAll()
+            .where('uuid', '=', uuid)
+            .execute();
+        return result;
+    }
 }
