@@ -39,7 +39,7 @@ const [isModalOpen, setIsModalOpen] = useState(false);
                     accessibilityRole="button"
                     accessibilityLabel="Voltar para o diário"
                 >
-                    <Ionicons name="arrow-back" size={20} color="333" />
+                    <Ionicons name="arrow-back" size={20} color="#333" />
                 </Pressable>
 
                 <Text style={styles.title}>
