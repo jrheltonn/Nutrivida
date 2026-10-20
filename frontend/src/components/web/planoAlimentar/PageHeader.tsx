@@ -2,11 +2,6 @@
 
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------COMPONENTE PAGE HEADER(PLANO ALIMENTAR)---------------------------------------------------------------------
 
 export function PageHeader({
@@ -16,14 +11,6 @@ export function PageHeader({
   nome: string;
   objetivo: string;
 }) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>Prescrever Plano Alimentar</Text>

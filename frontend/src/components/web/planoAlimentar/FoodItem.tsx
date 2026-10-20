@@ -4,11 +4,6 @@ import React from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -27,14 +22,6 @@ export function FoodItem({
   alimento: Alimentoref;
   adicionarAlimento: (alimento: Alimentoref) => void;
 }) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <Pressable onPress={() => adicionarAlimento(alimento)}>
       <View style={styles.container}>

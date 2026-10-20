@@ -1,13 +1,8 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Modal, StyleSheet, Pressable } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { Textfield } from "../Textfield";
 import { FrequentFoods } from "../FrequentFoods";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -27,6 +22,7 @@ type Props = {
 };
 //--------------------------------------------------COMPONENTE POP UP SUBSTITUTOS ADICIONADOS MANUALMENTE(NUTRICIONISTA)---------------------------------------------------------------------
 export function AdicionarManualmente({ visible, onClose }: Props) {
+  const [texto, setTexto] = useState(""); //Texto digitado no textFiled
   const alimentosTeste: Alimento[] = [
     {
       id: 0,
@@ -263,14 +259,6 @@ export function AdicionarManualmente({ visible, onClose }: Props) {
       usos: 12,
     },
   ];
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <Modal
       visible={visible}
@@ -281,7 +269,7 @@ export function AdicionarManualmente({ visible, onClose }: Props) {
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.text}>Adicionar alimentos manualmente</Text>
-          <Textfield />
+          <Textfield texto={texto} setTexto={setTexto} />
           <FrequentFoods alimentos={alimentosTeste} />
           <Pressable style={styles.botao_cancelar} onPress={onClose}>
             <Text style={styles.text_botao_cancel}>Cancelar</Text>

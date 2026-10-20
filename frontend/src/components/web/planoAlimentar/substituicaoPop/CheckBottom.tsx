@@ -2,11 +2,6 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import React from "react";
 import Entypo from "@expo/vector-icons/Entypo";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Representa o nome do macronutriente, um booleano para saber se o botão ta ativo ou não e o set para mudar o booleano
@@ -17,14 +12,6 @@ type props = {
 };
 //--------------------------------------------------COMPONENTE BOTÃO DE CHECK (NUTRICIONISTA)---------------------------------------------------------------------
 export function CheckBottom({ label, ativo, setAtivo }: props) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <Pressable
       style={[styles.botao, ativo && styles.botao_ativo]}

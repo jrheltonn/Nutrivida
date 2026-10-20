@@ -3,11 +3,6 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import React, { useState } from "react";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Octicons from "@expo/vector-icons/Octicons";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento escolhido para ser o substituto. Coloca seu nome e gramas
@@ -23,14 +18,6 @@ type Props = {
 //--------------------------------------------------COMPONENTE QUE AGRUPA SUBSTITUTOS ADICIONADOS(NUTRICIONISTA)---------------------------------------------------------------------
 export function RegisteredSubstitutes({ substitutos }: Props) {
   const [aberto, setAberto] = useState(false);
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.container}>
       <Pressable

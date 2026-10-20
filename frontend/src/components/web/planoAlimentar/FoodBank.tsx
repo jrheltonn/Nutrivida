@@ -1,11 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, TextInput } from "react-native";
 import React, { useState, useEffect } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 import { SectionHeaderFoodB } from "./SectionHeaderFoodB";
 import { Textfield } from "./Textfield";
 import { FrequentFoods } from "./FrequentFoods";
@@ -64,13 +59,6 @@ export function FoodBank({
   const alimentosFiltrados = alimentos.filter((alimento) =>
     alimento.nome.split(",")[0].toLowerCase().includes(texto.toLowerCase()),
   );
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.container}>
       <SectionHeaderFoodB />

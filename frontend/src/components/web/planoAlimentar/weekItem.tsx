@@ -1,10 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import React, { useState } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 type Props = {
   diaDaSemana: string;
@@ -12,14 +7,7 @@ type Props = {
   onPress: () => void;
 };
 export function WeekItem({ diaDaSemana, ativo, onPress }: Props) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   const [texto, setTexto] = useState("");
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <Pressable
       style={ativo ? styles.botao_ativo : styles.botao_inativo}

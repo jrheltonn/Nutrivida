@@ -4,11 +4,6 @@ import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 import { RegisteredSubstitutes } from "./substituicaoPop/RegisteredSubstitutes";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -32,16 +27,9 @@ export function MealItems({
   const [quantidade, setQuantidade] = useState("");
   //Usado quando terminou de digitar
   const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   //Função para alterar os detalhes nutricionais de acordo com as grams
   function alteraInfo(quantidade: number, info: number) {
     return ((info * quantidade) / 100).toFixed(1);
-  }
-  if (!fontsLoaded) {
-    return null;
   }
   return (
     <View style={styles.conteiner_subs}>

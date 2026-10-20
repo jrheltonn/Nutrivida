@@ -1,33 +1,51 @@
 // npx expo install @expo-google-fonts/outfit expo-font
 
 import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
 import {
-    useFonts,
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
+  Outfit_800ExtraBold,
+} from "@expo-google-fonts/outfit";
+import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
     Outfit_400Regular,
     Outfit_500Medium,
     Outfit_600SemiBold,
     Outfit_700Bold,
     Outfit_800ExtraBold,
-} from "@expo-google-fonts/outfit";
+    Inter_400Regular,
+    Inter_700Bold,
+  });
+  if (fontError) {
+    throw fontError;
+  }
 
-export default function RootLayout() {
-    useFonts({
-        Outfit_400Regular,
-        Outfit_500Medium,
-        Outfit_600SemiBold,
-        Outfit_700Bold,
-        Outfit_800ExtraBold,
-    });
-
-    return (
-        <Stack screenOptions={{headerShown: false}}>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/BuscaDeAlimentos" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/EsqueceuSenha" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
-            <Stack.Screen name="paciente/mensagens" options={{ headerShown: false }} />
-        </Stack>
-    );
+  if (!fontsLoaded) {
+    return null;
+  }
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="paciente/BuscaDeAlimentos"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="paciente/EsqueceuSenha"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="paciente/mensagens"
+        options={{ headerShown: false }}
+      />
+    </Stack>
+  );
 }

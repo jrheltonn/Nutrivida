@@ -2,11 +2,6 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -20,14 +15,6 @@ type Alimentoref = {
 //--------------------------------------------------COMPONENTE ITEM DA PESQUISA DE SUBSTITUIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function SearchItem({ alimentoSub }: { alimentoSub: Alimentoref }) {
   const [adicionado, setAdicionado] = useState(false);
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.container}>
       <Text style={styles.text_alimento}>{alimentoSub.nome}</Text>

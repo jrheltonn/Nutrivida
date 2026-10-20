@@ -1,11 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 import { CheckBottom } from "./CheckBottom";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { AdicionarManualmente } from "./adicionarManualmente";
@@ -24,14 +19,6 @@ export function AllBottoms() {
   function fecharSubstitutos() {
     // Lógica para fechar adicionar alimentos substitutos manualmente(pop up)
     setAdicionarManualmente(false);
-  }
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
   }
   return (
     <View style={styles.container}>

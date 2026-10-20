@@ -3,11 +3,6 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import React from "react";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Feather from "@expo/vector-icons/Feather";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica os valores de Kcal e de macronutrientes de acordo com os alimentos adicionado no plano alimentar
 type infoPlano = {
@@ -31,14 +26,6 @@ export function BottomBar({
   infoPlano: infoPlano;
   infoObj: infoObj;
 }) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.container}>
       <Text style={styles.text_Plano}>Total Diário:</Text>

@@ -1,7 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, StyleSheet } from "react-native";
 import React from "react";
-import { FoodItem } from "./FoodItem";
 import { MealItems } from "./MealItems";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais

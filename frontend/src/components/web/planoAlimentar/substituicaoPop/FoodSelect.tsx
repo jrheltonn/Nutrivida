@@ -2,11 +2,6 @@
 import { View, Text, StyleSheet, Image } from "react-native";
 import React from "react";
 import Entypo from "@expo/vector-icons/Entypo";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -24,14 +19,6 @@ type Props = {
 };
 //--------------------------------------------------COMPONENTE INDICA O ALIMENTO QUE QUEREMOS SUBSTITUIR(NUTRICIONISTA)---------------------------------------------------------------------
 export function FoodSelect({ alimento }: Props) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.conteiner}>
       <Text style={styles.titulo}>Alimento Selecionado</Text>

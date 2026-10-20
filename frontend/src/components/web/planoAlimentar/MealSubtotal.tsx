@@ -9,11 +9,6 @@ import {
 } from "react-native";
 import React from "react";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //O tipo subtotal é usado indicar kcal + macronutrientes de uma refeição
@@ -25,14 +20,6 @@ type subtotal = {
 };
 //--------------------------------------------------COMPONENTE SUBTOTAL DE NUTRIENTES EM CADA REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealSubtotal({ kcal, proteina, carb, gordura }: subtotal) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.conteiner}>
       <Text style={styles.subtotal}>Subtotal da Refeição</Text>

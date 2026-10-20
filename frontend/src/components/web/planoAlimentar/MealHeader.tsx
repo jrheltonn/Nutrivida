@@ -9,11 +9,6 @@ import {
   TextInput,
 } from "react-native";
 import React, { useState } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
@@ -28,14 +23,6 @@ type Refeicao = {
 //--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealHeader({ nomeRef, imgPath, ativo, setAtivo }: Refeicao) {
   const [horario, setHorario] = useState("");
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View style={styles.conteiner}>
       <View style={styles.conteiner_gap}>
