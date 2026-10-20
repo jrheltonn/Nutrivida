@@ -61,6 +61,9 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
   function adicionarAlimento(alimento: Alimentoref) {
     //Se não tem refeição selecionada, não faço nada
     if (refeicaoAtiva == null) return;
+    //Some verifica se algum elemento da lista bate com o id do alimento que to tentando adicionar
+    if (refeicoes[refeicaoAtiva].some((item) => item.id === alimento.id))
+      return;
     setRefeicaoAtiva(null);
     setRefeicoes((atual) => ({
       //Mantem o estado atual de todas as refeições
