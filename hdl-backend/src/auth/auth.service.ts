@@ -68,9 +68,12 @@ export class AuthService {
             roles: roles 
         };
 
-        const accessToken = await this.jwtService.signAsync(payload); 
+        const accessToken = await this.jwtService.signAsync(payload, {
+            secret: jwtConstants.secret,
+            expiresIn: '600s'
+        }); 
         
-        // Gera o Refresh Token com uma validade de 7 dias
+        // Gera o Refresh Token com a chave de refresh e validade de 7 dias
         const refreshToken = await this.jwtService.signAsync(payload, {
             secret: jwtConstants.refreshSecret,
             expiresIn: '7d' 
