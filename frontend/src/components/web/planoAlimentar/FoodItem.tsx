@@ -4,64 +4,53 @@ import React from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
-  usos: number;
 };
 //--------------------------------------------------COMPONENTE ITEM DA TABELA DE RECOMENDAÇÃO(FOOD BANK)---------------------------------------------------------------------
-export function FoodItem({ alimento }: { alimento: Alimento }) {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
+export function FoodItem({
+  alimento,
+  adicionarAlimento,
+}: {
+  alimento: Alimentoref;
+  adicionarAlimento: (alimento: Alimentoref) => void;
+}) {
   return (
-    <View style={styles.container}>
-      <View>
-        <Text style={styles.text_alimento}>{alimento.nome}</Text>
-        <View style={styles.container_macro}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
-          <AntDesign
-            name="line"
-            size={10}
-            color="#E2E8F0"
-            style={{ transform: [{ rotate: "90deg" }] }}
-          />
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#F43F5E" />
-            <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
-          </View>
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#3B82F6" />
-            <Text style={styles.text_macro}>C: {alimento.carboidrato}g</Text>
-          </View>
-          <View style={styles.gap_macros_grama}>
-            <Entypo name="dot-single" size={18} color="#EAB308" />
-            <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+    <Pressable onPress={() => adicionarAlimento(alimento)}>
+      <View style={styles.container}>
+        <View>
+          <Text style={styles.text_alimento}>{alimento.nome}</Text>
+          <View style={styles.container_macro}>
+            <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
+            <AntDesign
+              name="line"
+              size={10}
+              color="#E2E8F0"
+              style={{ transform: [{ rotate: "90deg" }] }}
+            />
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#F43F5E" />
+              <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
+            </View>
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#3B82F6" />
+              <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
+            </View>
+            <View style={styles.gap_macros_grama}>
+              <Entypo name="dot-single" size={18} color="#EAB308" />
+              <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+            </View>
           </View>
         </View>
       </View>
-      <Pressable>
-        <View style={styles.circulo_add}>
-          <Ionicons name="add-outline" size={24} color="#10B981" />
-        </View>
-      </Pressable>
-    </View>
+    </Pressable>
   );
 }
 //--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------

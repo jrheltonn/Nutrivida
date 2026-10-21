@@ -11,7 +11,7 @@ import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
   imports: [
     JwtModule.register({
     global: true,
-    secret: 'secretJWT', // substituir por jwtConstants.secret para usar a chave do arquivo constants.ts
+    secret:  jwtConstants.secret,
     signOptions: { expiresIn: '600s' }, // tempo de expiração do token
   })], 
   controllers: [AuthController],

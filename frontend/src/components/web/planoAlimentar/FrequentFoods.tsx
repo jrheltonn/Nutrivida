@@ -1,32 +1,42 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import React from "react";
 import { FoodItem } from "./FoodItem";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
-  usos: number;
 };
 //-----------------------------------------COMPONENTE TABELA DE ALIMENTAS MAIS USADOS PELO NUTRICIONISTA---------------------------------------------------------------------
-export function FrequentFoods({ alimentos }: { alimentos: Alimento[] }) {
-  const limite = 7;
-  const alimentosExibidos = alimentos
-    .sort((a, b) => b.usos - a.usos)
-    .slice(0, limite);
-  if (alimentosExibidos.length === 0) {
+export function FrequentFoods({
+  alimentos,
+  adicionarAlimento,
+}: {
+  alimentos: Alimentoref[];
+  adicionarAlimento: (alimento: Alimentoref) => void;
+}) {
+  if (alimentos.length === 0) {
     return null;
   }
   return (
     <View style={styles.lista}>
-      {alimentosExibidos.map((alimento) => (
-        <FoodItem key={alimento.id} alimento={alimento} />
-      ))}
+      <ScrollView
+        showsVerticalScrollIndicator={true}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {alimentos.map((alimento) => (
+          <FoodItem
+            key={alimento.id}
+            alimento={alimento}
+            adicionarAlimento={adicionarAlimento}
+          />
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -44,5 +54,9 @@ const styles = StyleSheet.create({
 
     backgroundColor: "#FFFFFF",
     overflow: "hidden",
+  },
+  scrollContent: {
+    flexGrow: 0,
+    maxHeight: 477,
   },
 });

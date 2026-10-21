@@ -1,23 +1,16 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, TextInput } from "react-native";
 import React, { useState } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
-//--------------------------------------------------COMPONENTE BARRA DE PESQUISA(FOOD BANK)---------------------------------------------------------------------
 
-export function Textfield() {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-  const [texto, setTexto] = useState("");
-  if (!fontsLoaded) {
-    return null;
-  }
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//Indica as propriedades do texto, uma string + um set para setar a string
+type TextfieldProps = {
+  texto: string;
+  setTexto: (texto: string) => void;
+};
+//--------------------------------------------------COMPONENTE BARRA DE PESQUISA(FOOD BANK)---------------------------------------------------------------------
+export function Textfield({ texto, setTexto }: TextfieldProps) {
   return (
     <View style={styles.searchContainer}>
       <EvilIcons name="search" size={18} color="#64748B" />
