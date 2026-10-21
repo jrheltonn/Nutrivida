@@ -94,11 +94,37 @@ export class AuthService {
         
         this.usuarioBuilder.iniciar(userData);
         await this.usuarioBuilder.buildNutricionista();
-        await this.usuarioBuilder.buildPaciente();
+       // await this.usuarioBuilder.buildPaciente();
 
         const utilizadorSessao = this.usuarioBuilder.getUsuario();
         utilizadorSessao.senhaHash = ""; // Remove a senha
 
         return utilizadorSessao;
     }
+   async renovarToken(refreshTokenAntigo: string) {
+        try {
+            // Verifica se o refresh token é válido e não expirou
+            const payload = await this.jwtService.verifyAsync(refreshTokenAntigo, { 
+                secret: jwtConstants.refreshSecret 
+            });
+            
+            // Remove as datas antigas do payload para gerar novos tokens limpos
+            delete payload.iat;
+            delete payload.exp;
+
+            // Gera novos tokens
+            const novoAccessToken = await this.jwtService.signAsync(payload);
+            const novoRefreshToken = await this.jwtService.signAsync(payload, { 
+                secret: jwtConstants.refreshSecret, 
+                expiresIn: '7d' 
+            });
+            
+            return { 
+                acess_token: novoAccessToken, 
+                refresh_token: novoRefreshToken 
+            };
+        } catch (error) {
+            throw new UnauthorizedException('Refresh token inválido ou expirado. Faça login novamente.');
+        }
+   }
 }
