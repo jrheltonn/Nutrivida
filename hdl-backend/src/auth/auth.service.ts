@@ -22,8 +22,8 @@ export class AuthService {
         data.senha = hashedPassword;
         data.uuid = uuidv4();
 
-        this.crudUsuarioService.create(data);
-        this.crudUsuarioService.createNutri(data);
+        await this.crudUsuarioService.create(data);
+        await this.crudUsuarioService.createNutri(data);
         
         return { 
                 nome: data.nome,

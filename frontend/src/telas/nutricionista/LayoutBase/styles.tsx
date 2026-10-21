@@ -5,7 +5,9 @@ export const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.secondary,
-        
+    },
+    dashboardContent: {
+        paddingBottom: 24,
     },
     titulo: {
         fontSize: 18,
@@ -27,15 +29,24 @@ export const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: 18,
         paddingVertical: 16,
-        marginTop: 10,
-        
-        
+        marginTop: 20,
+        marginBottom: 20,
+        gap: 16,
+    },
+    headerCompact: {
+        alignItems: "flex-start",
+        flexWrap: "wrap",
+        paddingHorizontal: 14,
+        marginTop: 12,
+        marginBottom: 12,
     },
     iconsContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        marginBottom: 'auto',
+    },
+    iconsContainerCompact: {
+        marginLeft: "auto",
     },
     notificacao: {
         width: 36,
@@ -51,20 +62,26 @@ export const styles = StyleSheet.create({
     },
     consultas: {
         marginTop: 20,
-        marginBottom: 5,
+        marginBottom: 20,
         paddingHorizontal: 18,
         paddingVertical: 16,
         width: '100%',
-        
-        
+        maxWidth: 1400,
+    },
+    consultaItem: {
+        marginRight: 10,
     },
     cardHeader: {
         backgroundColor: "white",
         padding: 12,
         borderRadius: 8,
         width: 250,
-        height: 120,
+        minHeight: 120,
         justifyContent: "center",
+    },
+    cardHeaderCompact: {
+        width: 220,
+        minHeight: 112,
     },
     cardHeaderPrimeiro: {
         borderColor: colors.primary,
@@ -92,24 +109,41 @@ export const styles = StyleSheet.create({
 
 
     pacientes: {
-        marginTop: 10,
-        marginBottom: 10,
+        marginTop: 20,
+        marginBottom: 20,
         paddingHorizontal: 18,
         paddingVertical: 16,
         width: '100%',
         backgroundColor: "white",
         borderRadius: 8,
-        alignSelf: 'center',
-        borderColor: '#d1d5db',
-        height: '100%'
+        alignSelf: "center",
+    },
+    pacientesHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        marginBottom: 16,
+        minHeight: 60,
+    },
+    pacientesHeaderCompact: {
+        flexWrap: "wrap",
+        alignItems: "stretch",
+    },
+    tabelaPacientes: {
+        width: "100%",
+    },
+    tabelaPacientesCompact: {
+        minWidth: 720,
+    },
+    tabelaScrollContent: {
+        flexGrow: 1,
+        width: "100%",
     },
     cabecalhoPacientes: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: 0,
-        marginTop: 10,
-        marginLeft: 19,
+        marginBottom: 16,
     },
     tituloColuna: {
         fontSize: 16,
@@ -140,7 +174,12 @@ export const styles = StyleSheet.create({
         backgroundColor: colors.secondary,
         paddingHorizontal: 8,
         height: 35,
-        width: 200,
+        width: 220,
+        minWidth: 160,
+    },
+    campoBuscaCompact: {
+        width: "100%",
+        flexBasis: "100%",
     },
     lupa: {
         width: 20,
@@ -149,8 +188,6 @@ export const styles = StyleSheet.create({
     inputBusca: {
         padding: 8,
         marginLeft: 8,
-        width: '100%',
-        height: '100%'
     },
     botaoAdicionar: {
         backgroundColor: colors.primary,
@@ -159,15 +196,22 @@ export const styles = StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 16,
         height: 35,
+        justifyContent: "center",
+    },
+    botaoAdicionarCompact: {
+        marginLeft: 0,
+        alignSelf: "flex-start",
     },
     textoBotaoAdicionar: {
         color: "white",
         fontWeight: "bold",
     },
     listaPacientes: {
-        marginTop: 5,
-        marginLeft: 20,
-        marginRight: 10,
+        marginTop: 16,
+    },
+    listaPacientesScroll: {
+        marginTop: 10,
+        height: 300,
     },
     pacienteItem: {
         flexDirection: "row",
