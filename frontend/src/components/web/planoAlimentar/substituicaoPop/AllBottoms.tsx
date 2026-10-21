@@ -5,8 +5,28 @@ import { CheckBottom } from "./CheckBottom";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { AdicionarManualmente } from "./adicionarManualmente";
 
+//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+//Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
+type Alimentoref = {
+  id: number;
+  nome: string;
+  kcal: number;
+  proteina: number;
+  carb: number;
+  gordura: number;
+};
 //--------------------------------------------------COMPONENTE DE TODOS OS BOTÕES(Cheacks + pesquisa) POP UP SUBSTITUTOS(NUTRICIONISTA)---------------------------------------------------------------------
-export function AllBottoms() {
+export function AllBottoms({
+  adicionandoSubstituto,
+  onBuscar,
+}: {
+  adicionandoSubstituto: (alimento: Alimentoref) => void;
+  onBuscar: (filtros: {
+    carb: boolean;
+    proteina: boolean;
+    gordura: boolean;
+  }) => void;
+}) {
   const [carboidratoAtivo, setCarboidratoAtivo] = useState(false);
   const [proteinaAtiva, setProteinaAtiva] = useState(false);
   const [gorduraAtiva, setGorduraAtiva] = useState(false);
@@ -41,7 +61,16 @@ export function AllBottoms() {
         />
       </View>
       <View style={styles.container_bottom}>
-        <Pressable style={styles.botao_search}>
+        <Pressable
+          style={styles.botao_search}
+          onPress={() =>
+            onBuscar({
+              carb: carboidratoAtivo,
+              proteina: proteinaAtiva,
+              gordura: gorduraAtiva,
+            })
+          }
+        >
           <EvilIcons name="search" size={26} color="white" />
           <Text style={styles.text_search}>Buscar alimentos</Text>
         </Pressable>
@@ -53,6 +82,7 @@ export function AllBottoms() {
       <AdicionarManualmente
         visible={adicionarManualmente}
         onClose={fecharSubstitutos}
+        adicionandoSubstituto={adicionandoSubstituto}
       />
     </View>
   );
