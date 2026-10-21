@@ -78,9 +78,27 @@ export class AuthService {
 
         return {
             acess_token: accessToken, 
-            refresh_token: refreshToken, // Devolve também o refresh token
+            refresh_token: refreshToken, 
             user: utilizadorSessao,
             message: 'Login realizado com sucesso'
         };
+    }
+
+    async getSession(uuid: string) {
+        const result = await this.crudUsuarioService.readById(uuid);
+        if (!result || result.length === 0) {
+            throw new UnauthorizedException('Utilizador não encontrado');
+        }
+
+        const userData: any = result[0];
+        
+        this.usuarioBuilder.iniciar(userData);
+        await this.usuarioBuilder.buildNutricionista();
+        await this.usuarioBuilder.buildPaciente();
+
+        const utilizadorSessao = this.usuarioBuilder.getUsuario();
+        utilizadorSessao.senhaHash = ""; // Remove a senha
+
+        return utilizadorSessao;
     }
 }
