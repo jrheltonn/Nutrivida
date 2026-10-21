@@ -33,32 +33,43 @@ export class AuthService {
     }
 
     async signin(data: LoginDto) {
-        const result = await this.crudUsuarioService.read(data);
-        let user = result[0] as Usuario | undefined;
-        
-        if (!user) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
+    const result = await this.crudUsuarioService.read(data);
+    
+    if (!result || result.length === 0) {
+        throw new UnauthorizedException('Credenciais inválidas');
+    }
+    const userData: any = result[0];
+             
+    const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash); 
 
-        if (!user.senhaHash) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
+    if (!passwordMatches) {
+        throw new UnauthorizedException('Credenciais inválidas');
+    }
 
-        const passwordMatches = await bcrypt.compare(data.senha, user.senhaHash); 
+    const roles: string[] = [];
+    // verifica se UUID existe na tabela de nutricionista
+    const isNutri = await this.crudUsuarioService.readNutri(userData.uuid);
+    if (isNutri && isNutri.length > 0) {
+        roles.push('nutricionista');
+    }
+    // verifica se UUID existe na tabela de pacientes
+    const isPaciente = await this.crudUsuarioService.readPaciente(userData.uuid);
+    if (isPaciente && isPaciente.length > 0) {
+        roles.push('paciente');
+    }
+    
+    //adicionar a de responsavel também
 
-        if (!passwordMatches) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
+    const accessToken = await this.jwtService.signAsync({
+        id: userData.uuid,
+        name: userData.nome, 
+        email: userData.email,
+        roles: roles
+    }); 
 
-        const accessToken = await this.jwtService.signAsync({
-            id: user.uuid, // quando tiver um id no banco de dados, adicionar aqui
-            name: user.nome, 
-            email: user.email
-        }); 
-
-        return {
-            acess_token: accessToken, 
-            message: 'Login realizado com sucesso'
-        };
+    return {
+        acess_token: accessToken, 
+        message: 'Login realizado com sucesso'
+    };
     }
 }
