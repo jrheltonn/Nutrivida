@@ -6,10 +6,11 @@ import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
-    constructor(private jwtService: JwtService, private crudUsuarioService: CRUDUsuario) {} 
+    constructor(private jwtService: JwtService, private crudUsuarioService: CRUDUsuario, private usuarioBuilder: UsuarioBuilder) {} 
 
     async signupNutri(data: CadastroNutricionistaDto) {
         const userAlreadyExists = await this.crudUsuarioService.read(data);
@@ -33,31 +34,42 @@ export class AuthService {
     }
 
     async signin(data: LoginDto) {
-        const result = await this.crudUsuarioService.read(data);
-        let user = result[0] as Usuario | undefined;
+    const result = await this.crudUsuarioService.read(data);
         
-        if (!user) {
+        if (!result || result.length === 0) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        if (!user.senhaHash) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
-
-        const passwordMatches = await bcrypt.compare(data.senha, user.senhaHash); 
+        const userData: any = result[0];
+        const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash);
 
         if (!passwordMatches) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
+        // construindo usuario com builder
+        this.usuarioBuilder.iniciar(userData);
+        const roles: string[] = [];
+
+        // constroi da nutri
+        await this.usuarioBuilder.buildNutricionista();
+        if (this.usuarioBuilder.getUsuario().perfilNutricionista) {
+            roles.push('nutricionista');
+        }
+        // pega o perfil do utilizador montado
+        const utilizadorSessao = this.usuarioBuilder.getUsuario();
+
+        utilizadorSessao.senhaHash = ""; // remove a senha hash antes de enviar para o front
 
         const accessToken = await this.jwtService.signAsync({
-            id: user.uuid, // quando tiver um id no banco de dados, adicionar aqui
-            name: user.nome, 
-            email: user.email
-        }); 
+            id: userData.uuid,
+            name: userData.nome, 
+            email: userData.email,
+            roles: roles 
+        });
 
         return {
             acess_token: accessToken, 
+            user: utilizadorSessao,
             message: 'Login realizado com sucesso'
         };
     }
