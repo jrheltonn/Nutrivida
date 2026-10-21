@@ -15,7 +15,13 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE LINHA QUE MOSTRA O SUBSTITUTO ESCOLHIDO(NUTRICIONISTA)---------------------------------------------------------------------
-export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
+export function SelectSubstitute({
+  alimento,
+  removerAlimento,
+}: {
+  alimento: Alimentoref;
+  removerAlimento: (id: number) => void;
+}) {
   const [quantidade, setQuantidade] = useState("");
   return (
     <View style={styles.container}>
@@ -52,7 +58,10 @@ export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
           />
           <Text style={styles.unidade}>g</Text>
         </View>
-        <Pressable style={styles.conteiner_botao}>
+        <Pressable
+          style={styles.conteiner_botao}
+          onPress={() => removerAlimento(alimento.id)}
+        >
           <Feather name="trash" size={18} color="#EF4444" />
           <Text style={styles.text_remover}>Remover</Text>
         </Pressable>

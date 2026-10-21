@@ -46,16 +46,11 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
     gordura: false,
   });
   const [buscaRealizada, setBuscaRealizada] = useState(false); //Se clicou no botão de busca
-  const [carregando, setCarregando] = useState(true); //Para saber se esta carregando o bd
   useEffect(() => {
     async function carregarAlimentos() {
       try {
-        //Ativa o carregamento - skeleton aparece
-        setCarregando(true);
         //Pega os alimentos do bd usando o service
         const dados = await buscarAlimentos();
-        //Espera 2 seg para mostrar o bd carregado
-        await new Promise((resolve) => setTimeout(resolve, 2000));
         //Formata a lista de alimentos(bd) do jeito que a gente quer
         const alimentosFormatados = dados.map((alimento) => ({
           id: alimento.id_alimento,
@@ -69,9 +64,6 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
         setAlimentoBanco(alimentosFormatados);
       } catch (erro) {
         console.error("Erro ao carregar alimentos:", erro);
-      } finally {
-        //Termina o carregamento
-        setCarregando(false);
       }
     }
     carregarAlimentos();
@@ -95,20 +87,6 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
       return false;
     return true;
   }
-  const [substitutos, setSubstitutos] = useState<Alimentoref[]>([]);
-  //Adicionando alimentos a lista de substitutos
-  function adicionarSubstituto(alimento: Alimentoref) {
-    //Pega o substitutos atuais
-    setSubstitutos((atual) => {
-      //Verifica se o alimento que ta tentando adicionar já está na lista
-      if (atual.some((item) => item.id === alimento.id)) {
-        return atual;
-      }
-      visible = !visible;
-      //Se ele não tiver, faz um spreed do que já tem na lista e adiciona o alimento
-      return [...atual, alimento];
-    });
-  }
   //Hook do React utilizado para memorizar o resultado de um cálculo entre renderizações
   const alimentosFiltrados = useMemo(() => {
     //Se a busca não foi realiazada, então não aparece
@@ -124,6 +102,27 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
         nutrientesSemelhantes(item, alimento, filtros),
     );
   }, [alimentoBanco, alimento, filtros, buscaRealizada]); //Dependencias do useMemo
+
+  //Lista que guarda os alimentos Substitutos
+  const [substitutos, setSubstitutos] = useState<Alimentoref[]>([]);
+
+  //Adicionando alimentos a lista de substitutos
+  function adicionarSubstituto(alimento: Alimentoref) {
+    //Pega o substitutos atuais
+    setSubstitutos((atual) => {
+      //Verifica se o alimento que ta tentando adicionar já está na lista
+      if (atual.some((item) => item.id === alimento.id)) {
+        return atual;
+      }
+      //Se ele não tiver, faz um spreed do que já tem na lista e adiciona o alimento
+      return [...atual, alimento];
+    });
+  }
+
+  //Função de remover o alimento da refeição
+  function removerSubstituto(id: number) {
+    setSubstitutos((atual) => atual.filter((alimento) => alimento.id !== id));
+  }
   return (
     <Modal
       visible={visible}
@@ -147,8 +146,15 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
                 setBuscaRealizada(true);
               }}
             />
-            <SearchList alimentos={alimentosFiltrados} />
-            <SelectList alimentos={substitutos} />
+            <SearchList
+              alimentos={alimentosFiltrados}
+              adicionandoSubstituto={adicionarSubstituto}
+              substitutos={substitutos}
+            />
+            <SelectList
+              alimentos={substitutos}
+              removerAlimento={removerSubstituto}
+            />
             <View style={styles.container_botao}>
               <Pressable style={styles.botao_cancelar} onPress={onClose}>
                 <Text style={styles.text_botao_cancel}>Cancelar</Text>

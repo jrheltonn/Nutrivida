@@ -15,7 +15,13 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE QUE AGRUPA SUBSTITUTOS ESCOLHIDOS(NUTRICIONISTA)---------------------------------------------------------------------
-export function SelectList({ alimentos }: { alimentos: Alimentoref[] }) {
+export function SelectList({
+  alimentos,
+  removerAlimento,
+}: {
+  alimentos: Alimentoref[];
+  removerAlimento: (id: number) => void;
+}) {
   if (alimentos.length === 0) {
     return null;
   }
@@ -28,7 +34,11 @@ export function SelectList({ alimentos }: { alimentos: Alimentoref[] }) {
           contentContainerStyle={styles.scrollContent}
         >
           {alimentos.map((alimento) => (
-            <SelectSubstitute key={alimento.id} alimento={alimento} />
+            <SelectSubstitute
+              key={alimento.id}
+              alimento={alimento}
+              removerAlimento={removerAlimento}
+            />
           ))}
         </ScrollView>
       </View>
