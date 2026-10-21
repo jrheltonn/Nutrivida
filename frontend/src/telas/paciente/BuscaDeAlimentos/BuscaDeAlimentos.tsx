@@ -6,7 +6,7 @@ import SearchBar from "@/components/mobile/buscaDeAlimentos/SearchBar";
 import FoodItem from "@/components/mobile/buscaDeAlimentos/FoodItem";
 import Navabar from "@/components/mobile/Navbarmob";
 import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
 
 // mock de dados até a integração com a tabela TACO
@@ -22,10 +22,18 @@ const foodsMock: FoodDetails[] = [
 export default function BuscaDeAlimentos() {
 const [alimentoSelecionado, setAlimentoSelecionado] = useState<FoodDetails | null>(null);
 const [isModalOpen, setIsModalOpen] = useState(false);
-
-
+const [searchTerm,setSearchTerm] = useState('');
+console.log(searchTerm.length)
    const router = useRouter();
-   
+
+   function handleSearch(text:string ){
+       
+        setSearchTerm(text)
+   }
+  
+
+   const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
+   const data = searchTerm === null ?   foodsMock : filteredFoods
     return(
         <SafeAreaView
             style={styles.container}
@@ -48,10 +56,10 @@ const [isModalOpen, setIsModalOpen] = useState(false);
 
                 </View>
 
-            <SearchBar onSearch={(text) => console.log(text)} />
+            <SearchBar onSearch={handleSearch} />
 
             <View style={styles.foodContainer}> 
-                {foodsMock.map((food) => (
+                {data.map((food) => (
                     <FoodItem key={food.nome} name={food.nome} onSelecionarAlimento={() => {
                             setAlimentoSelecionado(food);
                             setIsModalOpen(true);

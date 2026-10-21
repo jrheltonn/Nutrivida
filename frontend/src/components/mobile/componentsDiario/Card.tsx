@@ -1,6 +1,11 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useState } from 'react';
 import { Image, ImageSource } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from "expo-router";
+import ExpandedFoodList, { FoodList } from './ExpandedFoodList';
+
+
 
 type CardProps = {
   protein: number;
@@ -10,6 +15,7 @@ type CardProps = {
   kcal: number;
   meal: string;
   icon: ImageSource;
+  itensRegistrados?: FoodList[];
 };
 
 export default function Card({
@@ -20,8 +26,15 @@ export default function Card({
   meal,
   kcal,
   icon,
+  itensRegistrados = [],
 }: CardProps) {
+  const router = useRouter();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const toggleExpand = () => setIsExpanded((expanded) => !expanded);
+
   return (
+  <View style={styles.cardBox}>
     <View style={styles.card}>
       {/* Círculo com ícone */}
       <View style={styles.iconContainer}>
@@ -43,32 +56,58 @@ export default function Card({
       </View>
 
       {/* + e seta */}
+
       <View style={styles.actionsContainer}>
-        <View style={styles.addCircle}>
-          <Ionicons name='add' size={18} color={'#2D3139'} />
-        </View>
-        <View style={styles.chevronIcon}>
-          <Ionicons name='chevron-down' size={20} color={'#717680'} />
-        </View>
+        <TouchableOpacity
+          onPress={() => router.push("/paciente/BuscaDeAlimentos")}
+        >
+          <View style={styles.addCircle}>
+            <Ionicons name='add' size={18} color={'#2D3139'} />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={toggleExpand} style={styles.chevronIcon} accessibilityLabel='Expandir card'>
+
+          <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'}
+            size={20} color={'#717680'} />
+
+        </TouchableOpacity>
+
       </View>
-    </View>
+      </View>
+
+      {isExpanded && (<ExpandedFoodList
+        itensRegistrados={itensRegistrados}
+        onEditItem={(index) => console.log('Editar item', index)}
+        onDeleteItem={(index) => console.log('Apagar item', index)}
+      />)}
+
+    </View >
+
   );
 }
 
 const styles = StyleSheet.create({
+  cardBox:{
+    width: '80%',
+    left: 20,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#414346',
+    borderRadius: 24,
+    overflow: 'hidden',
+    minWidth: '80%',
+    
+
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#414346',
-    borderRadius: 24,
     paddingVertical: 12,
     paddingHorizontal: 10,
-    marginTop:10,
     position: 'relative',
-    width:'80%',
-    left: 20
+  
   },
   iconContainer: {
     width: 52,
@@ -106,7 +145,7 @@ const styles = StyleSheet.create({
   macrosContainer: {
     flexDirection: 'row',
     position: 'absolute',
-    left: 120, 
+    left: 120,
     bottom: 12,
   },
   macroText: {
