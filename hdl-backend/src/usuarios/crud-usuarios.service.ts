@@ -74,4 +74,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
         return result;
     }
+    // para rota me
+    async readById(uuid: string): Promise<{}[]> {
+        const result = await db.selectFrom('usuario')
+            .selectAll()
+            .where('uuid', '=', uuid)
+            .execute();
+        return result;
+    }
 }

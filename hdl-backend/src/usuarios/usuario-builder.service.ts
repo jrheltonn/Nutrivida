@@ -30,7 +30,7 @@ export class UsuarioBuilder {
             dadosBase.uuid, 
             dadosBase.nome, 
             dadosBase.email, 
-            dadosBase.senha_hash
+            dadosBase.senhaHash
         );
         return this;
     }
