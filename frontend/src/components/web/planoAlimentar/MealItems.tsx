@@ -67,9 +67,7 @@ export function MealItems({
               keyboardType="decimal-pad"
               onBlur={() => {
                 const gramas = Number(quantidade.replace(",", ".")) || 0;
-
                 setQuantidadeConfirmada(gramas);
-
                 atualizarQuantidade(alimento.id, gramas);
               }}
             />
