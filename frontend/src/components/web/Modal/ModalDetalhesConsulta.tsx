@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../../../utils/plataforma';
 
 export interface Consulta {
-  id: number;
+  id: string;
   titulo: string;
   paciente: string;
   horario: string;
