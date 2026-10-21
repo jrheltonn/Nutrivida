@@ -17,10 +17,12 @@ export function MealList({
   alimentos,
   abrirSubstitutos,
   removerAlimento,
+  atualizarQuantidade,
 }: {
   alimentos: Alimentoref[];
   abrirSubstitutos: (alimento: Alimentoref) => void;
   removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
 }) {
   if (alimentos.length === 0) {
     return null;
@@ -33,6 +35,7 @@ export function MealList({
           alimento={alimento}
           abrirSubstitutos={abrirSubstitutos}
           removerAlimento={removerAlimento}
+          atualizarQuantidade={atualizarQuantidade}
         />
       ))}
     </View>

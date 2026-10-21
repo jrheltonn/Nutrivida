@@ -19,12 +19,12 @@ type subtotal = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE SUBTOTAL DE NUTRIENTES EM CADA REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
-export function MealSubtotal({ kcal, proteina, carb, gordura }: subtotal) {
+export function MealSubtotal({ nutrientes }: { nutrientes: subtotal }) {
   return (
     <View style={styles.conteiner}>
       <Text style={styles.subtotal}>Subtotal da Refeição</Text>
       <View style={styles.conteiner_kcal}>
-        <Text style={styles.text_kcal}>{kcal} kcal</Text>
+        <Text style={styles.text_kcal}>{nutrientes.kcal.toFixed(1)} kcal</Text>
         <AntDesign
           name="line"
           size={10}
@@ -34,15 +34,15 @@ export function MealSubtotal({ kcal, proteina, carb, gordura }: subtotal) {
         <View style={styles.conteiner_macro}>
           <View style={styles.conteiner_nutri}>
             <Text style={styles.text_macro}>P:</Text>
-            <Text style={styles.text_g}>{proteina}g</Text>
+            <Text style={styles.text_g}>{nutrientes.proteina.toFixed(1)}g</Text>
           </View>
           <View style={styles.conteiner_nutri}>
             <Text style={styles.text_macro}>C:</Text>
-            <Text style={styles.text_g}>{carb}g</Text>
+            <Text style={styles.text_g}>{nutrientes.carb.toFixed(1)}g</Text>
           </View>
           <View style={styles.conteiner_nutri}>
             <Text style={styles.text_macro}>G:</Text>
-            <Text style={styles.text_g}>{gordura}g</Text>
+            <Text style={styles.text_g}>{nutrientes.gordura.toFixed(1)}g</Text>
           </View>
         </View>
       </View>

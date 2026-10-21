@@ -21,10 +21,12 @@ export function MealItems({
   alimento,
   abrirSubstitutos,
   removerAlimento,
+  atualizarQuantidade,
 }: {
   alimento: Alimentoref;
   abrirSubstitutos: (alimento: Alimentoref) => void;
   removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
 }) {
   const [quantidade, setQuantidade] = useState("");
   //Usado quando terminou de digitar
@@ -64,9 +66,11 @@ export function MealItems({
               onChangeText={setQuantidade}
               keyboardType="decimal-pad"
               onBlur={() => {
-                setQuantidadeConfirmada(
-                  Number(quantidade.replace(",", ".")) || 0,
-                );
+                const gramas = Number(quantidade.replace(",", ".")) || 0;
+
+                setQuantidadeConfirmada(gramas);
+
+                atualizarQuantidade(alimento.id, gramas);
               }}
             />
             <Text style={styles.unidade}>g</Text>

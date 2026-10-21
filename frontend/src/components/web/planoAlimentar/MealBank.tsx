@@ -26,6 +26,10 @@ type TipoRefeicao =
   | "jantar"
   | "lanche_noite"
   | "ceia";
+// Alimento selecionado para uma refeição
+type AlimentoSelecionado = Alimentoref & {
+  quantidade: number;
+};
 //Passando a função de adicionar - informa que a refencia do mealBank vai mandar essa função
 export type MealBankRef = {
   adicionarAlimento: (alimento: Alimentoref) => void;
@@ -47,7 +51,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
   //Botão de selecionar refeição
   const [refeicaoAtiva, setRefeicaoAtiva] = useState<TipoRefeicao | null>(null);
   //Tipamos os objetos - chave é a refeição e o valor é uma lista o que vem em alimentoRef
-  type Refeicoes = Record<TipoRefeicao, Alimentoref[]>;
+  type Refeicoes = Record<TipoRefeicao, AlimentoSelecionado[]>;
   //Lista de alimentos de cada lista
   const [refeicoes, setRefeicoes] = useState<Refeicoes>({
     cafe_da_manha: [],
@@ -69,7 +73,10 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
       //Mantem o estado atual de todas as refeições
       ...atual,
       //[chave para a lista]: [conserva o que já ta na lista e adiciona]
-      [refeicaoAtiva]: [...atual[refeicaoAtiva], alimento],
+      [refeicaoAtiva]: [
+        ...atual[refeicaoAtiva],
+        { ...alimento, quantidade: 0 },
+      ],
     }));
   }
   //Permite que o componente pai(PlanoAlimentar) acesse a função
@@ -84,6 +91,38 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
       //[chave para a lista]: pega a lista e faz um filter nela pelo id
       [refeicao]: atual[refeicao].filter(
         (alimento) => alimento.id !== idAlimento,
+      ),
+    }));
+  }
+  //Função para somar os macronutrientes da refeição
+  function somaNutrientes(alimentos: AlimentoSelecionado[]) {
+    //Reduce percorre todos os alimentos e vai somando seus nutrientes
+    return alimentos.reduce(
+      (total, alimento) => ({
+        kcal: total.kcal + (alimento.kcal * alimento.quantidade) / 100,
+        proteina:
+          total.proteina + (alimento.proteina * alimento.quantidade) / 100,
+        carb: total.carb + (alimento.carb * alimento.quantidade) / 100,
+        gordura: total.gordura + (alimento.gordura * alimento.quantidade) / 100,
+      }),
+      {
+        kcal: 0,
+        proteina: 0,
+        carb: 0,
+        gordura: 0,
+      },
+    );
+  }
+  //Função de atualizar a quantidade do alimento para o subtotal
+  function atualizarQuantidade(
+    refeicao: TipoRefeicao,
+    id: number,
+    quantidade: number,
+  ) {
+    setRefeicoes((atual) => ({
+      ...atual,
+      [refeicao]: atual[refeicao].map((alimento) =>
+        alimento.id === id ? { ...alimento, quantidade } : alimento,
       ),
     }));
   }
@@ -112,12 +151,12 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.cafe_da_manha}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("cafe_da_manha", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("cafe_da_manha", id, quantidade)
+              }
             />
             <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
+              nutrientes={somaNutrientes(refeicoes.cafe_da_manha)}
             />
           </View>
           <View>
@@ -133,13 +172,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.brunch}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("brunch", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("brunch", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.brunch)} />
           </View>
           <View>
             <MealHeader
@@ -154,13 +191,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.almoco}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("almoco", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("almoco", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.almoco)} />
           </View>
           <View>
             <MealHeader
@@ -177,13 +212,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.lanche_tarde}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("lanche_tarde", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("lanche_tarde", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.lanche_tarde)} />
           </View>
           <View>
             <MealHeader
@@ -198,13 +231,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.jantar}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("jantar", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("jantar", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.jantar)} />
           </View>
           <View>
             <MealHeader
@@ -221,13 +252,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.lanche_noite}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("lanche_noite", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("lanche_noite", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.lanche_noite)} />
           </View>
           <View>
             <MealHeader
@@ -242,13 +271,11 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
               alimentos={refeicoes.ceia}
               abrirSubstitutos={abrirSubstitutos}
               removerAlimento={(id) => removerAlimento("ceia", id)}
+              atualizarQuantidade={(id, quantidade) =>
+                atualizarQuantidade("ceia", id, quantidade)
+              }
             />
-            <MealSubtotal
-              kcal={659}
-              proteina={57.5}
-              carb={70.2}
-              gordura={14.65}
-            />
+            <MealSubtotal nutrientes={somaNutrientes(refeicoes.ceia)} />
           </View>
         </ScrollView>
       </View>
