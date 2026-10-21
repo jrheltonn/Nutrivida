@@ -1,14 +1,95 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalNovaConsulta from '../../../components/web/Modal/ModalNovaConsulta';
 import ModalDetalhesConsulta, { Consulta } from '../../../components/web/Modal/ModalDetalhesConsulta';
 import { webPointer } from '../../../utils/plataforma';
-import GradeCalendario from './GradeCalendario';
+import GradeCalendario, { ConsultaApi } from './GradeCalendario';
+import { fetchAutenticado, obterToken } from '../../../services/autenticacao';
+
+const API_CONSULTAS = 'http://localhost:3000/consulta';
+
+interface DadosNovaConsulta {
+  paciente: string;
+  data: string;
+}
+
+function obterIdNutricionista(token: string): string {
+  const segmento = token.split('.')[1];
+  if (!segmento) throw new Error('Token de autenticação inválido.');
+
+  const base64 = segmento.replace(/-/g, '+').replace(/_/g, '/');
+  const payload = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { id?: string };
+  if (!payload.id) throw new Error('Não foi possível identificar o nutricionista no token.');
+
+  return payload.id;
+}
+
+async function mensagemErro(response: Response, fallback: string): Promise<string> {
+  const body = await response.json().catch(() => null);
+  return body?.message ?? fallback;
+}
 
 export default function TelaAgendaSemanal() {
   const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);
   const [consultaSelecionada, setConsultaSelecionada] = useState<Consulta | null>(null);
+  const [consultas, setConsultas] = useState<ConsultaApi[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let telaAtiva = true;
+
+    const carregarConsultas = async () => {
+      try {
+        const token = await obterToken();
+        if (!token) throw new Error('Faça login novamente para ver suas consultas.');
+
+        const nutricionistaId = obterIdNutricionista(token);
+        const response = await fetchAutenticado(API_CONSULTAS);
+        if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possível carregar as consultas.'));
+
+        const dados = await response.json() as ConsultaApi[];
+        if (!Array.isArray(dados)) throw new Error('A API retornou uma lista de consultas inválida.');
+        const consultasDoNutricionista = dados.filter(
+          (consulta) => consulta.nutricionista.toLowerCase() === nutricionistaId.toLowerCase(),
+        );
+        if (telaAtiva) setConsultas(consultasDoNutricionista);
+      } catch (erroCarregamento) {
+        if (telaAtiva) {
+          setErro(erroCarregamento instanceof Error ? erroCarregamento.message : 'Erro ao carregar consultas.');
+        }
+      } finally {
+        if (telaAtiva) setCarregando(false);
+      }
+    };
+
+    carregarConsultas();
+    return () => { telaAtiva = false; };
+  }, []);
+
+  const salvarConsulta = async (dados: DadosNovaConsulta) => {
+    const token = await obterToken();
+    if (!token) throw new Error('Faça login novamente para agendar uma consulta.');
+
+    const nutricionistaId = obterIdNutricionista(token);
+    const response = await fetchAutenticado(API_CONSULTAS, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        paciente: dados.paciente,
+        nutricionista: nutricionistaId,
+        data: dados.data,
+        status: 'Confirmado',
+      }),
+    });
+
+    if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possível salvar a consulta.'));
+
+    const consultaCriada = await response.json() as ConsultaApi;
+    setConsultas((consultasAtuais) => [...consultasAtuais, consultaCriada]);
+    setErro(null);
+  };
 
   return (
     <View style={styles.container}>
@@ -16,7 +97,7 @@ export default function TelaAgendaSemanal() {
         <View style={styles.header}>
           <View>
             <Text style={styles.pageTitle}>Agenda Semanal</Text>
-            <Text style={styles.pageSubtitle}>Maio de 2026 • Visão Geral de Consultas</Text>
+            <Text style={styles.pageSubtitle}>Consultas da semana</Text>
           </View>
           
           <TouchableOpacity 
@@ -28,7 +109,11 @@ export default function TelaAgendaSemanal() {
           </TouchableOpacity>
         </View>
 
-        <GradeCalendario 
+        {carregando ? <Text style={styles.feedback}>Carregando consultas...</Text> : null}
+        {erro ? <Text style={styles.error}>{erro}</Text> : null}
+
+        <GradeCalendario
+          consultas={consultas}
           onAoSelecionarConsulta={(consulta: Consulta) => setConsultaSelecionada(consulta)} 
         />
       </View>
@@ -37,6 +122,7 @@ export default function TelaAgendaSemanal() {
       <ModalNovaConsulta 
         visible={isModalNovaVisible} 
         onClose={() => setModalNovaVisible(false)} 
+        onSalvar={salvarConsulta}
       />
 
       {/* Modal para ver os detalhes da consulta existente */}
@@ -74,6 +160,14 @@ const styles = StyleSheet.create({
     fontSize: 14, 
     color: '#9ca3af', 
     marginTop: 4 
+  },
+  feedback: {
+    color: '#6b7280',
+    marginBottom: 12,
+  },
+  error: {
+    color: '#b91c1c',
+    marginBottom: 12,
   },
   button: { 
     backgroundColor: '#10b981', 

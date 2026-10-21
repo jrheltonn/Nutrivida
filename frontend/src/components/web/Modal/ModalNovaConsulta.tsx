@@ -14,21 +14,48 @@ import { webPointer } from '../../../utils/plataforma';
 interface ModalNovaConsultaProps {
   visible: boolean;
   onClose: () => void;
+  onSalvar: (dados: { paciente: string; data: string }) => Promise<void>;
 }
 
-export default function ModalNovaConsulta({ visible, onClose }: ModalNovaConsultaProps) {
+export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalNovaConsultaProps) {
   const [nome, setNome] = useState('');
-  const [telefone, setTelefone] = useState('');
   const [data, setData] = useState('');
   const [horario, setHorario] = useState('09:00');
-  const [duracao, setDuracao] = useState('60 min');
-  const [tipoConsulta, setTipoConsulta] = useState('Primeira Consulta');
-  const [modalidade, setModalidade] = useState<'Presencial' | 'Online'>('Presencial');
-  const [valor, setValor] = useState('');
-  const [observacoes, setObservacoes] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
-  const handleSalvar = () => {
-    onClose();
+  const handleSalvar = async () => {
+    const partesData = data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const partesHorario = horario.match(/^(\d{2}):(\d{2})$/);
+    if (!nome.trim() || !partesData || !partesHorario) {
+      setErro('Preencha o nome, a data (DD/MM/AAAA) e o horário (HH:MM).');
+      return;
+    }
+
+    const dia = Number(partesData[1]);
+    const mes = Number(partesData[2]);
+    const ano = Number(partesData[3]);
+    const hora = Number(partesHorario[1]);
+    const minuto = Number(partesHorario[2]);
+    const dataConsulta = new Date(ano, mes - 1, dia, hora, minuto);
+    if (
+      dataConsulta.getFullYear() !== ano || dataConsulta.getMonth() !== mes - 1 ||
+      dataConsulta.getDate() !== dia || hora > 23 || minuto > 59
+    ) {
+      setErro('A data ou o horário informado não é válido.');
+      return;
+    }
+
+    setSalvando(true);
+    setErro(null);
+    try {
+      await onSalvar({ paciente: nome.trim(), data: dataConsulta.toISOString() });
+      onClose();
+    } catch (erroSalvamento) {
+      setErro(erroSalvamento instanceof Error ? erroSalvamento.message : 'Não foi possível salvar a consulta.');
+    } finally {
+      setSalvando(false);
+    }
   };
 
   return (
@@ -44,9 +71,6 @@ export default function ModalNovaConsulta({ visible, onClose }: ModalNovaConsult
           </View>
 
           <ScrollView style={styles.formContainer} showsVerticalScrollIndicator={false}>
-            {/* Informações do Paciente */}
-            <Text style={styles.sectionTitle}>Informações do Paciente</Text>
-            
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Nome Completo do Paciente *</Text>
               <TextInput
@@ -56,20 +80,6 @@ export default function ModalNovaConsulta({ visible, onClose }: ModalNovaConsult
                 onChangeText={setNome}
               />
             </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Telefone / WhatsApp</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ex: (11) 98765-4321"
-                keyboardType="phone-pad"
-                value={telefone}
-                onChangeText={setTelefone}
-              />
-            </View>
-
-            {/* Detalhes do Agendamento */}
-            <Text style={styles.sectionTitle}>Detalhes do Agendamento</Text>
 
             <View style={styles.row}>
               <View style={[styles.fieldGroup, { flex: 1, marginRight: 8 }]}>
@@ -93,99 +103,7 @@ export default function ModalNovaConsulta({ visible, onClose }: ModalNovaConsult
               </View>
             </View>
 
-            <View style={styles.row}>
-              <View style={[styles.fieldGroup, { flex: 1, marginRight: 8 }]}>
-                <Text style={styles.label}>Tipo de Consulta</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: Primeira Consulta"
-                  value={tipoConsulta}
-                  onChangeText={setTipoConsulta}
-                />
-              </View>
-
-              <View style={[styles.fieldGroup, { flex: 1, marginLeft: 8 }]}>
-                <Text style={styles.label}>Duração</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: 50 min"
-                  value={duracao}
-                  onChangeText={setDuracao}
-                />
-              </View>
-            </View>
-
-            {/* Modalidade */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Modalidade</Text>
-              <View style={styles.toggleRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.toggleButton,
-                    modalidade === 'Presencial' && styles.toggleButtonActive,
-                    webPointer
-                  ]}
-                  onPress={() => setModalidade('Presencial')}
-                >
-                  <Feather 
-                    name="user" 
-                    size={16} 
-                    color={modalidade === 'Presencial' ? '#10b981' : '#6b7280'} 
-                  />
-                  <Text style={[
-                    styles.toggleText, 
-                    modalidade === 'Presencial' && styles.toggleTextActive
-                  ]}>
-                    Presencial
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.toggleButton,
-                    modalidade === 'Online' && styles.toggleButtonActive,
-                    webPointer
-                  ]}
-                  onPress={() => setModalidade('Online')}
-                >
-                  <Feather 
-                    name="video" 
-                    size={16} 
-                    color={modalidade === 'Online' ? '#10b981' : '#6b7280'} 
-                  />
-                  <Text style={[
-                    styles.toggleText, 
-                    modalidade === 'Online' && styles.toggleTextActive
-                  ]}>
-                    Online (Teleconsulta)
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Financeiro e Observações */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Valor da Consulta (R$)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="R$ 200,00"
-                keyboardType="numeric"
-                value={valor}
-                onChangeText={setValor}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Observações / Anotações Prévias</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Ex: Paciente relatou alergia a lactose. Trazer exames recentes."
-                multiline
-                numberOfLines={3}
-                value={observacoes}
-                onChangeText={setObservacoes}
-              />
-            </View>
+            {erro ? <Text style={styles.error}>{erro}</Text> : null}
           </ScrollView>
 
           {/* Rodapé com botões */}
@@ -198,10 +116,11 @@ export default function ModalNovaConsulta({ visible, onClose }: ModalNovaConsult
             </TouchableOpacity>
 
             <TouchableOpacity 
-              style={[styles.saveButton, webPointer]} 
+              style={[styles.saveButton, webPointer, salvando && styles.saveButtonDisabled]} 
               onPress={handleSalvar}
+              disabled={salvando}
             >
-              <Text style={styles.saveText}>Salvar Consulta</Text>
+              <Text style={styles.saveText}>{salvando ? 'Salvando...' : 'Salvar Consulta'}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -338,5 +257,13 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontWeight: '600',
     fontSize: 14,
+  },
+  saveButtonDisabled: {
+    opacity: 0.6,
+  },
+  error: {
+    color: '#b91c1c',
+    fontSize: 13,
+    marginBottom: 12,
   },
 });
