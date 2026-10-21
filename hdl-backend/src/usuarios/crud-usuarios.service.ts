@@ -1,16 +1,16 @@
 // esta classe implementa CRUDInterface, com objetivo de fazer operacoes de usuarios no banco de dados
 
-import { CRUDInterface } from "../../database/crud.interface.js";
-import { Usuario } from "../usuario.entity.js";
-import { CadastroDto } from "./auth/DTOs/cadastroDto.js";
-import { LoginDto } from "./auth/DTOs/LoginDto.js";
-import { db } from '../../database/db.js'
+import { CRUDInterface } from "../database/crud.interface.js";
+import { Usuario } from "./entities/usuario.entity.js";
+import { CadastroDto } from "../auth/DTOs/cadastroDto.js";
+import { LoginDto } from "../auth/DTOs/LoginDto.js";
+import { db } from '../database/db.js'
 import { InsertResult } from "kysely";
 import { v4 as uuidv4 } from 'uuid';
 import { Injectable } from "@nestjs/common";
-import { CadastroNutricionistaDto } from "./auth/DTOs/cadastroNutriDto.js";
+import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 
-
+ 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
@@ -19,11 +19,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     async create(data: CadastroDto): Promise<InsertResult[]>{ // vai ser usado apenas para criar o registro do novo usuario no banco de dados
         const result = await db.insertInto('usuario')
             .values({
-                uuid: uuidv4(),
+                uuid: data.uuid,
                 nome: data.nome,
                 email: data.email,
                 senha_hash: data.senha
             }).execute();
+
         return result;
     }
 
@@ -31,7 +32,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         let result;
 
         result = await db.selectFrom('usuario')
-                .selectAll()
+                .select([
+                    'uuid',
+                    'nome',
+                    'email',
+                    'senha_hash as senhaHash',
+                ])
                 .where('email', '=', data.email)
                 .execute();
 
@@ -49,10 +55,10 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         })
     }
 
-    async createNutri(data: CadastroNutricionistaDto, usuario: Usuario): Promise<InsertResult[]> {
+    async createNutri(data: CadastroNutricionistaDto): Promise<InsertResult[]> {
         const result = await db.insertInto('nutricionista')
             .values({
-                uuid: usuario.uuid,
+                uuid: data.uuid,
                 crn: data.crn
             })
             .execute();
