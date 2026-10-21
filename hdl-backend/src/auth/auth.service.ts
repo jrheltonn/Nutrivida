@@ -7,6 +7,7 @@ import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
+import { jwtConstants } from './constants.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -60,15 +61,24 @@ export class AuthService {
 
         utilizadorSessao.senhaHash = ""; // remove a senha hash antes de enviar para o front
 
-        const accessToken = await this.jwtService.signAsync({
+        const payload = {
             id: userData.uuid,
             name: userData.nome, 
             email: userData.email,
             roles: roles 
+        };
+
+        const accessToken = await this.jwtService.signAsync(payload); 
+        
+        // Gera o Refresh Token com uma validade de 7 dias
+        const refreshToken = await this.jwtService.signAsync(payload, {
+            secret: jwtConstants.refreshSecret,
+            expiresIn: '7d' 
         });
 
         return {
             acess_token: accessToken, 
+            refresh_token: refreshToken, // Devolve também o refresh token
             user: utilizadorSessao,
             message: 'Login realizado com sucesso'
         };
