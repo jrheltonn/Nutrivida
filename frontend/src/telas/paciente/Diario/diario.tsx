@@ -103,7 +103,7 @@ export default function Diario() {
 
 
             </ScrollView>
-            <Navbar activeTab="diario" />
+            <Navbar activeTab="Diario" />
         </SafeAreaView>
     );
 }

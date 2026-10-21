@@ -8,19 +8,53 @@ import Navabar from "@/components/mobile/Navbarmob";
 import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
 import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
+import { buscarAlimentos } from "@/services/alimentos";
 
+
+type Alimentoref = {
+  id: number;
+  nome: string;
+  grupoAlimentar:string;
+  kcal: number;
+  proteina: number;
+  carb: number;
+  gordura: number;
+};
 // mock de dados até a integração com a tabela TACO
-const foodsMock: FoodDetails[] = [
-    {nome: 'Iogurte Natural', grupoAlimentar: 'Leite e derivados', proteina: 4.10, carboidrato: 1.9, gordura: 3, calorias: 51},
-    {nome: 'Banana prata', grupoAlimentar: 'Frutas e derivados', proteina: 1.30, carboidrato: 26, gordura: 0.1, calorias: 98},
-    {nome: 'Ovo cozido', grupoAlimentar: 'Ovos e derivados', proteina: 13.3, carboidrato: 0.6, gordura: 9.5, calorias: 146},
-    {nome: 'Cenoura cozida', grupoAlimentar: 'Verduras, hortaliças e derivados', proteina: 0.8, carboidrato: 6.7, gordura: 0.2, calorias: 30},
-    {nome: 'Arroz integral', grupoAlimentar: 'Cereais e derivados', proteina: 2.6, carboidrato: 25.8, gordura: 1, calorias: 124},
-]    
+// const foodsMock: FoodDetails[] = [
+//     {nome: 'Iogurte Natural', grupoAlimentar: 'Leite e derivados', proteina: 4.10, carboidrato: 1.9, gordura: 3, calorias: 51},
+//     {nome: 'Banana prata', grupoAlimentar: 'Frutas e derivados', proteina: 1.30, carboidrato: 26, gordura: 0.1, calorias: 98},
+//     {nome: 'Ovo cozido', grupoAlimentar: 'Ovos e derivados', proteina: 13.3, carboidrato: 0.6, gordura: 9.5, calorias: 146},
+//     {nome: 'Cenoura cozida', grupoAlimentar: 'Verduras, hortaliças e derivados', proteina: 0.8, carboidrato: 6.7, gordura: 0.2, calorias: 30},
+//     {nome: 'Arroz integral', grupoAlimentar: 'Cereais e derivados', proteina: 2.6, carboidrato: 25.8, gordura: 1, calorias: 124},
+// ]    
 
 
 export default function BuscaDeAlimentos() {
-const [alimentoSelecionado, setAlimentoSelecionado] = useState<FoodDetails | null>(null);
+const [listaAlimentoSelecionado, setListaAlimentoSelecionado] = useState<Alimentoref[]>([]);
+const[alimnetoSelecionado, setAlimentoSelecionado] = useState<Alimentoref | null>(null);
+useEffect(() => {
+    async function carregarAlimentos() {
+      try {
+        const dados = await buscarAlimentos();
+        const alimentosFormatados = dados.map((alimento) => ({
+          id: alimento.id_alimento,
+          nome: alimento.descricao,
+          grupoAlimentar: alimento.descricao,
+          kcal: alimento.energia_kcal,
+          proteina: alimento.proteina_g,
+          carb: alimento.carboidratos_g,
+          gordura: alimento.lipidios_g,
+        }));
+        //Guarda a lista de alimentos formatados
+        setListaAlimentoSelecionado(alimentosFormatados)
+      } catch (erro) {
+        console.error("Erro ao carregar alimentos:", erro);
+      }
+    }
+    carregarAlimentos();
+  }, []);
+  //Filtrando os alimento
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [searchTerm,setSearchTerm] = useState('');
 console.log(searchTerm.length)
@@ -32,8 +66,8 @@ console.log(searchTerm.length)
    }
   
 
-   const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
-   const data = searchTerm === null ?   foodsMock : filteredFoods
+   const filteredFoods = listaAlimentoSelecionado.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
+   const data = searchTerm === null ?   listaAlimentoSelecionado : filteredFoods
     return(
         <SafeAreaView
             style={styles.container}
@@ -60,7 +94,7 @@ console.log(searchTerm.length)
 
             <View style={styles.foodContainer}> 
                 {data.map((food) => (
-                    <FoodItem key={food.nome} name={food.nome} onSelecionarAlimento={() => {
+                    <FoodItem key={food.id} name={food.nome} onSelecionarAlimento={() => {
                             setAlimentoSelecionado(food);
                             setIsModalOpen(true);
                         }
@@ -69,7 +103,7 @@ console.log(searchTerm.length)
                 ))}
             </View> 
 
-            <ModalAlimento visible={isModalOpen} food={alimentoSelecionado} onClose={() => setIsModalOpen(false)}/>
+            <ModalAlimento visible={isModalOpen} food={alimnetoSelecionado} onClose={() => setIsModalOpen(false)}/>
 
         </ScrollView>
 

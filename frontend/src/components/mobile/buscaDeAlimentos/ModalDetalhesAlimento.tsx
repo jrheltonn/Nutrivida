@@ -2,238 +2,249 @@ import { View, Modal, StyleSheet, Text, Pressable, TextInput } from "react-nativ
 import { useState } from "react";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
+import { Background } from "expo-router/build/react-navigation";
 
 
 export interface FoodDetails {
     nome: string;
     grupoAlimentar: string;
     proteina: number;
-    carboidrato: number;
+    carb: number;
     gordura: number;
-    calorias: number;
+    kcal: number;
     onInclude?: () => void;
-    
+
 }
 
 interface ModalDetalhesFoodProps {
-  food: FoodDetails | null;
-  visible: boolean;
-  onClose: () => void;
+    food: FoodDetails | null;
+    visible: boolean;
+    onClose: () => void;
 }
 
 
 
 export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesFoodProps) {
-  if (!food) return null;
-  const [valor, setValor] = useState('100');
-  const [gramas, setGramas] = useState(100);
+    if (!food) return null;
+    const [valor, setValor] = useState('100');
+    const [gramas, setGramas] = useState(100);
 
-    return (    
+    return (
         <Modal
-        animationType="fade"
-        transparent={true}
-        visible={visible}
-        onRequestClose={onClose}>
+            animationType="fade"
+            transparent={true}
+            visible={visible}
+            onRequestClose={onClose}>
 
-        <View style={styles.modalOverlay}>
+            <View style={styles.modalOverlay}>
 
-        <View style={styles.container}>
-            
-            <View >
-                
-                <View style={styles.header}>
-                    <Text style={styles.title}>
-                        Adicionar Alimento
-                    </Text>
-                    <Text style={styles.description}>
-                        Informe a quantidade consumida e acompanhe a sua alimentação diária!
-                    </Text>
+                <View style={styles.container}>
 
-                </View>
+                    <View >
 
-                <View style={styles.greenContainer}>
-                    <Text style={styles.foodName}>
-                        {food.nome}
-                    </Text>
+                        <View style={styles.header}>
+                            <Text style={styles.title}>
+                                Adicionar Alimento
+                            </Text>
+                            <Text style={styles.description}>
+                                Informe a quantidade consumida e acompanhe a sua alimentação diária!
+                            </Text>
 
-                    <Text style={styles.info}>
-                        Grupo alimentar: {food.grupoAlimentar}
-                    </Text>
+                        </View>
 
-                    <Text style={styles.info}>
-                        100 g | {food.calorias} kcal
-                    </Text>
+                        <View style={styles.greenContainer}>
+                            <Text style={styles.foodName}>
+                                {food.nome}
+                            </Text>
 
-                    <View style={styles.linha}>
+                            <Text style={styles.info}>
+                                Grupo alimentar: {food.grupoAlimentar}
+                            </Text>
 
-                        <View style={styles.gramatura}>
-                            
-                            <View style={[styles.linha, {width: '80%'}]}>
-                                <TextInput
-                                value={valor}
-                                keyboardType="numeric"
-                                maxLength={5}
-                                onChangeText={(valor) => {
-                                    const valorNumero = Number(valor)
+                            <Text style={styles.info}>
+                                100 g | {food.kcal} kcal
+                            </Text>
 
-                                    if (valorNumero >= 0) {
-                                    setGramas(valorNumero);
-                                    setValor(valor)
-                                    }
-                                    else {
-                                    setGramas(0);
-                                    setValor(valor)
-                                    }
+                            <View style={styles.linha}>
 
-                                }}
+                                <View style={styles.gramatura}>
+
+                                    <View style={[styles.linha, { width: '80%' }]}>
+                                        <TextInput
+                                            value={valor}
+                                            keyboardType="numeric"
+                                            maxLength={5}
+                                            onChangeText={(valor) => {
+                                                const valorNumero = Number(valor)
+
+                                                if (valorNumero >= 0) {
+                                                    setGramas(valorNumero);
+                                                    setValor(valor)
+                                                }
+                                                else {
+                                                    setGramas(0);
+                                                    setValor(valor)
+                                                }
+
+                                            }}
+
+                                            style={{
+                                                marginLeft: 10,
+                                                width: '70%',
+                                                height: '100%',
+                                                fontSize: 20,
+                                                fontWeight: 'bold',
+                                                fontFamily: fonts.regular,
+                                                color: '#1b4332'
+                                            }}
+                                        />
+
+                                        <Text style={{ fontSize: 20, fontWeight: 'light', color: '#707070', textAlign: 'left' }}> g </Text>
+
+                                    </View>
+
+                                    <View style={{ flexDirection: 'column', justifyContent: 'space-between', height: '90%', marginVertical: 3, marginRight: 3.5 }}>
+
+                                        <Pressable
+                                            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, { textAlignVertical: 'top', marginTop: 3 }]}
+                                            onPress={() => {
+                                                setGramas(gramas + 10);
+                                                setValor(String(gramas + 10));
+                                            }}
+                                            accessibilityRole="button"
+                                            accessibilityLabel="Adicionar 10 gramas"
+                                        >
+                                            <Ionicons name="chevron-up" size={17} color="#1b4332" />
+                                        </Pressable>
+
+                                        <Pressable
+                                            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, { textAlignVertical: 'bottom', marginBottom: 3 }]}
+                                            onPress={() => {
+                                                const novoValor = Math.max(0, gramas - 10);
+
+                                                setGramas(novoValor);
+                                                setValor(String(novoValor));
+                                            }}
+                                            accessibilityRole="button"
+                                            accessibilityLabel="Reduzir 10 gramas"
+                                        >
+                                            <Ionicons name="chevron-down" size={17} color="#1b4332" />
+                                        </Pressable>
+
+                                    </View>
+
+
+                            </View>
+
+                                <View style={{ 
+                                    backgroundColor: '#059669', 
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    borderRadius: 10,
+                                    flexDirection: "row",
+                                    height: '80%',
+                                    paddingHorizontal: 12,        
                                 
-                                style={{
-                                    marginLeft: 10,
-                                    width: '70%',
-                                    height: '100%',
-                                    fontSize: 20,
-                                    fontWeight: 'bold',
-                                    fontFamily: fonts.regular,
-                                    color: '#1b4332'
-                                }}
-                                /> 
+                                }}>
 
-                                <Text style={{fontSize:20, fontWeight: 'light', color: '#707070', textAlign: 'left'}}> g </Text>
-
+                                <Text style={{ fontSize: 20, fontWeight: 'bold', marginLeft: 10, color: '#ffffff' }}> {((gramas * food.kcal) / 100).toFixed(0)} </Text>
+                                <Text style={{ fontSize: 20, fontWeight: 'light', color: '#ffffff' }}> kcal </Text>
                             </View>
-                            
-                            <View style={{flexDirection: 'column', justifyContent: 'space-between', height: '90%', marginVertical: 3, marginRight: 3.5}}>
 
-                                <Pressable
-                                    style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, {textAlignVertical: 'top', marginTop: 3}]}
-                                    onPress={() => {
-                                        setGramas(gramas + 10);
-                                        setValor(String(gramas + 10));
-                                    }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Adicionar 10 gramas"
-                                >
-                                    <Ionicons name="chevron-up" size={17} color="#1b4332" />
-                                </Pressable>
+                        </View>
 
-                                <Pressable
-                                    style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, {textAlignVertical: 'bottom', marginBottom: 3}]}
-                                    onPress={() => {
-                                        const novoValor = Math.max(0, gramas - 10);
-
-                                        setGramas(novoValor);
-                                        setValor(String(novoValor));
-                                    }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Reduzir 10 gramas"
-                                >
-                                    <Ionicons name="chevron-down" size={17} color="#1b4332" />
-                                </Pressable>
-
-                            </View>
-                            
-
-                        </View>  
-
-                        <Text style={[styles.gramatura, {backgroundColor: '#059669', color: '#ffffff'}]}> 
-                            <Text style={{fontSize: 20, fontWeight: 'bold', marginLeft: 10}}> {((gramas * food.calorias) / 100).toFixed(0)} </Text>
-                            <Text style={{fontSize:20, fontWeight: 'light', marginRight: 10}}> kcal </Text>
-                        </Text>
-                        
                     </View>
 
-                </View>
 
+                    <View>
 
-                <View>
-
-                    <View style={styles.linha}>
-                        <Text style={styles.macros}>
-                            Proteínas
-                        </Text>
-                        <Text style={styles.macrosGramas}>
-                            {((food.proteina * gramas) / 100).toFixed(2)}g
-                        </Text>    
-                    </View>
-                    <View style={styles.barraFundo}>
-                        <View
-                            style={[
-                                styles.porcentagemMacro,
-                                {
-                                width: `${food.proteina*100/(food.proteina + food.carboidrato + food.gordura)}%`,
-                                backgroundColor: '#67BD6E',
-                                },
-                            ]}
+                        <View style={styles.linha}>
+                            <Text style={styles.macros}>
+                                Proteínas
+                            </Text>
+                            <Text style={styles.macrosGramas}>
+                                {((food.proteina * gramas) / 100).toFixed(2)}g
+                            </Text>
+                        </View>
+                        <View style={styles.barraFundo}>
+                            <View
+                                style={[
+                                    styles.porcentagemMacro,
+                                    {
+                                        width: `${food.proteina * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                        backgroundColor: '#67BD6E',
+                                    },
+                                ]}
                             />
+                        </View>
+
+                        <View style={styles.linha}>
+                            <Text style={styles.macros}>
+                                Carboidratos
+                            </Text>
+                            <Text style={styles.macrosGramas}>
+                                {((food.carb * gramas) / 100).toFixed(2)}g
+                            </Text>
+                        </View>
+                        <View style={styles.barraFundo}>
+                            <View
+                                style={[
+                                    styles.porcentagemMacro,
+                                    {
+                                        width: `${food.carb * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                        backgroundColor: '#F8D558',
+                                    },
+                                ]}
+                            />
+                        </View>
+
+                        <View style={styles.linha}>
+                            <Text style={styles.macros}>
+                                Gorduras
+                            </Text>
+                            <Text style={styles.macrosGramas}>
+                                {((food.gordura * gramas) / 100).toFixed(2)}g
+                            </Text>
+                        </View>
+                        <View style={styles.barraFundo}>
+                            <View
+                                style={[
+                                    styles.porcentagemMacro,
+                                    {
+                                        width: `${food.gordura * 100 / (food.proteina + food.carb+ food.gordura)}%`,
+                                        backgroundColor: '#F47551',
+                                    },
+                                ]}
+                            />
+                        </View>
+
                     </View>
 
-                    <View style={styles.linha}>
-                        <Text style={styles.macros}>
-                            Carboidratos
-                        </Text>
-                        <Text style={styles.macrosGramas}>
-                            {((food.carboidrato * gramas) / 100).toFixed(2)}g
-                        </Text>    
-                    </View>
-                    <View style={styles.barraFundo}>
-                        <View
-                            style={[
-                                styles.porcentagemMacro,
-                                {
-                                width: `${food.carboidrato*100/(food.proteina + food.carboidrato + food.gordura)}%`,
-                                backgroundColor: '#F8D558',
-                                },
-                            ]}
-                        />
-                    </View>
 
-                    <View style={styles.linha}>
-                        <Text style={styles.macros}>
-                            Gorduras
-                        </Text>
-                        <Text style={styles.macrosGramas}>
-                            {((food.gordura * gramas) / 100).toFixed(2)}g
-                        </Text>    
-                    </View>
-                    <View style={styles.barraFundo}>
-                        <View
-                            style={[
-                                styles.porcentagemMacro,
-                                {
-                                width: `${food.gordura*100/(food.proteina + food.carboidrato + food.gordura)}%`,
-                                backgroundColor: '#F47551',
-                                },
-                            ]}
-                        />
-                    </View>
 
-                </View>
-
-                
-
-                <View style={styles.footer}>
-                    <Pressable
+                    <View style={styles.footer}>
+                        <Pressable
                             onPress={() => {
                                 onClose()
                                 setValor('100')
                                 setGramas(100)
                             }}>
-                        <Text style={styles.cancelButton}> Cancelar </Text>
-                    </Pressable>
+                            <Text style={styles.cancelButton}> Cancelar </Text>
+                        </Pressable>
 
-                    <View >
-                        <Text style={[styles.addButton, {color: '#fff'},]}> Adicionar </Text>
+                        <View >
+                            <Text style={[styles.addButton, { color: '#fff' },]}> Adicionar </Text>
+                        </View>
                     </View>
+
+
+
                 </View>
 
-
-                
             </View>
 
         </View>
-        
-        </View>
-        </Modal>
+        </Modal >
         
 
     );
@@ -243,16 +254,16 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
 
 const styles = StyleSheet.create({
 
-    modalOverlay: { 
-        flex: 1, 
-        backgroundColor: 'rgba(0, 0, 0, 0.4)', 
-        justifyContent: 'center', 
-        alignItems: 'center' 
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        justifyContent: 'center',
+        alignItems: 'center'
     },
 
     container: {
         width: '86%',
-        height: 500,       
+        height: 500,
         alignItems: 'center',
         borderRadius: 20,
         backgroundColor: '#fff',
@@ -262,7 +273,7 @@ const styles = StyleSheet.create({
     header: {
         flexDirection: 'column',
         marginBottom: '4%',
-        marginTop: '4%',        
+        marginTop: '4%',
     },
 
     title: {
@@ -285,7 +296,7 @@ const styles = StyleSheet.create({
 
     greenContainer: {
         width: '95%',
-        height: 160,       
+        height: 160,
         alignItems: 'center',
         borderRadius: 20,
         backgroundColor: '#D8F3DC',
@@ -312,25 +323,25 @@ const styles = StyleSheet.create({
     },
 
     cancelButton: {
-        paddingVertical: 10, 
-        paddingHorizontal: 16, 
-        borderRadius: 20, 
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 20,
         backgroundColor: '#FFFFFF',
         borderColor: '#E6E6E6',
         borderWidth: 1,
     },
 
     addButton: {
-        backgroundColor: '#10b981', 
-        paddingVertical: 10, 
-        paddingHorizontal: 16, 
-        borderRadius: 20,      
+        backgroundColor: '#10b981',
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 20,
     },
 
     footer: {
         flexDirection: 'row',
         marginBottom: '4%',
-        marginTop: 25, 
+        marginTop: 25,
         alignSelf: 'center',
         gap: 20,
     },
@@ -360,14 +371,14 @@ const styles = StyleSheet.create({
         marginTop: 5,
         marginLeft: 15,
         width: '84%',
-        height: 3,       
+        height: 3,
         borderRadius: 20,
         backgroundColor: '#C6C6C6',
     },
 
     porcentagemMacro: {
         width: '100%',
-        height: '100%',       
+        height: '100%',
         borderRadius: 20,
     },
 
@@ -381,7 +392,7 @@ const styles = StyleSheet.create({
         marginTop: 10,
         width: '48%',
         height: 50,
-        borderRadius: 10, 
+        borderRadius: 10,
         backgroundColor: '#ffffff',
         borderColor: '#E6E6E6',
         borderWidth: 1,
@@ -389,7 +400,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         textAlign: 'right',
-        
+
     },
 
     button: {
