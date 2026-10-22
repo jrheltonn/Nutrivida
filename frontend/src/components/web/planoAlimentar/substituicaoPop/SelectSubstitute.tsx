@@ -23,12 +23,20 @@ export function SelectSubstitute({
   removerAlimento: (id: number) => void;
 }) {
   const [quantidade, setQuantidade] = useState("");
+  //Usado quando terminou de digitar
+  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
+  //Função para alterar os detalhes nutricionais de acordo com as grams
+  function alteraInfo(quantidade: number, info: number) {
+    return ((info * quantidade) / 100).toFixed(1);
+  }
   return (
     <View style={styles.container}>
       <View style={styles.container_info}>
         <Text style={styles.text_alimento}>{alimento.nome}</Text>
         <View style={styles.container_macro}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
+          <Text style={styles.text_kcal}>
+            {alteraInfo(quantidadeConfirmada, alimento.kcal)} kcal
+          </Text>
           <AntDesign
             name="line"
             size={10}
@@ -37,15 +45,21 @@ export function SelectSubstitute({
           />
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#F43F5E" />
-            <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
+            <Text style={styles.text_macro}>
+              P: {alteraInfo(quantidadeConfirmada, alimento.proteina)}g
+            </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#3B82F6" />
-            <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
+            <Text style={styles.text_macro}>
+              C: {alteraInfo(quantidadeConfirmada, alimento.carb)}g
+            </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#EAB308" />
-            <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+            <Text style={styles.text_macro}>
+              G: {alteraInfo(quantidadeConfirmada, alimento.gordura)}g
+            </Text>
           </View>
         </View>
       </View>
@@ -55,6 +69,12 @@ export function SelectSubstitute({
             style={styles.input}
             value={quantidade}
             onChangeText={setQuantidade}
+            maxLength={5}
+            keyboardType="decimal-pad"
+            onBlur={() => {
+              const gramas = Number(quantidade.replace(",", ".")) || 0;
+              setQuantidadeConfirmada(gramas);
+            }}
           />
           <Text style={styles.unidade}>g</Text>
         </View>

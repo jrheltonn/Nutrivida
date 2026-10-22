@@ -65,6 +65,7 @@ export function MealItems({
               value={quantidade}
               onChangeText={setQuantidade}
               keyboardType="decimal-pad"
+              maxLength={5}
               onBlur={() => {
                 const gramas = Number(quantidade.replace(",", ".")) || 0;
                 setQuantidadeConfirmada(gramas);

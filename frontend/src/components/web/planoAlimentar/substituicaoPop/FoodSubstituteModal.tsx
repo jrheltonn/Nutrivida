@@ -25,6 +25,9 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //Indica se o modal está visivel,função para fechar o pop up e qual alimento estamos nos referindo
 type Props = {
   alimento: Alimentoref | null;
