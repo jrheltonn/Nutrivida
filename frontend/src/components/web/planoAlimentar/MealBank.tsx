@@ -17,6 +17,9 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //Qual refeição está ativa?
 type TipoRefeicao =
   | "cafe_da_manha"
@@ -37,17 +40,12 @@ export type MealBankRef = {
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
 export const MealBank = forwardRef<MealBankRef>((props, ref) => {
-  //Flag
+  //Alimento que vou substituir
   const [alimentoSelecionado, setAlimentoSelecionado] =
     useState<Alimentoref | null>(null);
-  function abrirSubstitutos(alimento: Alimentoref) {
-    // Lógica para abrir os substitutos do alimento(pop up)
-    setAlimentoSelecionado(alimento);
-  }
-  function fecharSubstitutos() {
-    // Lógica para fechar os substitutos do alimento(pop up)
-    setAlimentoSelecionado(null);
-  }
+  //Refeição em que o alimento em que vou substituir está
+  const [refeicaoSubstituicao, setRefeicaoSubstituicao] =
+    useState<TipoRefeicao | null>(null);
   //Botão de selecionar refeição
   const [refeicaoAtiva, setRefeicaoAtiva] = useState<TipoRefeicao | null>(null);
   //Tipamos os objetos - chave é a refeição e o valor é uma lista o que vem em alimentoRef
@@ -126,6 +124,37 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
       ),
     }));
   }
+  //Lista de alimentos substitutos de cada alimento em cada refeição
+  const [substitutosPorAlimento, setSubstitutosPorAlimento] = useState<
+    Partial<Record<TipoRefeicao, Record<number, Substituto[]>>>
+  >({});
+  function abrirSubstitutos(alimento: Alimentoref, refeicao: TipoRefeicao) {
+    // Lógica para abrir os substitutos do alimento(pop up)
+    setAlimentoSelecionado(alimento);
+    setRefeicaoSubstituicao(refeicao);
+  }
+  function fecharSubstitutos() {
+    // Lógica para fechar os substitutos do alimento(pop up)
+    setAlimentoSelecionado(null);
+  }
+  // Salva os substitutos de um alimento específico
+  function salvarSubstitutos(lista: Substituto[]) {
+    // Verifica se existe um alimento e uma refeição selecionados
+    if (!alimentoSelecionado || !refeicaoSubstituicao) return;
+    const idAlimento = alimentoSelecionado.id;
+    const refeicao = refeicaoSubstituicao;
+    setSubstitutosPorAlimento((atual) => ({
+      // Mantém os substitutos das demais refeições
+      ...atual,
+      // Atualiza a refeição correspondente
+      [refeicao]: {
+        // Mantém os substitutos dos outros alimentos da refeição
+        ...atual[refeicao],
+        // Salva a nova lista do alimento selecionado
+        [idAlimento]: lista,
+      },
+    }));
+  }
   return (
     <View style={styles.container}>
       <SectionHeaderRF />
@@ -149,11 +178,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.cafe_da_manha}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "cafe_da_manha")
+              }
               removerAlimento={(id) => removerAlimento("cafe_da_manha", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("cafe_da_manha", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.cafe_da_manha ?? {}}
             />
             <MealSubtotal
               nutrientes={somaNutrientes(refeicoes.cafe_da_manha)}
@@ -170,11 +202,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.brunch}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "brunch")
+              }
               removerAlimento={(id) => removerAlimento("brunch", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("brunch", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.brunch ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.brunch)} />
           </View>
@@ -189,11 +224,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.almoco}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "almoco")
+              }
               removerAlimento={(id) => removerAlimento("almoco", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("almoco", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.almoco ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.almoco)} />
           </View>
@@ -210,11 +248,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.lanche_tarde}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "lanche_tarde")
+              }
               removerAlimento={(id) => removerAlimento("lanche_tarde", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("lanche_tarde", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.lanche_tarde ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.lanche_tarde)} />
           </View>
@@ -229,11 +270,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.jantar}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "jantar")
+              }
               removerAlimento={(id) => removerAlimento("jantar", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("jantar", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.jantar ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.jantar)} />
           </View>
@@ -250,11 +294,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.lanche_noite}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "lanche_noite")
+              }
               removerAlimento={(id) => removerAlimento("lanche_noite", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("lanche_noite", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.lanche_noite ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.lanche_noite)} />
           </View>
@@ -269,11 +316,14 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
             />
             <MealList
               alimentos={refeicoes.ceia}
-              abrirSubstitutos={abrirSubstitutos}
+              abrirSubstitutos={(alimento) =>
+                abrirSubstitutos(alimento, "ceia")
+              }
               removerAlimento={(id) => removerAlimento("ceia", id)}
               atualizarQuantidade={(id, quantidade) =>
                 atualizarQuantidade("ceia", id, quantidade)
               }
+              substitutos={substitutosPorAlimento.ceia ?? {}}
             />
             <MealSubtotal nutrientes={somaNutrientes(refeicoes.ceia)} />
           </View>
@@ -283,6 +333,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
         visible={alimentoSelecionado !== null}
         alimento={alimentoSelecionado}
         onClose={fecharSubstitutos}
+        onSalvar={salvarSubstitutos}
       />
     </View>
   );

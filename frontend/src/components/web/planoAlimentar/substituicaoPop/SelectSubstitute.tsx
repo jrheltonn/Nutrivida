@@ -18,9 +18,11 @@ type Alimentoref = {
 export function SelectSubstitute({
   alimento,
   removerAlimento,
+  atualizarQuantidade,
 }: {
   alimento: Alimentoref;
   removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
 }) {
   const [quantidade, setQuantidade] = useState("");
   //Usado quando terminou de digitar
@@ -74,6 +76,7 @@ export function SelectSubstitute({
             onBlur={() => {
               const gramas = Number(quantidade.replace(",", ".")) || 0;
               setQuantidadeConfirmada(gramas);
+              atualizarQuantidade(alimento.id, gramas);
             }}
           />
           <Text style={styles.unidade}>g</Text>

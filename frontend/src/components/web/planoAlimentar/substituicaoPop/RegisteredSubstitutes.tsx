@@ -9,7 +9,7 @@ import Octicons from "@expo/vector-icons/Octicons";
 type Substituto = {
   id: number;
   nome: string;
-  gramas: number;
+  quantidade: number;
 };
 //É uma lista de alimentos do tipo substituto
 type Props = {
@@ -43,7 +43,7 @@ export function RegisteredSubstitutes({ substitutos }: Props) {
           {substitutos.map((substituto) => (
             <View key={substituto.id} style={styles.tag}>
               <Text style={styles.tagText}>
-                {substituto.nome} {substituto.gramas}g
+                {substituto.nome} {substituto.quantidade}g
               </Text>
 
               <Pressable>

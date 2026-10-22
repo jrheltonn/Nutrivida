@@ -16,17 +16,22 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //--------------------------------------------------COMPONENTE ITEM SELECIONADO PARA A REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealItems({
   alimento,
   abrirSubstitutos,
   removerAlimento,
   atualizarQuantidade,
+  substitutos,
 }: {
   alimento: Alimentoref;
   abrirSubstitutos: (alimento: Alimentoref) => void;
   removerAlimento: (id: number) => void;
   atualizarQuantidade: (id: number, quantidade: number) => void;
+  substitutos: Substituto[];
 }) {
   const [quantidade, setQuantidade] = useState("");
   //Usado quando terminou de digitar
@@ -82,18 +87,7 @@ export function MealItems({
           </Pressable>
         </View>
       </View>
-      <RegisteredSubstitutes
-        substitutos={[
-          { id: 1, nome: "Batata doce", gramas: 100 },
-          { id: 2, nome: "Mandioca", gramas: 80 },
-          { id: 3, nome: "Batata doce", gramas: 100 },
-          { id: 4, nome: "Mandioca", gramas: 80 },
-          { id: 5, nome: "Batata doce", gramas: 100 },
-          { id: 6, nome: "Mandioca", gramas: 80 },
-          { id: 7, nome: "Batata doce", gramas: 100 },
-          { id: 8, nome: "Mandioca", gramas: 80 },
-        ]}
-      />
+      <RegisteredSubstitutes substitutos={substitutos} />
     </View>
   );
 }

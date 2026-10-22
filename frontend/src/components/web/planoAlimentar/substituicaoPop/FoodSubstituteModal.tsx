@@ -33,6 +33,7 @@ type Props = {
   alimento: Alimentoref | null;
   visible: boolean;
   onClose: () => void;
+  onSalvar: (substitutos: Substituto[]) => void;
 };
 //Tipo para ver qual check box está conectada
 type FiltrosMacros = {
@@ -41,7 +42,12 @@ type FiltrosMacros = {
   gordura: boolean;
 };
 //--------------------------------------------------COMPONENTE POP UP SUBSTITUTOS(NUTRICIONISTA)---------------------------------------------------------------------
-export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
+export function FoodSubstituteModal({
+  alimento,
+  visible,
+  onClose,
+  onSalvar,
+}: Props) {
   const [alimentoBanco, setAlimentoBanco] = useState<Alimentoref[]>([]);
   const [filtros, setFiltros] = useState<FiltrosMacros>({
     carb: false,
@@ -107,7 +113,7 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
   }, [alimentoBanco, alimento, filtros, buscaRealizada]); //Dependencias do useMemo
 
   //Lista que guarda os alimentos Substitutos
-  const [substitutos, setSubstitutos] = useState<Alimentoref[]>([]);
+  const [substitutos, setSubstitutos] = useState<Substituto[]>([]);
 
   //Adicionando alimentos a lista de substitutos
   function adicionarSubstituto(alimento: Alimentoref) {
@@ -118,13 +124,20 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
         return atual;
       }
       //Se ele não tiver, faz um spreed do que já tem na lista e adiciona o alimento
-      return [...atual, alimento];
+      return [...atual, { ...alimento, quantidade: 0 }];
     });
   }
 
   //Função de remover o alimento da refeição
   function removerSubstituto(id: number) {
     setSubstitutos((atual) => atual.filter((alimento) => alimento.id !== id));
+  }
+
+  //Função para atualizar a quantidade do substituto
+  function atualizarQuantidadeSubstituto(id: number, quantidade: number) {
+    setSubstitutos((atual) =>
+      atual.map((item) => (item.id === id ? { ...item, quantidade } : item)),
+    );
   }
   return (
     <Modal
@@ -157,12 +170,19 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
             <SelectList
               alimentos={substitutos}
               removerAlimento={removerSubstituto}
+              atualizarQuantidade={atualizarQuantidadeSubstituto}
             />
             <View style={styles.container_botao}>
               <Pressable style={styles.botao_cancelar} onPress={onClose}>
                 <Text style={styles.text_botao_cancel}>Cancelar</Text>
               </Pressable>
-              <Pressable style={styles.botao_adiciona}>
+              <Pressable
+                style={styles.botao_adiciona}
+                onPress={() => {
+                  onSalvar(substitutos);
+                  onClose();
+                }}
+              >
                 <Entypo name="check" size={16} color="white" />
                 <Text style={styles.text_botao}>Salvar substitutos</Text>
               </Pressable>

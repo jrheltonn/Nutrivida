@@ -14,13 +14,18 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //--------------------------------------------------COMPONENTE QUE AGRUPA SUBSTITUTOS ESCOLHIDOS(NUTRICIONISTA)---------------------------------------------------------------------
 export function SelectList({
   alimentos,
   removerAlimento,
+  atualizarQuantidade,
 }: {
-  alimentos: Alimentoref[];
+  alimentos: Substituto[];
   removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
 }) {
   if (alimentos.length === 0) {
     return null;
@@ -38,6 +43,7 @@ export function SelectList({
               key={alimento.id}
               alimento={alimento}
               removerAlimento={removerAlimento}
+              atualizarQuantidade={atualizarQuantidade}
             />
           ))}
         </ScrollView>
