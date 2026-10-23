@@ -128,7 +128,7 @@ INSERT INTO alimento (id_alimento, descricao, umidade_g, energia_kcal, energia_k
 COMMIT;
 
 
--- BLOCO 02: alimentos 51 a 100
+-- BLOCO 02: alimentos 51 a 100 
 BEGIN;
 INSERT INTO alimento (id_alimento, descricao, umidade_g, energia_kcal, energia_kj, proteina_g, lipidios_g, colesterol, carboidratos_g, fibra_g, cinzas, calcio, magnesio, manganes, fosforo, ferro, sodio, potassio, cobre, zinco, retinol, re, rae, tiamina, riboflavina, piridoxina, niacina, vitamina_c) VALUES
 -- TACO 51: retinol='Tr', re='', rae='', riboflavina='Tr', niacina='Tr', vitamina_c='Tr'
