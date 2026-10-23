@@ -93,6 +93,20 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
         (alimento) => alimento.id !== idAlimento,
       ),
     }));
+    // Remove os substitutos associados ao alimento
+    setSubstitutosPorAlimento((atual) => {
+      // Copia os substitutos da refeição
+      const substitutosRefeicao = { ...atual[refeicao] };
+
+      // Exclui a lista de substitutos do alimento removido
+      delete substitutosRefeicao[idAlimento];
+
+      // Atualiza o estado preservando as outras refeições
+      return {
+        ...atual,
+        [refeicao]: substitutosRefeicao,
+      };
+    });
   }
   //Função para somar os macronutrientes da refeição
   function somaNutrientes(alimentos: AlimentoSelecionado[]) {
