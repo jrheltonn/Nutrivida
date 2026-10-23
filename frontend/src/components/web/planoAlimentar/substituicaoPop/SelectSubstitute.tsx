@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Pressable, StyleSheet, TextInput } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import AntDesign from "@expo/vector-icons/AntDesign";
@@ -14,30 +14,36 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //--------------------------------------------------COMPONENTE LINHA QUE MOSTRA O SUBSTITUTO ESCOLHIDO(NUTRICIONISTA)---------------------------------------------------------------------
 export function SelectSubstitute({
   alimento,
   removerAlimento,
   atualizarQuantidade,
 }: {
-  alimento: Alimentoref;
+  alimento: Substituto;
   removerAlimento: (id: number) => void;
   atualizarQuantidade: (id: number, quantidade: number) => void;
 }) {
-  const [quantidade, setQuantidade] = useState("");
-  //Usado quando terminou de digitar
-  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
+  const [quantidade, setQuantidade] = useState(
+    alimento.quantidade > 0 ? String(alimento.quantidade) : "",
+  );
   //Função para alterar os detalhes nutricionais de acordo com as grams
   function alteraInfo(quantidade: number, info: number) {
     return ((info * quantidade) / 100).toFixed(1);
   }
+  useEffect(() => {
+    setQuantidade(alimento.quantidade > 0 ? String(alimento.quantidade) : "");
+  }, [alimento.id, alimento.quantidade]);
   return (
     <View style={styles.container}>
       <View style={styles.container_info}>
         <Text style={styles.text_alimento}>{alimento.nome}</Text>
         <View style={styles.container_macro}>
           <Text style={styles.text_kcal}>
-            {alteraInfo(quantidadeConfirmada, alimento.kcal)} kcal
+            {alteraInfo(alimento.quantidade, alimento.kcal)} kcal
           </Text>
           <AntDesign
             name="line"
@@ -48,19 +54,19 @@ export function SelectSubstitute({
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#F43F5E" />
             <Text style={styles.text_macro}>
-              P: {alteraInfo(quantidadeConfirmada, alimento.proteina)}g
+              P: {alteraInfo(alimento.quantidade, alimento.proteina)}g
             </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#3B82F6" />
             <Text style={styles.text_macro}>
-              C: {alteraInfo(quantidadeConfirmada, alimento.carb)}g
+              C: {alteraInfo(alimento.quantidade, alimento.carb)}g
             </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#EAB308" />
             <Text style={styles.text_macro}>
-              G: {alteraInfo(quantidadeConfirmada, alimento.gordura)}g
+              G: {alteraInfo(alimento.quantidade, alimento.gordura)}g
             </Text>
           </View>
         </View>
@@ -75,7 +81,6 @@ export function SelectSubstitute({
             keyboardType="decimal-pad"
             onBlur={() => {
               const gramas = Number(quantidade.replace(",", ".")) || 0;
-              setQuantidadeConfirmada(gramas);
               atualizarQuantidade(alimento.id, gramas);
             }}
           />

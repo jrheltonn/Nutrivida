@@ -37,6 +37,8 @@ type AlimentoSelecionado = Alimentoref & {
 export type MealBankRef = {
   adicionarAlimento: (alimento: Alimentoref) => void;
 };
+// Lista vazia com referência estável
+const LISTA_VAZIA: Substituto[] = [];
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
 export const MealBank = forwardRef<MealBankRef>((props, ref) => {
@@ -334,6 +336,13 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
         alimento={alimentoSelecionado}
         onClose={fecharSubstitutos}
         onSalvar={salvarSubstitutos}
+        substitutosIniciais={
+          alimentoSelecionado && refeicaoSubstituicao
+            ? (substitutosPorAlimento[refeicaoSubstituicao]?.[
+                alimentoSelecionado.id
+              ] ?? LISTA_VAZIA)
+            : LISTA_VAZIA
+        }
       />
     </View>
   );

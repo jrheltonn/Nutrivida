@@ -87,7 +87,9 @@ export function MealItems({
           </Pressable>
         </View>
       </View>
-      <RegisteredSubstitutes substitutos={substitutos} />
+      {substitutos.length > 0 && (
+        <RegisteredSubstitutes substitutos={substitutos} />
+      )}
     </View>
   );
 }

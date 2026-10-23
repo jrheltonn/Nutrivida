@@ -34,6 +34,7 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   onSalvar: (substitutos: Substituto[]) => void;
+  substitutosIniciais: Substituto[];
 };
 //Tipo para ver qual check box está conectada
 type FiltrosMacros = {
@@ -47,6 +48,7 @@ export function FoodSubstituteModal({
   visible,
   onClose,
   onSalvar,
+  substitutosIniciais,
 }: Props) {
   const [alimentoBanco, setAlimentoBanco] = useState<Alimentoref[]>([]);
   const [filtros, setFiltros] = useState<FiltrosMacros>({
@@ -114,6 +116,12 @@ export function FoodSubstituteModal({
 
   //Lista que guarda os alimentos Substitutos
   const [substitutos, setSubstitutos] = useState<Substituto[]>([]);
+
+  useEffect(() => {
+    if (visible) {
+      setSubstitutos([...substitutosIniciais]);
+    }
+  }, [visible, alimento?.id, substitutosIniciais]);
 
   //Adicionando alimentos a lista de substitutos
   function adicionarSubstituto(alimento: Alimentoref) {
