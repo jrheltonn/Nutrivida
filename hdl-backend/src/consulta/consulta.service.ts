@@ -44,7 +44,7 @@ export interface Consulta {
     return data;
   }
 
-  async findAll() {
+  async findAll(): Promise<Consulta[]> {
     const { data, error } = await this.supabase
     .from('consultas')
     .select('*');
@@ -56,17 +56,20 @@ export interface Consulta {
   return data || [];
   }
 
-  findOne(id: string): Consulta {
-      const consulta = this.consultas.find((c) => c.id === id);
-
-      if (!consulta) {
+    async findOne(id: string): Promise<Consulta[]> {
+          const { data, error } = await this.supabase
+        .from('consultas')
+        .select('*')
+        .eq('id', id) 
+        .single();
+      if (error || !data) {
         throw new NotFoundException(`Consulta com o ID ${id} não foi encontrada.`);
       }
 
-      return consulta;
+      return data;
     }
 
-    findByNutricionistaNoDia(nutricionista: string, data?: string): Consulta[] {
+    async findByNutricionistaNoDia(nutricionista: string, data?: string): Promise<Consulta[]> {
       const dia = data ? new Date(data) : new Date();
 
       const inicio = new Date(dia);
@@ -75,13 +78,21 @@ export interface Consulta {
       const fim = new Date(dia);
       fim.setUTCHours(23, 59, 59, 999);
 
-      return this.consultas.filter(
-        (c) =>
-          c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() &&
-          c.data &&
-          c.data >= inicio &&
-          c.data <= fim,
-      );
+      const { data: consultas, error } = await this.supabase
+        .from('consultas')
+        .select('*')
+
+        .ilike('nutricionista', nutricionista)
+
+        .gte('data', inicio.toISOString())
+
+        .lte('data', fim.toISOString());
+
+      if (error) {
+        throw new Error(`Erro ao buscar consultas por nutricionista: ${error.message}`);
+      }
+
+      return consultas || []
     }
 
     findPacientesDoMedico(nutricionista: string): string[] {
