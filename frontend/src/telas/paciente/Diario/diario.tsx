@@ -1,21 +1,21 @@
 import { View, ScrollView, Text, StyleSheet, TouchableOpacity } from "react-native";
-import {  useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import Cardsummary from "@/components/mobile/Cardsummary";
-import Card from "@/components/mobile/Card";
+import Cardsummary from "@/components/mobile/componentsDiario/Cardsummary";
+import Card from "@/components/mobile/componentsDiario/Card";
 import Navbar from "@/components/mobile/Navbarmob";
 
- 
+
 
 
 export default function Diario() {
-   const router = useRouter();
+    const router = useRouter();
     return (
         <SafeAreaView
             style={styles.container}
         >
-           
+
             <ScrollView>
 
                 {/*Botao de retorno (seta)*/}
@@ -47,15 +47,8 @@ export default function Diario() {
                     carbs={82}
                 />
 
-                <TouchableOpacity
-                    style={styles.addFoodButton}
-                    onPress={() => router.push("/paciente/BuscaDeAlimentos")}
-                    accessibilityRole="button"
-                    accessibilityLabel="Teste: buscar alimentos"
-                >
-                    <Ionicons name="search" size={16} color="#6B7280" />
-                    <Text style={styles.addFoodButtonText}>Teste: buscar alimentos</Text>
-                </TouchableOpacity>
+
+
 
                 {/*Cards das refeiçoes */}
                 <Card
@@ -66,6 +59,14 @@ export default function Diario() {
                     icon={require("@/assets/expo.icon/Assets/Cafe.svg")}
                     time="8:00"
                     meal="Café da manhã"
+                    itensRegistrados={[
+                        {nome : "Arroz",
+                        porcao: "1 porção (100g)",
+                        kcal: 130,
+                        proteina: 3,
+                        carbs: 28,
+                        gordura: 3,}
+                    ]}
                 />
                 <Card
                     kcal={1200}
@@ -75,6 +76,7 @@ export default function Diario() {
                     icon={require("@/assets/expo.icon/Assets/Almoco.svg")}
                     time="12:00"
                     meal="Almoço"
+
                 />
 
                 <Card
@@ -101,7 +103,7 @@ export default function Diario() {
 
 
             </ScrollView>
-            <Navbar/>
+            <Navbar activeTab="diario" />
         </SafeAreaView>
     );
 }

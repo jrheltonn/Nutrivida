@@ -3,11 +3,8 @@ import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
 import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
+import Octicons from "@expo/vector-icons/Octicons";
+import { RegisteredSubstitutes } from "./substituicaoPop/RegisteredSubstitutes";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -20,43 +17,82 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE ITEM SELECIONADO PARA A REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
-export function MealItems({ alimento }: { alimento: Alimentoref }) {
+export function MealItems({
+  alimento,
+  abrirSubstitutos,
+  removerAlimento,
+  atualizarQuantidade,
+}: {
+  alimento: Alimentoref;
+  abrirSubstitutos: (alimento: Alimentoref) => void;
+  removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
+}) {
   const [quantidade, setQuantidade] = useState("");
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
+  //Usado quando terminou de digitar
+  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
+  //Função para alterar os detalhes nutricionais de acordo com as grams
+  function alteraInfo(quantidade: number, info: number) {
+    return ((info * quantidade) / 100).toFixed(1);
   }
   return (
-    <View style={styles.conteiner}>
-      <View style={styles.container_junta}>
-        <Text style={styles.text_nome}>{alimento.nome}</Text>
-        <View style={styles.conteiner_nutrientes}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
-          <Entypo name="dot-single" size={18} color="#E2E8F0" />
-          <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+    <View style={styles.conteiner_subs}>
+      <View style={styles.conteiner}>
+        <View style={styles.container_junta}>
+          <Text style={styles.text_nome}>{alimento.nome}</Text>
+          <View style={styles.conteiner_nutrientes}>
+            <Text style={styles.text_kcal} numberOfLines={1}>
+              {alteraInfo(Number(quantidadeConfirmada), alimento.kcal)} kcal
+            </Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro} numberOfLines={1}>
+              P: {alteraInfo(Number(quantidadeConfirmada), alimento.proteina)}g
+            </Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro} numberOfLines={1}>
+              C: {alteraInfo(Number(quantidadeConfirmada), alimento.carb)}g
+            </Text>
+            <Entypo name="dot-single" size={18} color="#E2E8F0" />
+            <Text style={styles.text_macro} numberOfLines={1}>
+              G: {alteraInfo(Number(quantidadeConfirmada), alimento.gordura)}g
+            </Text>
+          </View>
+        </View>
+        <View style={styles.conteiner_crud}>
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              value={quantidade}
+              onChangeText={setQuantidade}
+              keyboardType="decimal-pad"
+              onBlur={() => {
+                const gramas = Number(quantidade.replace(",", ".")) || 0;
+                setQuantidadeConfirmada(gramas);
+                atualizarQuantidade(alimento.id, gramas);
+              }}
+            />
+            <Text style={styles.unidade}>g</Text>
+          </View>
+          <Pressable onPress={() => abrirSubstitutos(alimento)}>
+            <Octicons name="arrow-switch" size={18} color="#7a879f" />
+          </Pressable>
+          <Pressable onPress={() => removerAlimento(alimento.id)}>
+            <Feather name="trash" size={18} color="#EF4444" />
+          </Pressable>
         </View>
       </View>
-      <View style={styles.conteiner_crud}>
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            value={quantidade}
-            onChangeText={setQuantidade}
-          />
-          <Text style={styles.unidade}>g</Text>
-        </View>
-        <Pressable>
-          <Feather name="trash" size={18} color="#EF4444" />
-        </Pressable>
-      </View>
+      <RegisteredSubstitutes
+        substitutos={[
+          { id: 1, nome: "Batata doce", gramas: 100 },
+          { id: 2, nome: "Mandioca", gramas: 80 },
+          { id: 3, nome: "Batata doce", gramas: 100 },
+          { id: 4, nome: "Mandioca", gramas: 80 },
+          { id: 5, nome: "Batata doce", gramas: 100 },
+          { id: 6, nome: "Mandioca", gramas: 80 },
+          { id: 7, nome: "Batata doce", gramas: 100 },
+          { id: 8, nome: "Mandioca", gramas: 80 },
+        ]}
+      />
     </View>
   );
 }
@@ -64,19 +100,24 @@ export function MealItems({ alimento }: { alimento: Alimentoref }) {
 const styles = StyleSheet.create({
   conteiner: {
     backgroundColor: "white",
-    borderColor: "#E2E8F0",
-    borderWidth: 1,
+
     width: 640,
     height: 60,
     flexDirection: "row",
     alignItems: "center",
-    gap: 180,
+    gap: 50,
+  },
+  conteiner_subs: {
+    width: 640,
+    flexDirection: "column",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
   conteiner_nutrientes: {
     marginLeft: 20,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 4,
   },
   conteiner_crud: {
     flexDirection: "row",
@@ -84,7 +125,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   container_junta: {
-    width: 310,
+    width: 410,
   },
   text_kcal: {
     fontSize: 12,

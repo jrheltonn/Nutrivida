@@ -1,7 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, StyleSheet } from "react-native";
 import React from "react";
-import { FoodItem } from "./FoodItem";
 import { MealItems } from "./MealItems";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -14,14 +13,30 @@ type Alimentoref = {
   gordura: number;
 };
 //-----------------------------------COMPONENTE TABELA DE ALIMENTOS SELECIONADOS PARA AQUELA REFEIÇÃO---------------------------------------------------------------------
-export function MealList({ alimentos }: { alimentos: Alimentoref[] }) {
+export function MealList({
+  alimentos,
+  abrirSubstitutos,
+  removerAlimento,
+  atualizarQuantidade,
+}: {
+  alimentos: Alimentoref[];
+  abrirSubstitutos: (alimento: Alimentoref) => void;
+  removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
+}) {
   if (alimentos.length === 0) {
     return null;
   }
   return (
     <View style={styles.lista}>
       {alimentos.map((alimento) => (
-        <MealItems key={alimento.id} alimento={alimento} />
+        <MealItems
+          key={alimento.id}
+          alimento={alimento}
+          abrirSubstitutos={abrirSubstitutos}
+          removerAlimento={removerAlimento}
+          atualizarQuantidade={atualizarQuantidade}
+        />
       ))}
     </View>
   );

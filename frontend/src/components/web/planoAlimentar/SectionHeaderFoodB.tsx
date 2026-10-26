@@ -1,21 +1,8 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, TextInput } from "react-native";
 import React, { useState } from "react";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
 //--------------------------------------------------COMPONENTE HEADER DA SEÇÃO(FOOD BANK)---------------------------------------------------------------------
 export function SectionHeaderFoodB() {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
   return (
     <View>
       <Text style={styles.titulo}>Banco de Alimentos (TACO)</Text>

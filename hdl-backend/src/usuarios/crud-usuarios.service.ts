@@ -4,14 +4,12 @@ import { CRUDInterface } from "../database/crud.interface.js";
 import { Usuario } from "./entities/usuario.entity.js";
 import { CadastroDto } from "../auth/DTOs/cadastroDto.js";
 import { LoginDto } from "../auth/DTOs/LoginDto.js";
-import { db } from '../database/db.js'
-import { InsertResult } from "kysely";
 import { v4 as uuidv4 } from 'uuid';
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 import { SupabaseService } from "../supabase/supabase.service.js";
 
-
+ 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
@@ -120,5 +118,45 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
         return data as {}[];
     
+    }
+
+    async readUsuarioById(uuid: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('usuario')
+            .select('uuid, nome, email, senha_hash, telefone, foto')
+            .eq('uuid', uuid)
+            .limit(1);
+
+        if (error) {
+            console.error(`Erro ao ler usuário do banco de dados: ${error}`);
+            throw error;
+        }
+
+        if (!data) {
+            throw new NotFoundException('Usuário não encontrado');
+        }
+
+        return data as {}[];
+    }
+
+    async readPaciente(uuid: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('paciente')
+            .select('uuid, uuid_nutricionista, meta, data_nascimento')
+            .eq('uuid', uuid)
+            .limit(1);
+
+        if (error) {
+            console.error(`Erro ao ler paciente do banco de dados: ${error}`);
+            throw error;
+        }
+
+        if (!data) {
+            throw new NotFoundException('Paciente não encontrado');
+        }
+
+        return data as {}[];
     }
 }

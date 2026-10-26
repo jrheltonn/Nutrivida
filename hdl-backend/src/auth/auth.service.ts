@@ -6,10 +6,12 @@ import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
+import { jwtConstants } from './constants.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
-    constructor(private jwtService: JwtService, private crudUsuarioService: CRUDUsuario) {} 
+    constructor(private jwtService: JwtService, private crudUsuarioService: CRUDUsuario, private usuarioBuilder: UsuarioBuilder) {} 
 
     async signupNutri(data: CadastroNutricionistaDto) {
         const userAlreadyExists = await this.crudUsuarioService.read(data);
@@ -37,28 +39,99 @@ export class AuthService {
     }
 
     async signin(data: LoginDto) {
-        const result = await this.crudUsuarioService.read(data);
-        let user : Usuario = JSON.parse(JSON.stringify(result));
-        
-        if (!user) {
+    const result = await this.crudUsuarioService.read(data);
+
+        if (!result || result.length === 0) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        const passwordMatches = await bcrypt.compare(data.senha, user.senhaHash); 
+        const userData : Usuario = JSON.parse(JSON.stringify(result[0]));
+        const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash);
 
         if (!passwordMatches) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
+        // construindo usuario com builder
+        this.usuarioBuilder.iniciar(userData);
+        const roles: string[] = [];
 
-        const accessToken = await this.jwtService.signAsync({
-            id: user.uuid, // quando tiver um id no banco de dados, adicionar aqui
-            name: user.nome, 
-            email: user.email
+        // constroi da nutri
+        await this.usuarioBuilder.buildNutricionista();
+        if (this.usuarioBuilder.getUsuario().perfilNutricionista) {
+            roles.push('nutricionista');
+        }
+        // pega o perfil do utilizador montado
+        const utilizadorSessao = this.usuarioBuilder.getUsuario();
+
+        utilizadorSessao.senha_hash = ""; // remove a senha hash antes de enviar para o front
+
+        const payload = {
+            id: userData.uuid,
+            name: userData.nome, 
+            email: userData.email,
+            roles: roles 
+        };
+
+        const accessToken = await this.jwtService.signAsync(payload, {
+            secret: jwtConstants.secret,
+            expiresIn: '600s'
         }); 
+        
+        // Gera o Refresh Token com a chave de refresh e validade de 7 dias
+        const refreshToken = await this.jwtService.signAsync(payload, {
+            secret: jwtConstants.refreshSecret,
+            expiresIn: '7d' 
+        });
 
         return {
             acess_token: accessToken, 
+            refresh_token: refreshToken, 
+            user: utilizadorSessao,
             message: 'Login realizado com sucesso'
         };
     }
+
+    async getSession(uuid: string) {
+        const result = await this.crudUsuarioService.readUsuarioById(uuid);
+        if (!result || result.length === 0) {
+            throw new UnauthorizedException('Utilizador não encontrado');
+        }
+
+        const userData: any = result[0];
+        
+        this.usuarioBuilder.iniciar(userData);
+        await this.usuarioBuilder.buildNutricionista();
+       // await this.usuarioBuilder.buildPaciente();
+
+        const utilizadorSessao = this.usuarioBuilder.getUsuario();
+        utilizadorSessao.senha_hash = ""; // Remove a senha
+
+        return utilizadorSessao;
+    }
+   async renovarToken(refreshTokenAntigo: string) {
+        try {
+            // Verifica se o refresh token é válido e não expirou
+            const payload = await this.jwtService.verifyAsync(refreshTokenAntigo, { 
+                secret: jwtConstants.refreshSecret 
+            });
+            
+            // Remove as datas antigas do payload para gerar novos tokens limpos
+            delete payload.iat;
+            delete payload.exp;
+
+            // Gera novos tokens
+            const novoAccessToken = await this.jwtService.signAsync(payload);
+            const novoRefreshToken = await this.jwtService.signAsync(payload, { 
+                secret: jwtConstants.refreshSecret, 
+                expiresIn: '7d' 
+            });
+            
+            return { 
+                acess_token: novoAccessToken, 
+                refresh_token: novoRefreshToken 
+            };
+        } catch (error) {
+            throw new UnauthorizedException('Refresh token inválido ou expirado. Faça login novamente.');
+        }
+   }
 }
