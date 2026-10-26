@@ -12,7 +12,7 @@ import { RolesGuard } from "../auth/roles.guard.js";
 export class DietaController {
         constructor(private readonly dietaService: DietaService) {}
 
-        @UseGuards(AuthGuard, RolesGuard)
+        // @UseGuards(AuthGuard, RolesGuard)
         @Roles('nutricionista')
         @Post('paciente:pacienteId')
         async create (

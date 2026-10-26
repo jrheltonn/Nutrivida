@@ -7,7 +7,6 @@ import { Background } from "expo-router/build/react-navigation";
 
 export interface FoodDetails {
     nome: string;
-    grupoAlimentar: string;
     proteina: number;
     carb: number;
     gordura: number;
@@ -25,9 +24,10 @@ interface ModalDetalhesFoodProps {
 
 
 export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesFoodProps) {
-    if (!food) return null;
+  
     const [valor, setValor] = useState('100');
     const [gramas, setGramas] = useState(100);
+      if (!food) return null;
 
     return (
         <Modal
@@ -57,9 +57,7 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                 {food.nome}
                             </Text>
 
-                            <Text style={styles.info}>
-                                Grupo alimentar: {food.grupoAlimentar}
-                            </Text>
+                           
 
                             <Text style={styles.info}>
                                 100 g | {food.kcal} kcal

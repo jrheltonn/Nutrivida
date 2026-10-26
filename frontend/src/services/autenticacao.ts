@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
+
 const TOKEN_KEY = "nutrivida_access_token";
 
 export interface LoginCredentials {  
@@ -42,7 +43,7 @@ export async function removerToken(): Promise<void> {
 
 
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch('http://localhost:3000/auth/signin/nutricionista', {
+  const response = await fetch(`http://localhost:3000/auth/signin/nutricionista`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

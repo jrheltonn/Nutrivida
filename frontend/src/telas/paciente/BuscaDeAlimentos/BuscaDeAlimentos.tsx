@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native"; 
+import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "@/components/mobile/buscaDeAlimentos/SearchBar";
 import FoodItem from "@/components/mobile/buscaDeAlimentos/FoodItem";
@@ -12,13 +12,12 @@ import { buscarAlimentos } from "@/services/alimentos";
 
 
 type Alimentoref = {
-  id: number;
-  nome: string;
-  grupoAlimentar:string;
-  kcal: number;
-  proteina: number;
-  carb: number;
-  gordura: number;
+    id: number;
+    nome: string;
+    kcal: number;
+    proteina: number;
+    carb: number;
+    gordura: number;
 };
 // mock de dados até a integração com a tabela TACO
 // const foodsMock: FoodDetails[] = [
@@ -31,83 +30,85 @@ type Alimentoref = {
 
 
 export default function BuscaDeAlimentos() {
-const [listaAlimentoSelecionado, setListaAlimentoSelecionado] = useState<Alimentoref[]>([]);
-const[alimnetoSelecionado, setAlimentoSelecionado] = useState<Alimentoref | null>(null);
-useEffect(() => {
-    async function carregarAlimentos() {
-      try {
-        const dados = await buscarAlimentos();
-        const alimentosFormatados = dados.map((alimento) => ({
-          id: alimento.id_alimento,
-          nome: alimento.descricao,
-          grupoAlimentar: alimento.descricao,
-          kcal: alimento.energia_kcal,
-          proteina: alimento.proteina_g,
-          carb: alimento.carboidratos_g,
-          gordura: alimento.lipidios_g,
-        }));
-        //Guarda a lista de alimentos formatados
-        setListaAlimentoSelecionado(alimentosFormatados)
-      } catch (erro) {
-        console.error("Erro ao carregar alimentos:", erro);
-      }
-    }
-    carregarAlimentos();
-  }, []);
-  //Filtrando os alimento
-const [isModalOpen, setIsModalOpen] = useState(false);
-const [searchTerm,setSearchTerm] = useState('');
-console.log(searchTerm.length)
-   const router = useRouter();
+    const [listaAlimentoSelecionado, setListaAlimentoSelecionado] = useState<Alimentoref[]>([]);
+    const [alimnetoSelecionado, setAlimentoSelecionado] = useState<Alimentoref | null>(null);
+    useEffect(() => {
+        async function carregarAlimentos() {
+            try {
+                const dados = await buscarAlimentos();
+                const alimentosFormatados = dados.map((alimento) => ({
+                    id: alimento?.id_alimento?? '',
+                    nome: alimento?.descricao.replaceAll(',','-')?? '',                    
+                    kcal: alimento?.energia_kcal ?? 0,
+                    proteina: alimento?.proteina_g ?? 0,
+                    carb: alimento?.carboidratos_g ?? 0,
+                    gordura: alimento?.lipidios_g ?? 0,
+                }));
 
-   function handleSearch(text:string ){
-       
+               
+
+                setListaAlimentoSelecionado(alimentosFormatados)
+            } catch (erro) {
+                
+                console.error("Erro ao carregar alimentos:", erro);
+            }
+        }
+        carregarAlimentos();
+    }, []);
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const router = useRouter();
+
+    function handleSearch(text: string) {
+
         setSearchTerm(text)
-   }
-  
+    }
 
-   const filteredFoods = listaAlimentoSelecionado.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
-   const data = searchTerm === null ?   listaAlimentoSelecionado : filteredFoods
-    return(
+
+    const filteredFoods = listaAlimentoSelecionado.filter(item => item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
+    const data = searchTerm === null ? listaAlimentoSelecionado : filteredFoods
+    return (
         <SafeAreaView
             style={styles.container}
         >
 
-        <ScrollView>
-            <View style={styles.header}>
-                <Pressable
-                    style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                    onPress={() => router.replace("/paciente/diario")}
-                    accessibilityRole="button"
-                    accessibilityLabel="Voltar para o diário"
-                >
-                    <Ionicons name="arrow-back" size={20} color="#333" />
-                </Pressable>
+            <ScrollView>
+                <View style={styles.header}>
+                    <Pressable
+                        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+                        onPress={() => router.replace("/paciente/diario")}
+                        accessibilityRole="button"
+                        accessibilityLabel="Voltar para o diário"
+                    >
+                        <Ionicons name="arrow-back" size={20} color="#333" />
+                    </Pressable>
 
-                <Text style={styles.title}>
-                    Busca de Alimentos
-                </Text>
+                    <Text style={styles.title}>
+                        Busca de Alimentos
+                    </Text>
 
                 </View>
 
-            <SearchBar onSearch={handleSearch} />
+                <SearchBar onSearch={handleSearch} />
 
-            <View style={styles.foodContainer}> 
-                {data.map((food) => (
-                    <FoodItem key={food.id} name={food.nome} onSelecionarAlimento={() => {
+                <View style={styles.foodContainer}>
+                    {data.map((food) => (
+                        <FoodItem key={food.id} name={food.nome} onSelecionarAlimento={() => {
                             setAlimentoSelecionado(food);
                             setIsModalOpen(true);
                         }
-                    } />
+                        } />
 
-                ))}
-            </View> 
+                    ))}
+                </View>
 
-            <ModalAlimento visible={isModalOpen} food={alimnetoSelecionado} onClose={() => setIsModalOpen(false)}/>
+                <ModalAlimento visible={isModalOpen} food={alimnetoSelecionado} onClose={() => setIsModalOpen(false)} />
 
-        </ScrollView>
+            </ScrollView>
 
-        <Navabar activeTab={"Diario"}/>
+            <Navabar activeTab={"Diario"} />
 
         </SafeAreaView>
     );
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    
+
     buttonPressed: {
         backgroundColor: '#eee',
     },
@@ -154,6 +155,6 @@ const styles = StyleSheet.create({
         width: '100%',
     },
 
-    
+
 })
 
