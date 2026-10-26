@@ -15,17 +15,21 @@ export class AuthService {
 
     async signupNutri(data: CadastroNutricionistaDto) {
         const userAlreadyExists = await this.crudUsuarioService.read(data);
+        const nutriAlreadyExists = await this.crudUsuarioService.readNutriByCrn(data.crn);
 
         if (userAlreadyExists.length !== 0) {
             throw new UnauthorizedException('Usuário já cadastrado');
         }
 
+        if (nutriAlreadyExists.length !== 0) {
+            throw new UnauthorizedException('CRN já cadastrado');
+        }
+
         const hashedPassword = await bcrypt.hash(data.senha, 10);  
         data.senha = hashedPassword;
-        data.uuid = uuidv4();
-
-        await this.crudUsuarioService.create(data);
-        await this.crudUsuarioService.createNutri(data);
+        
+        data.uuid = await this.crudUsuarioService.create(data);
+        this.crudUsuarioService.createNutri(data);
         
         return { 
                 nome: data.nome,
@@ -36,13 +40,13 @@ export class AuthService {
 
     async signin(data: LoginDto) {
     const result = await this.crudUsuarioService.read(data);
-        
+
         if (!result || result.length === 0) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        const userData: any = result[0];
-        const passwordMatches = await bcrypt.compare(data.senha, userData.senhaHash);
+        const userData : Usuario = JSON.parse(JSON.stringify(result[0]));
+        const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash);
 
         if (!passwordMatches) {
             throw new UnauthorizedException('Credenciais inválidas');
@@ -59,7 +63,7 @@ export class AuthService {
         // pega o perfil do utilizador montado
         const utilizadorSessao = this.usuarioBuilder.getUsuario();
 
-        utilizadorSessao.senhaHash = ""; // remove a senha hash antes de enviar para o front
+        utilizadorSessao.senha_hash = ""; // remove a senha hash antes de enviar para o front
 
         const payload = {
             id: userData.uuid,
@@ -88,7 +92,7 @@ export class AuthService {
     }
 
     async getSession(uuid: string) {
-        const result = await this.crudUsuarioService.readById(uuid);
+        const result = await this.crudUsuarioService.readUsuarioById(uuid);
         if (!result || result.length === 0) {
             throw new UnauthorizedException('Utilizador não encontrado');
         }
@@ -100,7 +104,7 @@ export class AuthService {
        // await this.usuarioBuilder.buildPaciente();
 
         const utilizadorSessao = this.usuarioBuilder.getUsuario();
-        utilizadorSessao.senhaHash = ""; // Remove a senha
+        utilizadorSessao.senha_hash = ""; // Remove a senha
 
         return utilizadorSessao;
     }

@@ -48,7 +48,7 @@ export class UsuarioBuilder {
     }
   //anexa os dados da nutricionista se existir
     async buildNutricionista(): Promise<this> {
-        const result: any = await this.crudUsuarioService.readNutri(this.usuarioFinal.uuid);
+        const result: any = await this.crudUsuarioService.readNutriById(this.usuarioFinal.uuid);
         if (result && result.length > 0) {
             const nutri = result[0];
             this.usuarioFinal.perfilNutricionista = new PerfilNutricionista(nutri.uuid, nutri.crn);

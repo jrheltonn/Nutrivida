@@ -5,10 +5,13 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
+import { SupabaseService } from '../supabase/supabase.service.js';
+import { SupabaseModule } from '../supabase/supabase.module.js';
 
 
 @Module({
   imports: [
+    SupabaseModule,
     JwtModule.register({
     global: true,
     secret:  jwtConstants.secret,
