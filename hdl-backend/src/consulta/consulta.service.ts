@@ -43,10 +43,17 @@ export interface Consulta {
 
     return data;
   }
-}
 
-  findAll(): Consulta[] {
-    return this.consultas;
+  async findAll() {
+    const { data, error } = await this.supabase
+    .from('consultas')
+    .select('*');
+
+    if (error) {
+      throw new Error(`Erro ao buscar consultas: ${error.message}`);
+    }
+
+  return data || [];
   }
 
   findOne(id: string): Consulta {
