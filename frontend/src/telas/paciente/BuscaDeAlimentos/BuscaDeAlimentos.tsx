@@ -19,14 +19,7 @@ type Alimentoref = {
     carb: number;
     gordura: number;
 };
-// mock de dados até a integração com a tabela TACO
-// const foodsMock: FoodDetails[] = [
-//     {nome: 'Iogurte Natural', grupoAlimentar: 'Leite e derivados', proteina: 4.10, carboidrato: 1.9, gordura: 3, calorias: 51},
-//     {nome: 'Banana prata', grupoAlimentar: 'Frutas e derivados', proteina: 1.30, carboidrato: 26, gordura: 0.1, calorias: 98},
-//     {nome: 'Ovo cozido', grupoAlimentar: 'Ovos e derivados', proteina: 13.3, carboidrato: 0.6, gordura: 9.5, calorias: 146},
-//     {nome: 'Cenoura cozida', grupoAlimentar: 'Verduras, hortaliças e derivados', proteina: 0.8, carboidrato: 6.7, gordura: 0.2, calorias: 30},
-//     {nome: 'Arroz integral', grupoAlimentar: 'Cereais e derivados', proteina: 2.6, carboidrato: 25.8, gordura: 1, calorias: 124},
-// ]    
+
 
 
 export default function BuscaDeAlimentos() {
