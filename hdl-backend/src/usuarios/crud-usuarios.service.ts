@@ -102,9 +102,6 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         return data as {}[];
     }
 
-    // resolver isso dps com algum padrao de projeto, como strategy, ou com algo mais simples, como overload. No entanto,
-    // como eu preciso disso funcionando, vou deixar assim por enquanto
-
     async readNutriByCrn(crn: string): Promise<{}[]> {
         const { data, error } = await this.supabaseService
             .getClient()
