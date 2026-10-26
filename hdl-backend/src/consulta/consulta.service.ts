@@ -23,6 +23,26 @@ export interface Consulta {
       process.env.SUPABASE_KEY as string,
     );
     }
+  
+  async create(createConsultaDto: CreateConsultaDto): Promise<Consulta> {
+    const novaConsulta = {
+      id: randomUUID(),
+      ...createConsultaDto,
+      data: new Date(createConsultaDto.data),
+    };
+
+    const { data, error } = await this.supabase
+      .from('consultas')
+      .insert([novaConsulta])
+      .select()
+      .single();
+
+    if (error) {
+      throw new Error(`Erro ao criar consulta: ${error.message}`);
+    }
+
+    return data;
+  }
 }
 
   findAll(): Consulta[] {
