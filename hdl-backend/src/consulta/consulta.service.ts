@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 
 
@@ -13,21 +14,15 @@ export interface Consulta {
 }
 
 @Injectable()
-export class ConsultaService {
+  export class ConsultaService {
+    private supabase: SupabaseClient;
 
-  private consultas: Consulta[] = [];
-
-  create(createConsultaDto: CreateConsultaDto): Consulta {
-  const novaConsulta: Consulta = {
-    id: randomUUID(),
-    paciente: createConsultaDto.paciente,
-    nutricionista: createConsultaDto.nutricionista,
-    status: createConsultaDto.status,
-    data: new Date(createConsultaDto.data),
-  };
-
-  this.consultas.push(novaConsulta);
-  return novaConsulta;
+    constructor() {
+      this.supabase = createClient(
+      process.env.SUPABASE_URL as string,
+      process.env.SUPABASE_KEY as string,
+    );
+    }
 }
 
   findAll(): Consulta[] {
