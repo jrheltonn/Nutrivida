@@ -1,6 +1,11 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import React, { useState, forwardRef, useImperativeHandle } from "react";
+import React, {
+  useState,
+  forwardRef,
+  useImperativeHandle,
+  useEffect,
+} from "react";
 import { SectionHeaderRF } from "./SectionHeaderRF";
 import { MealHeader } from "./MealHeader";
 import { MealList } from "./MealList";
@@ -37,11 +42,21 @@ type AlimentoSelecionado = Alimentoref & {
 export type MealBankRef = {
   adicionarAlimento: (alimento: Alimentoref) => void;
 };
+//Indica os valores de Kcal e de macronutrientes de acordo com os alimentos adicionado no plano alimentar
+type infoPlano = {
+  kcal: number;
+  proteina: number;
+  carb: number;
+  gordura: number;
+};
 // Lista vazia com referência estável
 const LISTA_VAZIA: Substituto[] = [];
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
-export const MealBank = forwardRef<MealBankRef>((props, ref) => {
+export const MealBank = forwardRef<
+  MealBankRef,
+  { onTotalDiario: (total: infoPlano) => void }
+>(({ onTotalDiario }, ref) => {
   //Alimento que vou substituir
   const [alimentoSelecionado, setAlimentoSelecionado] =
     useState<Alimentoref | null>(null);
@@ -127,6 +142,18 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
       },
     );
   }
+  // Soma os nutrientes de todas as refeições do dia
+  //Object.values pega todas as listas e o flat junta em uma única lista para ser usado na função somarNutriente
+  const totalDiario = somaNutrientes(Object.values(refeicoes).flat());
+  useEffect(() => {
+    onTotalDiario(totalDiario);
+  }, [
+    totalDiario.kcal,
+    totalDiario.proteina,
+    totalDiario.carb,
+    totalDiario.gordura,
+    onTotalDiario,
+  ]);
   //Função de atualizar a quantidade do alimento para o subtotal
   function atualizarQuantidade(
     refeicao: TipoRefeicao,
