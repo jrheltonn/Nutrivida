@@ -210,7 +210,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
           <View>
             <MealHeader
               nomeRef="Brunch"
-              imgPath={require("../../../../assets/images/chicken-biryani.png")}
+              imgPath={require("../../../../assets/images/brunch.png")}
               ativo={refeicaoAtiva === "brunch"}
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "brunch" ? null : "brunch")
@@ -254,7 +254,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
           <View>
             <MealHeader
               nomeRef="Lanche da tarde"
-              imgPath={require("../../../../assets/images/chicken-biryani.png")}
+              imgPath={require("../../../../assets/images/lanche_tarde.png")}
               ativo={refeicaoAtiva === "lanche_tarde"}
               setAtivo={() =>
                 setRefeicaoAtiva(
@@ -324,7 +324,7 @@ export const MealBank = forwardRef<MealBankRef>((props, ref) => {
           <View>
             <MealHeader
               nomeRef="Ceia"
-              imgPath={require("../../../../assets/images/cereal-bar.png")}
+              imgPath={require("../../../../assets/images/red-soup.png")}
               ativo={refeicaoAtiva === "ceia"}
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "ceia" ? null : "ceia")
