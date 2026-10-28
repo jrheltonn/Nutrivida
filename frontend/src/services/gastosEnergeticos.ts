@@ -1,3 +1,5 @@
+import { fetchAutenticado } from "@/services/autenticacao";
+
 export type MetodoCalculo = "HarrisBenedict" | "MifflinStJeor";
 
 export interface GastoEnergetico {
@@ -28,7 +30,7 @@ async function verificarResposta(response: Response) {
 export async function calcularGastoEnergetico(
   uuidPaciente: string
 ): Promise<GastoEnergetico> {
-  const response = await fetch(`${API}/calcular/${uuidPaciente}`, {
+  const response = await fetchAutenticado(`${API}/calcular/${uuidPaciente}`, {
     method: "POST",
   });
 
@@ -38,7 +40,7 @@ export async function calcularGastoEnergetico(
 export async function salvarGastoEnergetico(
   dados: GastoEnergetico
 ): Promise<GastoEnergetico> {
-  const response = await fetch(`${API}/salvar`, {
+  const response = await fetchAutenticado(`${API}/salvar`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

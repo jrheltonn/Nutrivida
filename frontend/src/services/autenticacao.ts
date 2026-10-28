@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const TOKEN_KEY = "nutrivida_access_token";
 
@@ -39,10 +40,8 @@ export async function removerToken(): Promise<void> {
   await SecureStore.deleteItemAsync(TOKEN_KEY);
 }
 
-
-
-export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch('http://localhost:3000/auth/signin/nutricionista', {
+export async function loginNutricionista(credentials: LoginCredentials): Promise<LoginResponse> {
+  const responseNutricionista = await fetch('http://localhost:3000/auth/signin/nutricionista', {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -50,12 +49,29 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
     body: JSON.stringify(credentials),
   });
 
-  if (!response.ok) {
-    const errorBody = await response.json().catch(() => null);
+  if (!responseNutricionista.ok) {
+    const errorBody = await responseNutricionista.json().catch(() => null);
     throw new Error(errorBody?.message ?? "Falha ao fazer login");
   }
 
-  return response.json();
+  return responseNutricionista.json();
+}
+
+export async function loginPaciente(credentials: LoginCredentials): Promise<LoginResponse> {
+  const responsePaciente = await fetch('http://localhost:3000/auth/signin/paciente', {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(credentials),
+  });
+
+  if(!responsePaciente.ok) {
+    const errorBody = await responsePaciente.json().catch(() => null);
+    throw new Error(errorBody?.message ?? "Falha ao fazer login");
+  }
+
+  return responsePaciente.json();
 }
 
 export async function fetchAutenticado(
