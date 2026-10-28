@@ -6,6 +6,8 @@ import ResumoDeHoje from "@/components/mobile/home/ResumoInfo";
 import HidratacaoInfo from "@/components/mobile/home/HidratacaoInfo";
 import EvolucaoInfo from "@/components/mobile/home/EvolucaoInfo";
 import ConsultaInfo from "@/components/mobile/home/ConsultaInfo";
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
+import { useEffect } from "react";
 
 export interface Paciente {
   nome: string;
@@ -69,6 +71,29 @@ const consultaMock: ProximaConsulta = {nomeNutri: 'Mariana Alves', crn: '1234', 
 
 
 export default function HomePaciente() {
+
+  useEffect(() => {
+    const URL_BACKEND = "http://localhost:3000";
+    const controller = new AbortController();
+    const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+      .then((response) => {
+        const texto = response.text();
+        console.log("Resposta do backend:", texto);
+      })
+      .catch((error) => {
+        if(error.name === "AbortError" && error instanceof Error) {
+          console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+        } else {
+          console.error("Erro ao fazer a requisição:", error);
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutid);
+      });
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
 

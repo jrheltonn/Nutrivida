@@ -8,6 +8,7 @@ import Navabar from "@/components/mobile/Navbarmob";
 import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
 import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
 
 // mock de dados até a integração com a tabela TACO
 const foodsMock: FoodDetails[] = [
@@ -34,6 +35,32 @@ console.log(searchTerm.length)
 
    const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
    const data = searchTerm === null ?   foodsMock : filteredFoods
+
+   useEffect(() => {
+    const URL_BACKEND = "http://localhost:3000";
+    const controller = new AbortController();
+    const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error("Erro na requisição");
+            }
+            const texto = response.text();
+            console.log("Resposta do backend:", texto);
+        })
+        .catch((error) => {
+            if(error.name === "AbortError" && error instanceof Error) {
+                console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+            } else {
+                console.error("Erro ao fazer a requisição:", error);
+            }
+        })
+        .finally(() => {
+            clearTimeout(timeoutid);
+        });
+    }, []);
+
     return(
         <SafeAreaView
             style={styles.container}
