@@ -95,11 +95,19 @@ export interface Consulta {
       return consultas || []
     }
 
-    findPacientesDoMedico(nutricionista: string): string[] {
-      const pacientes = this.consultas
-        .filter((c) => c.nutricionista?.toLowerCase() === nutricionista.toLowerCase() && c.paciente)
-        .map((c) => c.paciente as string);
+    async findPacientesDoMedico(nutricionista: string): Promise<string[]> {
+      const { data, error } = await this.supabase
+        .from('consultas')
+        .select('paciente') 
+        .ilike('nutricionista', nutricionista)
+        .not('paciente', 'is', null);
 
+      if (error) {
+        throw new Error(`Erro ao buscar pacientes do médico: ${error.message}`);
+      }
+
+      const pacientes = data.map((c) => c.paciente as string);
+      
       return [...new Set(pacientes)];
     }
 
