@@ -111,32 +111,36 @@ export interface Consulta {
       return [...new Set(pacientes)];
     }
 
-  update(id: string, updateConsultaDto: UpdateConsultaDto): Consulta {
-    const index = this.consultas.findIndex((c) => c.id === id);
-
-    if(index == -1) {
-      throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
-    }
-
-    this.consultas[index] = {
-      ...this.consultas[index],
+  async update(id: string, updateConsultaDto: UpdateConsultaDto): Promise<Consulta> {
+    const dadosAtualizados = {
       ...updateConsultaDto,
-      status: (updateConsultaDto.status as Consulta['status']) ?? this.consultas[index].status,
-      data: updateConsultaDto.data
-        ? new Date(updateConsultaDto.data)
-        : this.consultas[index].data,
+      ...(updateConsultaDto.data && { data: new Date(updateConsultaDto.data) }),
     };
 
-    return this.consultas[index];
-  }
 
-  remove(id: string): void {
-    const index = this.consultas.findIndex((c) => c.id === id);
+    const { data, error } = await this.supabase
+      .from('consultas')
+      .update(dadosAtualizados)
+      .eq('id', id)
+      .select()
+      .single(); 
 
-    if(index == -1) {
+
+    if (error || !data) {
       throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
     }
 
-    this.consultas.splice(index, 1);
+    return data;
+  }
+
+  async remove(id: string): Promise<void> {
+    const { data, error } = await this.supabase
+      .from('consultas')
+      .delete()
+      .eq('id', id)
+      .select();
+    if (error || !data || data.length === 0) {
+      throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
+    }
   }
 }
