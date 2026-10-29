@@ -17,7 +17,7 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
             <View style={{flex: 1, flexDirection: 'row', marginTop: 10}}>
                 <View style={styles.icone}>
                     <Image 
-                        source={require('frontend/assets/images/calendario.png')} 
+                        source={require('@/assets/images/calendario.png')} 
                         style={{width: 20, height: 20, }}
                     />
                 </View>
@@ -31,7 +31,7 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
             <View style={{flex: 1, flexDirection: 'row', marginTop: 0}}>
                 <View style={styles.fotoNutri}>
                     <Image 
-                        source={require('frontend/assets/images/fotoNutri.png')} 
+                        source={require('@/assets/images/fotoNutri.png')} 
                         style={{width: '100%', height: '100%', }}
                     />
                 </View>    

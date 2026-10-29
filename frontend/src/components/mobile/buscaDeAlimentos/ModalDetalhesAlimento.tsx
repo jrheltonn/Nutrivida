@@ -24,10 +24,10 @@ interface ModalDetalhesFoodProps {
 
 
 export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesFoodProps) {
-  
+
     const [valor, setValor] = useState('100');
     const [gramas, setGramas] = useState(100);
-      if (!food) return null;
+    if (!food) return null;
 
     return (
         <Modal
@@ -57,7 +57,7 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                 {food.nome}
                             </Text>
 
-                           
+
 
                             <Text style={styles.info}>
                                 100 g | {food.kcal} kcal
@@ -132,118 +132,123 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                     </View>
 
 
-                            </View>
+                                </View>
 
-                                <View style={{ 
-                                    backgroundColor: '#059669', 
+                               
+                                <View style={{
+                                    backgroundColor: '#059669',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     borderRadius: 10,
                                     flexDirection: "row",
-                                    height: '80%',
-                                    paddingHorizontal: 12,        
-                                
+                                    paddingVertical: 12,       
+                                    paddingHorizontal: 12,
+                                    marginTop:8,         
+                                    
+
                                 }}>
 
-                                <Text style={{ fontSize: 20, fontWeight: 'bold', marginLeft: 10, color: '#ffffff' }}> {((gramas * food.kcal) / 100).toFixed(0)} </Text>
-                                <Text style={{ fontSize: 20, fontWeight: 'light', color: '#ffffff' }}> kcal </Text>
+                                    <Text style={{ fontSize: 20, fontWeight: 'bold', marginLeft: 10, color: '#ffff' }}> {((gramas * food.kcal) / 100).toFixed(0)} </Text>
+                                    <Text style={{ fontSize: 20, fontWeight: 'light', color: '#ffffff' }}> kcal </Text>
+                                </View>
+
+                            </View>
+
+                            
+
+                        </View>
+
+
+                        <View>
+
+                            <View style={styles.linha}>
+                                <Text style={styles.macros}>
+                                    Proteínas
+                                </Text>
+                                <Text style={styles.macrosGramas}>
+                                    {((food.proteina * gramas) / 100).toFixed(2)}g
+                                </Text>
+                            </View>
+                            <View style={styles.barraFundo}>
+                                <View
+                                    style={[
+                                        styles.porcentagemMacro,
+                                        {
+                                            width: `${food.proteina * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            backgroundColor: '#67BD6E',
+                                        },
+                                    ]}
+                                />
+                            </View>
+
+                            <View style={styles.linha}>
+                                <Text style={styles.macros}>
+                                    Carboidratos
+                                </Text>
+                                <Text style={styles.macrosGramas}>
+                                    {((food.carb * gramas) / 100).toFixed(2)}g
+                                </Text>
+                            </View>
+                            <View style={styles.barraFundo}>
+                                <View
+                                    style={[
+                                        styles.porcentagemMacro,
+                                        {
+                                            width: `${food.carb * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            backgroundColor: '#F8D558',
+                                        },
+                                    ]}
+                                />
+                            </View>
+
+                            <View style={styles.linha}>
+                                <Text style={styles.macros}>
+                                    Gorduras
+                                </Text>
+                                <Text style={styles.macrosGramas}>
+                                    {((food.gordura * gramas) / 100).toFixed(2)}g
+                                </Text>
+                            </View>
+                            <View style={styles.barraFundo}>
+                                <View
+                                    style={[
+                                        styles.porcentagemMacro,
+                                        {
+                                            width: `${food.gordura * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            backgroundColor: '#F47551',
+                                        },
+                                    ]}
+                                />
                             </View>
 
                         </View>
 
-                    </View>
 
 
-                    <View>
+                        <View style={styles.footer}>
+                            <Pressable
+                                onPress={() => {
+                                    onClose()
+                                    setValor('100')
+                                    setGramas(100)
+                                }}>
+                                <Text style={styles.cancelButton}> Cancelar </Text>
+                            </Pressable>
 
-                        <View style={styles.linha}>
-                            <Text style={styles.macros}>
-                                Proteínas
-                            </Text>
-                            <Text style={styles.macrosGramas}>
-                                {((food.proteina * gramas) / 100).toFixed(2)}g
-                            </Text>
-                        </View>
-                        <View style={styles.barraFundo}>
-                            <View
-                                style={[
-                                    styles.porcentagemMacro,
-                                    {
-                                        width: `${food.proteina * 100 / (food.proteina + food.carb + food.gordura)}%`,
-                                        backgroundColor: '#67BD6E',
-                                    },
-                                ]}
-                            />
+                            <View >
+                                <Text style={[styles.addButton, { color: '#fff' },]}> Adicionar </Text>
+                            </View>
                         </View>
 
-                        <View style={styles.linha}>
-                            <Text style={styles.macros}>
-                                Carboidratos
-                            </Text>
-                            <Text style={styles.macrosGramas}>
-                                {((food.carb * gramas) / 100).toFixed(2)}g
-                            </Text>
-                        </View>
-                        <View style={styles.barraFundo}>
-                            <View
-                                style={[
-                                    styles.porcentagemMacro,
-                                    {
-                                        width: `${food.carb * 100 / (food.proteina + food.carb + food.gordura)}%`,
-                                        backgroundColor: '#F8D558',
-                                    },
-                                ]}
-                            />
-                        </View>
 
-                        <View style={styles.linha}>
-                            <Text style={styles.macros}>
-                                Gorduras
-                            </Text>
-                            <Text style={styles.macrosGramas}>
-                                {((food.gordura * gramas) / 100).toFixed(2)}g
-                            </Text>
-                        </View>
-                        <View style={styles.barraFundo}>
-                            <View
-                                style={[
-                                    styles.porcentagemMacro,
-                                    {
-                                        width: `${food.gordura * 100 / (food.proteina + food.carb+ food.gordura)}%`,
-                                        backgroundColor: '#F47551',
-                                    },
-                                ]}
-                            />
-                        </View>
 
                     </View>
-
-
-
-                    <View style={styles.footer}>
-                        <Pressable
-                            onPress={() => {
-                                onClose()
-                                setValor('100')
-                                setGramas(100)
-                            }}>
-                            <Text style={styles.cancelButton}> Cancelar </Text>
-                        </Pressable>
-
-                        <View >
-                            <Text style={[styles.addButton, { color: '#fff' },]}> Adicionar </Text>
-                        </View>
-                    </View>
-
-
 
                 </View>
 
             </View>
-
-        </View>
         </Modal >
-        
+
 
     );
 }
@@ -300,6 +305,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#D8F3DC',
         paddingHorizontal: '4%',
         alignSelf: 'center',
+
     },
 
     foodName: {
@@ -383,7 +389,8 @@ const styles = StyleSheet.create({
     linha: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'baseline',
+        alignItems: 'center',
+        gap: 5,
     },
 
     gramatura: {

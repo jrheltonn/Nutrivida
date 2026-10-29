@@ -7,11 +7,11 @@ interface RefeicaoProps {
 }
 
 const iconesRefeicao: Record<string, ImageSourcePropType> = {
-    'Café da manhã': require('frontend/assets/images/cafe.png'),
-    'Almoço': require('frontend/assets/images/almoco.png'),
-    'Lanche': require('frontend/assets/images/maca.png'),
-    'Jantar': require('frontend/assets/images/jantar.png'),
-    'Ceia': require('frontend/assets/images/ceia.png'),
+    'Café da manhã': require('@/assets/images/cafe.png'),
+    'Almoço': require('@/assets/images/almoco.png'),
+    'Lanche': require('@/assets/images/maca.png'),
+    'Jantar': require('@/assets/images/jantar.png'),
+    'Ceia': require('@/assets/images/ceia.png'),
 };
 
 

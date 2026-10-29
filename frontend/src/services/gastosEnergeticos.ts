@@ -14,7 +14,7 @@ export interface GastoEnergetico {
   get_kcal: number;
 }
 
-const API = "http://localhost:3000/calculo";
+const API = `${process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000"}/calculo`;
 
 async function verificarResposta(response: Response) {
   if (!response.ok) {

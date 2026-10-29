@@ -31,7 +31,7 @@ export default function BuscaDeAlimentos() {
                 const dados = await buscarAlimentos();
                 const alimentosFormatados = dados.map((alimento) => ({
                     id: alimento?.id_alimento?? '',
-                    nome: alimento?.descricao.replaceAll(',','-')?? '',                    
+                    nome: alimento?.descricao.replaceAll(',',' ')?? '',                    
                     kcal: alimento?.energia_kcal ?? 0,
                     proteina: alimento?.proteina_g ?? 0,
                     carb: alimento?.carboidratos_g ?? 0,
@@ -39,7 +39,7 @@ export default function BuscaDeAlimentos() {
                 }));
 
                
-
+            
                 setListaAlimentoSelecionado(alimentosFormatados)
             } catch (erro) {
                 

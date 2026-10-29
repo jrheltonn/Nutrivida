@@ -12,13 +12,14 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: ['http://localhost:8081'],
+    // origin: ['http://localhost:8081'],
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   app.useGlobalPipes(new ValidationPipe()); // Adiciona o ValidationPipe globalmente
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
   
 
   const __filename = fileURLToPath(import.meta.url);

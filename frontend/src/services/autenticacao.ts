@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 
 
 const TOKEN_KEY = "nutrivida_access_token";
-
+const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000");
 export interface LoginCredentials {  
     email: string;
     senha: string;
@@ -43,7 +43,7 @@ export async function removerToken(): Promise<void> {
 
 
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch(`http://localhost:3000/auth/signin/nutricionista`, {
+  const response = await fetch(`${API_URL}/auth/signin/nutricionista`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

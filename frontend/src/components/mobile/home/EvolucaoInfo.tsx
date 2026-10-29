@@ -25,7 +25,7 @@ export default function EvolucaoInfo({pesos}: PesoProps) {
             <View style={{flexDirection: 'row'}}>
                 <View style={styles.icone}>
                     <Image 
-                        source={require('frontend/assets/images/balanca.png')} 
+                        source={require('@/assets/images/balanca.png')} 
                         style={{width: 20, height: 20, }}
                     />
                 </View>

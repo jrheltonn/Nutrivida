@@ -22,7 +22,7 @@ export default function HidratacaoInfo({total, meta}: HidratacaoProps) {
             <View style={{flexDirection: 'column'}}>
                 <Text style={styles.title}> Hidratação </Text>
                 <Image 
-                    source={require('frontend/assets/images/garrafa.png')} 
+                    source={require('@/assets/images/garrafa.png')} 
                     style={{width: 90, height: 109}}
                 />
 
@@ -54,7 +54,7 @@ export default function HidratacaoInfo({total, meta}: HidratacaoProps) {
                 
                 <View style={styles.informativo}>
                     <Image 
-                        source={require('frontend/assets/images/gota.png')} 
+                        source={require('@/assets/images/gota.png')} 
                         style={{width: 15, height: 15, marginVertical: 'auto', marginHorizontal: 5}}
                     />
                     <Text style={{fontSize: 8, alignSelf: 'center', textAlign: 'left', color: '#1b4332'}}> Faltam {Math.max(0, (meta.hidratacaoMeta-valor)).toFixed(1)} L para sua meta</Text>
