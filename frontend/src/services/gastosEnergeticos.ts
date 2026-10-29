@@ -29,7 +29,7 @@ export async function calcularGastoEnergetico(
   uuidPaciente: string
 ): Promise<GastoEnergetico> {
   const response = await fetch(`${API}/calcular/${uuidPaciente}`, {
-    method: "POST",
+    method: "GET",
   });
 
   return verificarResposta(response);
@@ -39,7 +39,7 @@ export async function salvarGastoEnergetico(
   dados: GastoEnergetico
 ): Promise<GastoEnergetico> {
   const response = await fetch(`${API}/salvar`, {
-    method: "POST",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },

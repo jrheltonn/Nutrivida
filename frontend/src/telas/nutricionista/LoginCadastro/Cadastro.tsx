@@ -12,24 +12,22 @@ export default function Cadastro() {
   const [nomeDigitado, setNomeDigitado] = useState("");
   const [emailDigitado, setEmailDigitado] = useState("");
   const [senhaDigitada, setSenhaDigitada] = useState("");
-  const [crnSelecionado, setCrnSelecionado] = useState("");
-  const [numeroInscricaoDigitado, setNumeroInscricaoDigitado] = useState("");
+  const [crnDigitado, setCrnDigitado] = useState("");
 
   const scale = useRef(new Animated.Value(1)).current;
 
-  const options = [
-    { value: "CRN-1", label: "CRN 1" },
-    { value: "CRN-2", label: "CRN 2" },
-    { value: "CRN-3", label: "CRN 3" },
-  ];
-
   const fazerCadastroNutri = async () => {
+    const crn = crnDigitado.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!/^CRN-(1[01]|[1-9])\s\d{4,6}[PS]?$/.test(crn)) {
+      alert("Informe um CRN válido. Exemplo: CRN-2 12345.");
+      return;
+    }
     try {
       const dadosParaEnviar = {
         nome: nomeDigitado,
         email: emailDigitado,
         senha: senhaDigitada,
-        crn: `${crnSelecionado} ${numeroInscricaoDigitado}`.trim(),
+        crn: crn,
       };
 
       const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
@@ -84,34 +82,16 @@ export default function Cadastro() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>CRN</Text>
-
-              <Select
-                options={options}
-                placeholder="Selecione ou pesquise..."
-                isSearchable
-                styles={selectStyles}
-                menuPosition="fixed"
-                menuPortalTarget={
-                  typeof document !== "undefined"
-                    ? document.body
-                    : null
-                }
-                onChange={(option) => setCrnSelecionado(option?.value || "")}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>
-                Número de inscrição profissional
-              </Text>
-
               <TextInput
                 style={styles.input}
-                placeholder="Informe seu número de inscrição"
+                placeholder="CRN-2 12345"
                 placeholderTextColor="#B3B3B3"
-                value={numeroInscricaoDigitado}
-                onChangeText={setNumeroInscricaoDigitado}
-                
+                value={crnDigitado}
+                onChangeText={(valor) =>
+                  setCrnDigitado(valor.toUpperCase())
+                }
+                autoCapitalize="characters"
+                autoCorrect={false}
               />
             </View>
 

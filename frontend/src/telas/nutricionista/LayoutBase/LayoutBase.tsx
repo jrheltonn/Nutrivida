@@ -205,7 +205,11 @@ export function LayoutBase() {
                         <TextInput placeholder="Buscar paciente..." style={[styles.inputBusca, styles.subtitulo]} />
                     </View>
                     <View style={[styles.botaoAdicionar, isCompact && styles.botaoAdicionarCompact]}>
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                            style={[styles.botaoAdicionar, isCompact && styles.botaoAdicionarCompact]}
+                            onPress={() => router.push("/nutricionista/cadastroPaciente")}
+                            activeOpacity={0.7}
+                        >
                             <Text style={styles.textoBotaoAdicionar}>+ Adicionar Paciente</Text>
                         </TouchableOpacity>
                     </View>
