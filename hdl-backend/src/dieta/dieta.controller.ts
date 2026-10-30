@@ -1,14 +1,19 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { DietaService } from "./dieta.service.js";
 import { CreateDietaDto } from "./dto/create-dieta.dto.js";
 import { Dieta } from "./entities/dieta.entity.js";
 import { UpdateDietaDto } from "./dto/update-dieta.dto.js";
+import { Roles } from "../auth/decorators/roles.decorator.js";
+import { AuthGuard } from "../auth/auth.guard.js";
+import { RolesGuard } from "../auth/roles.guard.js";
 
 
 @Controller('dietas')
 export class DietaController {
         constructor(private readonly dietaService: DietaService) {}
 
+        @UseGuards(AuthGuard, RolesGuard)
+        @Roles('nutricionista')
         @Post('paciente:pacienteId')
         async create (
                 @Param('pacienteId') pacienteId: string,

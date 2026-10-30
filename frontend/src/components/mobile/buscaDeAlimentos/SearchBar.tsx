@@ -12,14 +12,19 @@ export default function SearchBar({
     placeholder = 'Pesquisar alimento...',
     onSearch,
 }: SearchBarProps) {
-    const [text, SetText] = useState('');
+    const [text, setText] = useState('');
 
+    function handleChangeText(text:string ){
+            setText(text)
+            onSearch?.(text)
+    }
+    
     return (
         <View style={styles.container}>
             <TextInput
                 style={styles.input}
                 value={text}
-                onChangeText={SetText}
+                onChangeText={handleChangeText}
                 placeholder={placeholder}
                 placeholderTextColor="#B3B3B3"
                 returnKeyType="search"
@@ -27,14 +32,13 @@ export default function SearchBar({
                 autoCorrect={false}
             />
 
-            <Pressable
-                style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                onPress={() => onSearch?.(text)}
+            <View
+                style={ [styles.button]}
                 accessibilityRole="button"
                 accessibilityLabel="Search"
             >
-                <Ionicons name="search" size={20} color="333" />
-            </Pressable>
+                <Ionicons name="search" size={20} color= {text?"#7cbf87": "333"} />
+            </View>
 
         </View>
     )
@@ -61,7 +65,7 @@ const styles = StyleSheet.create({
     },
 
     buttonPressed: {
-        backgroundColor: '#eee',
+        borderColor:'#D8F3DC'
     },
     
     input: {

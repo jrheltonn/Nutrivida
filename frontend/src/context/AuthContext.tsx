@@ -6,7 +6,8 @@ import {
   useState,
 } from "react";
 import {
-  login as autenticar,
+  loginNutricionista as autenticarNutricionista,
+  loginPaciente as autenticarPaciente,
   obterToken,
   removerToken,
   salvarToken,
@@ -22,7 +23,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProviderNutricionista({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
 
@@ -33,7 +34,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (credentials: LoginCredentials) => {
-    const { acess_token: tokenRecebido } = await autenticar(credentials);
+    const { acess_token: tokenRecebido } = await autenticarNutricionista(credentials);
+    await salvarToken(tokenRecebido);
+    setToken(tokenRecebido);
+  };
+
+  const logout = async () => {
+    await removerToken();
+    setToken(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ token, carregando, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function AuthProviderPaciente({ children }: { children: ReactNode }) {
+  const [token, setToken] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(true);
+
+  useEffect(() => {
+    obterToken()
+      .then(setToken)
+      .finally(() => setCarregando(false));
+  }, []);
+
+  const login = async (credentials: LoginCredentials) => {
+    const { acess_token: tokenRecebido } = await autenticarPaciente(credentials);
     await salvarToken(tokenRecebido);
     setToken(tokenRecebido);
   };

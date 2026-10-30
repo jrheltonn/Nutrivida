@@ -16,6 +16,7 @@ export default function LoginMobile() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [scale] = useState(() => new Animated.Value(1));
+  let primeiroAcesso = false;
 
   const [erro, setErro] = useState("");
 
@@ -26,9 +27,26 @@ export default function LoginMobile() {
       return;
     }
 
+    // emulando o consumo do booleano de primeiro acesso que vai vir do backend
+    if (email === 'novo' && senha === 'novo') {
+      primeiroAcesso = true;
+      if (primeiroAcesso == true) {
+          router.replace("/paciente/primeiroAcesso");
+        }
+        else {
+          router.replace("/paciente/diario");
+        }
+        return;      
+    }
+
     try {
       await login({ email, senha });
-      router.replace("/paciente/diario");
+        if (primeiroAcesso == true) {
+          router.replace("/paciente/primeiroAcesso");
+        }
+        else {
+          router.replace("/paciente/diario");
+        }
     
     } catch (e: any) {
       setErro(

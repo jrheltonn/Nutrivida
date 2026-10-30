@@ -22,8 +22,9 @@ export class AuthGuard implements CanActivate {
             });
 
             request['user'] = payload; 
-        }catch {
-            throw new UnauthorizedException;
+        }catch (error) {
+            console.error('Erro na validação do JWT:', error);
+            throw new UnauthorizedException();
         }
 
         return true;

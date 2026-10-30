@@ -9,6 +9,7 @@ import { ConsultaModule } from './consulta/consulta.module.js';
 import { AlimentoModule } from './alimento/alimento.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
 import { GastoEnergeticoModule } from './gasto-energetico/gasto-energetico.module.js';
+import { DietaModule } from './dieta/dieta.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -24,7 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     SupabaseModule,
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule
+    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, useWindowDi
 import { styles } from "./styles";
 import { router } from "expo-router";
 import { fetchAutenticado } from "@/services/autenticacao";
+import { Paciente } from "@/telas/paciente/Home/home";
 
 const consultas = [
     {
@@ -44,6 +45,7 @@ const pacientes = [
         peso: 80,
         altura: 1.75,
         foto: require("../../../../assets/images/semfoto.png"),
+        idPct: "11111"
     },
     {
         nome: "Pedro Santos",
@@ -53,6 +55,7 @@ const pacientes = [
         peso: 85,
         altura: 1.80,
         foto: require("../../../../assets/images/semfoto.png"),
+        idPct: "22222"
     },
     {
         nome: "Maria Oliveira",
@@ -62,6 +65,7 @@ const pacientes = [
         peso: 60,
         altura: 1.65,
         foto: require("../../../../assets/images/semfoto.png"),
+        idPct: "33333"
     },
     {
         nome: "Ana Souza",
@@ -71,6 +75,7 @@ const pacientes = [
         peso: 70,
         altura: 1.70,
         foto: require("../../../../assets/images/semfoto.png"),
+        idPct: "44444"
     },
     {
         nome: "Pedro Santos",
@@ -80,6 +85,7 @@ const pacientes = [
         peso: 85,
         altura: 1.80,
         foto: require("../../../../assets/images/semfoto.png"),
+        idPct: "55555"
     }
 ];
 
@@ -238,7 +244,21 @@ export function LayoutBase() {
                                 </View>
                                 <Text style={[styles.pacienteUltimaConsulta, styles.colunaUltimaConsulta]}>{paciente.ultimaConsulta}</Text>
                                 
-                                <TouchableOpacity style={styles.colunaAcoes}>
+                                <TouchableOpacity 
+                                    style={styles.colunaAcoes}
+                                        onPress={() =>
+                                        router.push({
+                                            pathname: "/nutricionista/prontuario",
+                                            params: {
+                                                nome: paciente.nome,
+                                                objetivo: paciente.objetivo,
+                                                idade: String(paciente.idade),
+                                                peso: String(paciente.peso),
+                                                id: paciente.idPct
+                                            },
+                                        })
+                                    }
+                                >
                                     <View style={styles.pacienteAcaoBotao}>
                                         <Text style={styles.verProntuario}>Ver Prontuário</Text>
                                     </View>

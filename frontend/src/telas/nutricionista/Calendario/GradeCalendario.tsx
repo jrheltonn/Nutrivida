@@ -5,19 +5,63 @@ import { webPointer } from '../../../utils/plataforma';
 import { Consulta } from '../../../components/web/Modal/ModalDetalhesConsulta';
 
 interface GradeCalendarioProps {
+  consultas: ConsultaApi[];
   onAoSelecionarConsulta?: (consulta: Consulta) => void;
 }
 
-export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalendarioProps) {
+export interface ConsultaApi {
+  id: string;
+  paciente: string;
+  nutricionista: string;
+  data: string;
+  status: string;
+}
 
-  // Dados das consultas na agenda
-  const consultas: Consulta[] = [
-    { id: 1, titulo: 'Consulta - João', paciente: 'João da Silva', horario: '09:00 - 10:00', data: '15/05/2026', tipo: 'Consulta de Rotina', observacoes: 'Primeira consulta de avaliação nutricional.', topOffset: 70, durationHeight: 70, cor: '#10b981', coluna: 0 },
-    { id: 2, titulo: 'Consulta - Maria', paciente: 'Maria Oliveira', horario: '14:00 - 15:00', data: '16/05/2026', tipo: 'Retorno', observacoes: 'Acompanhamento do plano alimentar.', topOffset: 420, durationHeight: 70, cor: '#10b981', coluna: 1 },
-    { id: 3, titulo: 'Consulta - Ana', paciente: 'Ana Santos', horario: '10:00 - 11:00', data: '17/05/2026', tipo: 'Avaliação Nutricional', observacoes: '', topOffset: 140, durationHeight: 70, cor: '#10b981', coluna: 2 },
-    { id: 4, titulo: 'Consulta - Pedro', paciente: 'Pedro Alves', horario: '11:00 - 12:00', data: '18/05/2026', tipo: 'Retorno', observacoes: 'Exame de bioimpedância agendado.', topOffset: 210, durationHeight: 70, cor: '#10b981', coluna: 3 },
-    { id: 5, titulo: 'Bloqueado', paciente: 'Indisponível', horario: '09:00 - 10:30', data: '19/05/2026', tipo: 'Bloqueio de Agenda', status: 'Indisponível', observacoes: 'Reunião de equipa / Pessoal.', topOffset: 70, durationHeight: 105, cor: '#ef4444', coluna: 4 },
-  ];
+const nomesDias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+
+export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: GradeCalendarioProps) {
+  const segundaFeira = new Date();
+  segundaFeira.setHours(0, 0, 0, 0);
+  segundaFeira.setDate(segundaFeira.getDate() - ((segundaFeira.getDay() + 6) % 7));
+
+  const dias = nomesDias.map((nome, coluna) => {
+    const data = new Date(segundaFeira);
+    data.setDate(segundaFeira.getDate() + coluna);
+    return { nome, data };
+  });
+
+  const consultasDaSemana: Consulta[] = consultas.flatMap((consulta) => {
+    const data = new Date(consulta.data);
+    if (Number.isNaN(data.getTime())) return [];
+
+    const coluna = (data.getDay() + 6) % 7;
+    const diaVisivel = dias[coluna];
+    const mesmaData = diaVisivel &&
+      data.getFullYear() === diaVisivel.data.getFullYear() &&
+      data.getMonth() === diaVisivel.data.getMonth() &&
+      data.getDate() === diaVisivel.data.getDate();
+    const minutosDoDia = data.getHours() * 60 + data.getMinutes();
+
+    if (!mesmaData || minutosDoDia < 8 * 60 || minutosDoDia >= 19 * 60) return [];
+
+    const horarioInicio = `${String(data.getHours()).padStart(2, '0')}:${String(data.getMinutes()).padStart(2, '0')}`;
+    const horarioFim = new Date(data.getTime() + 60 * 60 * 1000);
+    const horarioFinal = `${String(horarioFim.getHours()).padStart(2, '0')}:${String(horarioFim.getMinutes()).padStart(2, '0')}`;
+
+    return [{
+      id: consulta.id,
+      titulo: `Consulta - ${consulta.paciente}`,
+      paciente: consulta.paciente,
+      horario: `${horarioInicio} - ${horarioFinal}`,
+      data: data.toLocaleDateString('pt-BR'),
+      tipo: 'Consulta',
+      status: consulta.status,
+      topOffset: ((minutosDoDia - 8 * 60) * 70) / 60,
+      durationHeight: 70,
+      cor: consulta.status.toLowerCase() === 'indisponível' ? '#ef4444' : '#10b981',
+      coluna,
+    }];
+  });
   
   const renderCardConsulta = (item: Consulta) => (
     <TouchableOpacity 
@@ -42,11 +86,12 @@ export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalenda
     <View style={styles.calendarContainer}>
       <View style={styles.daysHeader}>
         <View style={styles.timeLabelSpace}><Text style={styles.gmtText}>GMT-3</Text></View>
-        <View style={styles.dayColumnHeader}><Text style={styles.dayName}>Segunda</Text><Text style={styles.dayDate}>15 Mai</Text></View>
-        <View style={styles.dayColumnHeader}><Text style={styles.dayName}>Terça</Text><Text style={styles.dayDate}>16 Mai</Text></View>
-        <View style={styles.dayColumnHeader}><Text style={styles.dayName}>Quarta</Text><Text style={styles.dayDate}>17 Mai</Text></View>
-        <View style={styles.dayColumnHeader}><Text style={styles.dayName}>Quinta</Text><Text style={styles.dayDate}>18 Mai</Text></View>
-        <View style={styles.dayColumnHeader}><Text style={styles.dayName}>Sexta</Text><Text style={styles.dayDate}>19 Mai</Text></View>
+        {dias.map(({ nome, data }) => (
+          <View key={nome} style={styles.dayColumnHeader}>
+            <Text style={styles.dayName}>{nome}</Text>
+            <Text style={styles.dayDate}>{data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</Text>
+          </View>
+        ))}
       </View>
 
       <ScrollView style={styles.calendarScroll} showsVerticalScrollIndicator={false}>
@@ -64,7 +109,7 @@ export default function GradeCalendario({ onAoSelecionarConsulta }: GradeCalenda
             <View style={styles.timeLabelSpace} />
             {[0, 1, 2, 3, 4].map((columnIndex) => (
               <View key={columnIndex} style={styles.dayEventColumn}>
-                {consultas
+                {consultasDaSemana
                   .filter((c) => c.coluna === columnIndex)
                   .map((consulta) => renderCardConsulta(consulta))}
               </View>

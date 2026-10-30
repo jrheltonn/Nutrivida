@@ -1,8 +1,35 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/mobile/Navbarmob";
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
+import { useEffect } from "react";
 
 export default function MensagensPaciente() {
+  useEffect(() => {
+    const URL_BACKEND = "http://localhost:3000";
+    const controller = new AbortController();
+    const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Erro na requisição");
+        }
+        const texto = response.text();
+        console.log("Resposta do backend:", texto);
+      })
+      .catch((error) => {
+        if(error.name === "AbortError" && error instanceof Error) {
+          console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+        } else {
+          console.error("Erro ao fazer a requisição:", error);
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutid);
+      });
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>

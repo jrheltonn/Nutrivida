@@ -6,8 +6,9 @@ import SearchBar from "@/components/mobile/buscaDeAlimentos/SearchBar";
 import FoodItem from "@/components/mobile/buscaDeAlimentos/FoodItem";
 import Navabar from "@/components/mobile/Navbarmob";
 import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
 
 // mock de dados até a integração com a tabela TACO
 const foodsMock: FoodDetails[] = [
@@ -22,10 +23,44 @@ const foodsMock: FoodDetails[] = [
 export default function BuscaDeAlimentos() {
 const [alimentoSelecionado, setAlimentoSelecionado] = useState<FoodDetails | null>(null);
 const [isModalOpen, setIsModalOpen] = useState(false);
-
-
+const [searchTerm,setSearchTerm] = useState('');
+console.log(searchTerm.length)
    const router = useRouter();
-   
+
+   function handleSearch(text:string ){
+       
+        setSearchTerm(text)
+   }
+  
+
+   const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
+   const data = searchTerm === null ?   foodsMock : filteredFoods
+
+   useEffect(() => {
+    const URL_BACKEND = "http://localhost:3000";
+    const controller = new AbortController();
+    const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error("Erro na requisição");
+            }
+            const texto = response.text();
+            console.log("Resposta do backend:", texto);
+        })
+        .catch((error) => {
+            if(error.name === "AbortError" && error instanceof Error) {
+                console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+            } else {
+                console.error("Erro ao fazer a requisição:", error);
+            }
+        })
+        .finally(() => {
+            clearTimeout(timeoutid);
+        });
+    }, []);
+
     return(
         <SafeAreaView
             style={styles.container}
@@ -39,7 +74,7 @@ const [isModalOpen, setIsModalOpen] = useState(false);
                     accessibilityRole="button"
                     accessibilityLabel="Voltar para o diário"
                 >
-                    <Ionicons name="arrow-back" size={20} color="333" />
+                    <Ionicons name="arrow-back" size={20} color="#333" />
                 </Pressable>
 
                 <Text style={styles.title}>
@@ -48,10 +83,10 @@ const [isModalOpen, setIsModalOpen] = useState(false);
 
                 </View>
 
-            <SearchBar onSearch={(text) => console.log(text)} />
+            <SearchBar onSearch={handleSearch} />
 
             <View style={styles.foodContainer}> 
-                {foodsMock.map((food) => (
+                {data.map((food) => (
                     <FoodItem key={food.nome} name={food.nome} onSelecionarAlimento={() => {
                             setAlimentoSelecionado(food);
                             setIsModalOpen(true);
