@@ -1,11 +1,14 @@
-import { Optional } from "@nestjs/common";
-import { IsString, Max, Min } from "class-validator";
+import { IsOptional, IsString, Max, Min } from "class-validator";
 
 // metadata apenas
 export class UpdateDietaDto {
-        @Optional()
+        @IsOptional()
         @IsString()
         @Min(1)
         @Max(64)
-        nome: string;
+        nome?: string;
+
+        @IsOptional()
+        @IsString()
+        descricao?: string
 }
