@@ -1,6 +1,6 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { RolesGuard } from './roles.guard.js';
+import { RolesGuard } from '../roles.guard.js';
 
 describe('RolesGuard', () => {
   let guard: RolesGuard;

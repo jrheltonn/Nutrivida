@@ -8,6 +8,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
+import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
+import { catchError } from 'rxjs';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -36,6 +38,31 @@ export class AuthService {
                 email: data.email,
                 message: 'Cadastro realizado com sucesso'
         };
+    }
+
+    async signupPaciente(data: CadastroPacienteDto, nutriUuid: string) {
+
+            const userAlreadyExists = await this.crudUsuarioService.read(data);
+
+            if (userAlreadyExists.length !== 0) {
+                throw new UnauthorizedException('Paciente já cadastrado');
+            }
+
+            data.senha = geraSenha(data);
+
+            const hashedPassword = await bcrypt.hash(data.senha, 10);
+            data.senha = hashedPassword;
+
+            // preciso fazer um metodo ainda pra deletar o usuario caso o createPaciente tenha dado errado
+
+            data.uuid = await this.crudUsuarioService.create(data);
+            await this.crudUsuarioService.createPaciente(data, nutriUuid);
+
+            return {
+                nome: data.nome,
+                email: data.email,
+                message: 'Cadastro realizado com sucesso'
+            };
     }
 
     async signin(data: LoginDto) {

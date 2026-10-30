@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 import { SupabaseService } from "../supabase/supabase.service.js";
+import { CadastroPacienteDto } from "../auth/DTOs/cadastroPacienteDTO.js";
 
  
 @Injectable()
@@ -36,7 +37,6 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     }
 
     async read(dto: LoginDto): Promise<{}[]>  {
-
         const { data, error } = await this.supabaseService
             .getClient()
             .from('usuario')
@@ -138,6 +138,23 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         }
 
         return data as {}[];
+    }
+
+    async createPaciente(dto: CadastroPacienteDto, uuid_nutri: string): Promise<string> {
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('paciente')
+            .insert({uuid: dto.uuid, uuid_nutricionista: uuid_nutri, meta: dto.meta,
+                    data_nascimento: dto.data_nascimento, preferencias: dto.preferencias,
+                    restricoes: dto.restricoes
+            })
+
+        if (error) {
+            console.error(`Erro ao criar paciente no banco de dados: ${error}`);
+            throw error;
+        }
+
+        return dto.uuid;
     }
 
     async readPaciente(uuid: string): Promise<{}[]> {

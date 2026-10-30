@@ -1,9 +1,9 @@
 import { Test } from '@nestjs/testing';
-import { AuthService } from './auth.service.js'; 
+import { AuthService } from '../auth.service.js'; 
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UnauthorizedException } from '@nestjs/common';
-import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
+import { CRUDUsuario } from '../../usuarios/crud-usuarios.service.js';
 
 const crudUsuarioMock = {
     create: vi.fn(),
