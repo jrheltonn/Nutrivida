@@ -1,5 +1,5 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Alert } from "react-native";
 import React, {
   useState,
   forwardRef,
@@ -12,6 +12,12 @@ import { MealList } from "./MealList";
 import { MealSubtotal } from "./MealSubtotal";
 import { SeletorSemana } from "./SeletorSemana";
 import { FoodSubstituteModal } from "./substituicaoPop/FoodSubstituteModal";
+import type {
+  ConfiguracaoDieta,
+  PlanoSemanal,
+  DiaDaSemana,
+} from "@/types/planoAlimentar";
+import { Erro } from "./popUpDeErro/erro";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -77,6 +83,10 @@ export const MealBank = forwardRef<
     lanche_noite: [],
     ceia: [],
   });
+  //Guarda os dias da semana selecionado pelo nutricionista
+  const [diasAtivos, setDiasAtivos] = useState<DiaDaSemana[]>([]);
+  //Mensagem de erro
+  const [erro, setErro] = useState({ visible: false, message: "" });
   function adicionarAlimento(alimento: Alimentoref) {
     //Se não tem refeição selecionada, não faço nada
     if (refeicaoAtiva == null) return;
@@ -198,10 +208,140 @@ export const MealBank = forwardRef<
       },
     }));
   }
+  //GUARDANDO AS COISAS DO JSON
+  // Armazena todas as combinações de dietas
+  const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>({
+    paciente_id: 1, //Paciente
+    configuracoes: [], //Planos semanais(tipo uma para segunda,quarta e sexta, outro para terça e quinta...)
+  });
+
+  // Aplica a dieta atual aos dias selecionados
+  function aplicarAosDiasSelecionados() {
+    //Se nenhum dia foi selecionado, ele não salva nada, só um aviso
+    if (diasAtivos.length === 0) {
+      setErro({
+        visible: true,
+        message: "Selecione pelo menos um dia da semana.",
+      });
+      return;
+    }
+    // Verifica se existe algum alimento na dieta
+    const temAlimentos = Object.values(refeicoes).some(
+      (alimentos) => alimentos.length > 0,
+    );
+    if (!temAlimentos) {
+      setErro({
+        visible: true,
+        message: "Adicione alimentos antes de aplicar a dieta.",
+      });
+      return;
+    }
+
+    // Organiza as refeições e seus alimentos
+    const refeicoesPlano: PlanoSemanal["refeicoes"] = {};
+    const tiposRefeicao = Object.keys(refeicoes) as TipoRefeicao[];
+    tiposRefeicao.forEach((tipo) => {
+      const alimentos = refeicoes[tipo];
+      if (alimentos.length === 0) return;
+      refeicoesPlano[tipo] = {
+        horario: "",
+        alimentos: alimentos.map((alimento) => ({
+          id: alimento.id,
+          nome: alimento.nome,
+          quantidade: alimento.quantidade,
+          substitutos: (substitutosPorAlimento[tipo]?.[alimento.id] ?? []).map(
+            (substituto) => ({
+              id: substituto.id,
+              nome: substituto.nome,
+              quantidade: substituto.quantidade,
+            }),
+          ),
+        })),
+      };
+    });
+    // Cria uma nova combinação de dieta
+    const novaConfiguracao: PlanoSemanal = {
+      id: `config-${Date.now()}`,
+      dias: [...diasAtivos],
+      refeicoes: refeicoesPlano,
+    };
+    // Verifica quais dias já possuem dietas
+    const diasOcupados = diasAtivos.filter((dia) =>
+      planoSemanal.configuracoes.some((config) => config.dias.includes(dia)),
+    );
+
+    // Código que efetivamente atualiza o plano
+    const confirmarAplicacao = () => {
+      setPlanoSemanal((atual) => {
+        const configuracoesAtualizadas = atual.configuracoes
+          .map((config) => ({
+            ...config,
+            dias: config.dias.filter(
+              (dia) => !novaConfiguracao.dias.includes(dia),
+            ),
+          }))
+          .filter((config) => config.dias.length > 0);
+
+        return {
+          ...atual,
+          configuracoes: [...configuracoesAtualizadas, novaConfiguracao],
+        };
+      });
+    };
+    // Se houver dias já cadastrados, pede confirmação
+    if (diasOcupados.length > 0) {
+      if (window.confirm("Deseja substituir a dieta existente?")) {
+        confirmarAplicacao();
+      }
+      return;
+    }
+  }
+  //Função para criar o JSON
+  function salvarPlanoAlimentar() {
+    //Se vc não salvou nenhuma configuração, então não transforma em JSON
+    if (planoSemanal.configuracoes.length === 0) {
+      setErro({
+        visible: true,
+        message: "Nenhuma dieta foi aplicada aos dias.",
+      });
+      return;
+    }
+    //Lista de dias da semana
+    const todosDias: DiaDaSemana[] = [
+      "Segunda",
+      "Terça",
+      "Quarta",
+      "Quinta",
+      "Sexta",
+      "Sábado",
+      "Domingo",
+    ];
+    // Verifica os dias que não estão na dieta
+    const diasFaltantes = todosDias.filter(
+      (dia) =>
+        !planoSemanal.configuracoes.some((config) => config.dias.includes(dia)),
+    );
+    //Se tiver dia faltando, ele avisa e retorna
+    if (diasFaltantes.length > 0) {
+      setErro({
+        visible: true,
+        message: `Dias sem dieta cadastrada: ${diasFaltantes.join(", ")}`,
+      });
+      return;
+    }
+    const json = JSON.stringify(planoSemanal);
+  }
+  useEffect(() => {
+    console.log("PLANO SEMANAL:", JSON.stringify(planoSemanal, null, 2));
+  }, [planoSemanal]);
   return (
     <View style={styles.container}>
       <SectionHeaderRF />
-      <SeletorSemana />
+      <SeletorSemana
+        diasAtivos={diasAtivos}
+        setDiasAtivos={setDiasAtivos}
+        criaPlano={aplicarAosDiasSelecionados}
+      />
       <View style={styles.mealsArea}>
         <ScrollView
           style={styles.container}
@@ -383,6 +523,16 @@ export const MealBank = forwardRef<
                 alimentoSelecionado.id
               ] ?? LISTA_VAZIA)
             : LISTA_VAZIA
+        }
+      />
+      <Erro
+        visible={erro.visible}
+        message={erro.message}
+        onClose={() =>
+          setErro({
+            visible: false,
+            message: "",
+          })
         }
       />
     </View>

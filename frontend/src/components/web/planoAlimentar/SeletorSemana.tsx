@@ -1,23 +1,15 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import React, { useState } from "react";
+import React, { useState, Dispatch, SetStateAction } from "react";
 import { WeekItem } from "./weekItem";
 import Feather from "@expo/vector-icons/Feather";
-
-type DiaDaSemana =
-  | "Segunda"
-  | "Terça"
-  | "Quarta"
-  | "Quinta"
-  | "Sexta"
-  | "Sábado"
-  | "Domingo";
+import type { DiaDaSemana } from "@/types/planoAlimentar";
 
 type Props = {
-  ativo: DiaDaSemana;
-  setAtivo: React.Dispatch<React.SetStateAction<DiaDaSemana>>;
+  diasAtivos: DiaDaSemana[];
+  setDiasAtivos: Dispatch<SetStateAction<DiaDaSemana[]>>;
+  criaPlano: () => void;
 };
-export function SeletorSemana() {
-  const [diasAtivos, setDiasAtivos] = useState<DiaDaSemana[]>([]);
+export function SeletorSemana({ diasAtivos, setDiasAtivos, criaPlano }: Props) {
   return (
     <View style={styles.container_geral}>
       <View style={styles.container}>
@@ -113,7 +105,7 @@ export function SeletorSemana() {
           }}
         />
       </View>
-      <Pressable style={styles.botao}>
+      <Pressable style={styles.botao} onPress={criaPlano}>
         <Feather name="copy" size={18} color="#06a36a" />
         <Text style={styles.text}>Aplicar aos dias selecionados</Text>
       </Pressable>
