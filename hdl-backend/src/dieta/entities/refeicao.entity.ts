@@ -4,9 +4,7 @@ import { UnidadeRefeicao } from "./unidaderefeicao.entity.js";
 
 export class Refeicao {
         id: string;
-        dia_dieta_id: string;
+        diaDietaId: string;
         tipo: TIPO_REFEICAO;
-        horario?: Date;
-        local?: string;
         itens: UnidadeRefeicao[];
 }
