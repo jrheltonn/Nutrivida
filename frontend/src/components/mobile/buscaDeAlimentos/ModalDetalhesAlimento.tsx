@@ -2,7 +2,7 @@ import { View, Modal, StyleSheet, Text, Pressable, TextInput } from "react-nativ
 import { useState } from "react";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
-import { Background } from "expo-router/build/react-navigation";
+
 
 
 export interface FoodDetails {
