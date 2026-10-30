@@ -1,218 +1,49 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { CreateDietaDto } from "./dto/create-dieta.dto.js";
+import { DietFactory } from "./factories/dieta.factory.js";
 import { Dieta } from "./entities/dieta.entity.js";
 import { UpdateDietaDto } from "./dto/update-dieta.dto.js";
-import { SupabaseService } from "../supabase/supabase.service.js";
-import { CreateDiaDietaDto } from "./dto/create-diadieta.dto.js";
-import { CreateRefeicaoDto } from "./dto/create-refeicao.dto.js";
-import { CreateUnidadeRefeicaoDto } from "./dto/create-unidaderefeicao.dto.js";
-import { SupabaseClient } from "@supabase/supabase-js";
+import { DiaDietaFactory } from "./factories/diadieta.factory.js";
 
 @Injectable()
 export class DietaService {
-        private db : SupabaseClient;
-        constructor(private readonly supabaseService: SupabaseService) {
-                this.db = this.supabaseService.getClient();
+        create(dto: CreateDietaDto, pacienteId: string) : Dieta {
+                const dieta = DietFactory.create(dto, pacienteId); // throw error se o dto estiver malformado?
+                // adicionar na database
+                return dieta;
         }
 
-        async create(dto: CreateDietaDto, pacienteId: string) : Promise<Dieta> {
-                const { data: dieta, error } = await this.db
-                        .from("dieta")
-                        .insert({
-                                paciente_id: pacienteId,
-                                nutricionista_id: dto.nutricionistaId,
-                                nome: dto.nome,
-                                descricao: dto.descricao ?? null,
-                        })
-                        .select("id")
-                        .single();
-
-                if (error) throw error;
-
-                await this.insertDias(dieta.id, dto.dias);
-                const inserida = await this.findById(dieta.id);
-                if (!inserida) throw new Error("Erro ao criar a dieta.");
-                return inserida;
-        }
-
-        async findById(id: string): Promise<Dieta | null> {
-                const { data, error } = await this.db
-                        .from("dieta")
-                        .select(`
-                        *,
-                        dias:dia_dieta (
-                                *,
-                                refeicoes:refeicao (
-                                *,
-                                itens:item_refeicao (
-                                        *
-                                )
-                                )
-                        )
-                        `)
-                        .eq("id", id)
-                        .order("dia_semana", {
-                                referencedTable: "dia_dieta",
-                                ascending: true,
-                        })
-                        .order("ordem", {
-                                referencedTable: "dia_dieta.refeicao",
-                                ascending: true,
-                        })
-                        .maybeSingle();
-
-                        if (error) throw error;
-                        if (!data) return null;
-                        return this.mapDieta(data);
+        async findById(id: string) : Promise<Dieta|null> {
+                // procurar na database por id
+                return null; // placeholder
         }
 
         async findAll(pacienteId: string) : Promise<Dieta[]> {
-                const { data, error } = await this.db
-                        .from("dieta")
-                        .select(`
-                        *,
-                        dias:dia_dieta (
-                                *,
-                                refeicoes:refeicao (
-                                *,
-                                itens:item_refeicao (*)
-                                )
-                        )
-                        `)
-                        .eq("paciente_id", pacienteId)
-                        .order("criado_em", { ascending: false });
-
-                if (error) throw error;
-                return (data ?? []).map((dieta) => this.mapDieta(dieta));
+                // procurar na database por id do paciente
+                return [];
         }
 
         async updateMetadados(id: string, dto: UpdateDietaDto) : Promise<Dieta|null>{
-                const updates: {
-                        nome?: string;
-                        descricao?: string | null;
-                        atualizado_em: string;
-                } = {
-                        atualizado_em: new Date().toISOString(),
-                };
-
-                if (dto.nome !== undefined) updates.nome = dto.nome;
-                if (dto.descricao !== undefined) {
-                        updates.descricao = dto.descricao;
-                }
-
-                const { data, error } = await this.supabaseService
-                        .getClient()
-                        .from("dieta")
-                        .update(updates)
-                        .eq("id", id)
-                        .select("id")
-                        .maybeSingle();
-
-                if (error) throw error;
-                if (!data) return null;
-
-                return this.findById(id);
+                // encontrar por id a dieta
+                let dieta : Dieta | null = await this.findById(id);
+                if (dieta === null) return null;
+                Object.assign(dieta, dto);
+                // atualizar na database
+                return dieta;
         }
 
         async remove(id: string) : Promise<void> {
-                const { data, error } = await this.db
-                        .from("dieta")
-                        .delete()
-                        .eq("id", id)
-                        .select("id")
-                        .maybeSingle();
-
-                if (error) throw error;
-                if (!data) throw new NotFoundException(`Dieta ${id} nao encontrada`,);
+                // deletar a correspondente ou lançar erro se nao encontrada
+                return;
         }
 
         async replace(id: string, dto: CreateDietaDto) : Promise<Dieta|null>{
-                const {data} = await this.db.from("dieta").select("id").eq("id", id).maybeSingle();
-                if (data == null) return null;
-                
-                const { error: erroUpdate } = await this.db
-                        .from("dieta")
-                        .update({
-                        nome: dto.nome,
-                        descricao: dto.descricao ?? null,
-                        atualizado_em: new Date().toISOString(),
-                        })
-                        .eq("id", id);
-                if (erroUpdate) throw erroUpdate;
-
-                const { error: erroDelete } = await this.db
-                        .from("dia_dieta")
-                        .delete()
-                        .eq("dieta_id", id);
-                if (erroDelete) throw erroDelete;
-
-                await this.insertDias(id, dto.dias);
-                return this.findById(id);
+              let dieta : Dieta | null = await this.findById(id);
+              if (dieta === null) return null;
+              dieta.nome = dto.nome;
+              dieta.dias = dieta.dias.map(dia => DiaDietaFactory.create(dia, dieta.id));
+              // atualizar na database
+              return dieta;
         }
 
-        private async insertDias(dietaId : string, dias : CreateDiaDietaDto[]): Promise<void>{
-
-                for (const dia of dias) {
-                        const { data, error } = await this.db
-                                .from("dia_dieta")
-                                .insert({
-                                dieta_id: dietaId,
-                                dia_semana: dia.diaDaSemana,
-                                })
-                                .select("id")
-                                .single();
-
-                        if (error) throw error;
-
-                        await this.insertRefeicoes(data.id, dia.refeicoes);
-                }
-        };
-
-        private async insertRefeicoes(diaDietaId: string, refeicoes: CreateRefeicaoDto[]): Promise<void> {
-                for (const [index, refeicao] of refeicoes.entries()) {
-                const { data, error } = await this.db
-                        .from("refeicao")
-                        .insert({
-                        dia_dieta_id: diaDietaId,
-                        tipo: refeicao.tipo,
-                        ordem: index+1,
-                        horario: refeicao.horario ?? null,
-                        local: refeicao.local ?? null,
-                        })
-                        .select("id")
-                        .single();
-
-                if (error) throw error;
-
-                await this.insertItens(data.id, refeicao.itens);
-                }
-        }
-
-        private async insertItens(refeicaoId: string, itens: CreateUnidadeRefeicaoDto[]): Promise<void> {
-        if (itens.length === 0) return;
-                const { error } = await this.db
-                .from("unidade_refeicao")
-                .insert(
-                        itens.map((item) => ({
-                        refeicao_id: refeicaoId,
-                        alimento_id: item.alimentoId,
-                        quantidade: item.quantidade,
-                        })),
-                );
-
-                if (error) throw error;
-        }
-
-        private mapDieta(data: any): Dieta {
-                return {
-                        ...data,
-                        dias: data.dias.map((dia: any) => ({
-                        ...dia,
-                        refeicoes: dia.refeicoes.map(
-                                ({ ordem, ...refeicao }: any) => refeicao,
-                        ),
-                        })),
-                } as Dieta;
-        }
 }
-
