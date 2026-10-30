@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -6,11 +6,14 @@ import { randomUUID } from 'node:crypto';
 
 
 export interface Consulta {
-  id: string;
-  paciente?: string;
-  nutricionista?: string;
-  data?: Date;
-  status: string;
+  id_consulta: string;
+  data_consulta?: string;
+  horario_inicio?: string;
+  horario_fim?: string;
+  local?: string;
+  uuid_paciente?: string;
+  uuid_nutricionista?: string;
+  id_responsavel?: number;
 }
 
 @Injectable()
@@ -26,14 +29,19 @@ export interface Consulta {
   
   async create(createConsultaDto: CreateConsultaDto): Promise<Consulta> {
     const novaConsulta = {
-      id: randomUUID(),
-      ...createConsultaDto,
-      data: new Date(createConsultaDto.data),
+      id_consulta: randomUUID(),
+      data_consulta: createConsultaDto.data_consulta,
+      horario_inicio: createConsultaDto.horario_inicio,
+      horario_fim: createConsultaDto.horario_fim,
+      local: createConsultaDto.local,
+      uuid_paciente: createConsultaDto.uuid_paciente,
+      uuid_nutricionista: createConsultaDto.uuid_nutricionista,
+      id_responsavel: createConsultaDto.id_responsavel,
     };
 
-    const { data, error } = await this.supabase
-      .from('consultas')
-      .insert([novaConsulta])
+    const { data: data_consulta, error } = await this.supabase
+      .from('consulta')
+      .insert([createConsultaDto])
       .select()
       .single();
 
@@ -41,12 +49,12 @@ export interface Consulta {
       throw new Error(`Erro ao criar consulta: ${error.message}`);
     }
 
-    return data;
+    return data_consulta;
   }
 
   async findAll(): Promise<Consulta[]> {
     const { data, error } = await this.supabase
-    .from('consultas')
+    .from('consulta')
     .select('*');
 
     if (error) {
@@ -56,77 +64,74 @@ export interface Consulta {
   return data || [];
   }
 
-    async findOne(id: string): Promise<Consulta[]> {
-          const { data, error } = await this.supabase
-        .from('consultas')
+    async findOne(id: string): Promise<Consulta> {
+
+      const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
+      const { data: data_consulta, error } = await this.supabase
+        .from('consulta')
         .select('*')
-        .eq('id', id) 
+        .eq('id_consulta', idFormatado)
         .single();
-      if (error || !data) {
+
+      if (error || !data_consulta) {
         throw new NotFoundException(`Consulta com o ID ${id} não foi encontrada.`);
       }
 
-      return data;
+      return data_consulta;
     }
 
-    async findByNutricionistaNoDia(nutricionista: string, data?: string): Promise<Consulta[]> {
-      const dia = data ? new Date(data) : new Date();
+    async findByNutricionistaNoDia(uuidNutricionista: string, dataConsulta?: string, ): Promise<Consulta[]> {
+    let query = this.supabase
+      .from('consulta')
+      .select('*')
+      .eq('uuid_nutricionista', uuidNutricionista);
 
-      const inicio = new Date(dia);
-      inicio.setUTCHours(0, 0, 0, 0);
-
-      const fim = new Date(dia);
-      fim.setUTCHours(23, 59, 59, 999);
-
-      const { data: consultas, error } = await this.supabase
-        .from('consultas')
-        .select('*')
-
-        .ilike('nutricionista', nutricionista)
-
-        .gte('data', inicio.toISOString())
-
-        .lte('data', fim.toISOString());
-
-      if (error) {
-        throw new Error(`Erro ao buscar consultas por nutricionista: ${error.message}`);
-      }
-
-      return consultas || []
+    if (dataConsulta) {
+      query = query.eq('data_consulta', dataConsulta);
     }
 
-    async findPacientesDoMedico(nutricionista: string): Promise<string[]> {
+    const { data, error } = await query;
+
+    if (error) {
+      throw new Error(`Erro ao buscar consultas por nutricionista: ${error.message}`);
+    }
+
+    return data || [];
+  }
+
+    async findPacientesDoMedico(uuidNutricionista: string): Promise<string[]> {
       const { data, error } = await this.supabase
-        .from('consultas')
-        .select('paciente') 
-        .ilike('nutricionista', nutricionista)
-        .not('paciente', 'is', null);
+      .from('consulta')
+      .select('uuid_paciente') 
+      .eq('uuid_nutricionista', uuidNutricionista)
+      .not('uuid_paciente', 'is', null);
 
-      if (error) {
-        throw new Error(`Erro ao buscar pacientes do médico: ${error.message}`);
-      }
+    if (error) {
+      throw new Error(`Erro ao buscar pacientes do médico: ${error.message}`);
+    }
 
-      const pacientes = data.map((c) => c.paciente as string);
+      const pacientes = data.map((c) => c.uuid_paciente as string);
       
       return [...new Set(pacientes)];
     }
 
   async update(id: string, updateConsultaDto: UpdateConsultaDto): Promise<Consulta> {
-    const dadosAtualizados = {
-      ...updateConsultaDto,
-      ...(updateConsultaDto.data && { data: new Date(updateConsultaDto.data) }),
-    };
+    const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
 
+    const { id_consulta, ...dadosParaAtualizar } = updateConsultaDto as any;
 
     const { data, error } = await this.supabase
-      .from('consultas')
-      .update(dadosAtualizados)
-      .eq('id', id)
+      .from('consulta')
+      .update(dadosParaAtualizar)
+      .eq('id_consulta', idFormatado)
       .select()
-      .single(); 
+      .maybeSingle();
 
+    if (error) {
+      throw new BadRequestException(`Erro no Supabase: ${error.message}`);
+    }
 
-    if (error || !data) {
+    if (!data) {
       throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
     }
 
@@ -134,10 +139,11 @@ export interface Consulta {
   }
 
   async remove(id: string): Promise<void> {
+    const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
     const { data, error } = await this.supabase
-      .from('consultas')
+      .from('consulta')
       .delete()
-      .eq('id', id)
+      .eq('id_consulta', idFormatado)
       .select();
     if (error || !data || data.length === 0) {
       throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
