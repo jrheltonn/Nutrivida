@@ -6,7 +6,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 
-@UseGuards(AuthGuard, RolesGuard) // Exige token 
+@UseGuards(AuthGuard, RolesGuard) 
 @Controller('consulta')
 export class ConsultaController {
   constructor(private readonly consultaService: ConsultaService) {}
@@ -30,7 +30,7 @@ export class ConsultaController {
     return this.consultaService.findByNutricionistaNoDia(medico, data);
   }
   @Roles('nutricionista')
-  @Get('medico/:medico/pacientes')
+  @Get('nutricionista/:nutricionista/pacientes')
   findPacientes(@Param('nutricionista') medico: string) {
     return this.consultaService.findPacientesDoMedico(medico);
   }
