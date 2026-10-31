@@ -14,8 +14,6 @@ import { CadastroPacienteDto } from "../auth/DTOs/cadastroPacienteDTO.js";
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
-// Obs: toda operacao que precise de dados de nutricionista/paciente/responsavel deverah delegar a tarefa ao respectivo CRUD
-
     constructor(private readonly supabaseService: SupabaseService) {}
 
     async create(dto: CadastroDto): Promise<string>{ // vai ser usado apenas para criar o registro do novo usuario no banco de dados
@@ -161,7 +159,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         const { data, error } = await this.supabaseService
             .getClient()
             .from('paciente')
-            .select('uuid, uuid_nutricionista, meta, data_nascimento')
+            .select('uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes')
             .eq('uuid', uuid)
             .limit(1);
 

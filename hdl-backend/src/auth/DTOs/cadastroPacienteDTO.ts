@@ -1,8 +1,8 @@
 import { IsNotEmpty, IsNumber } from "class-validator";
 import { CadastroDto } from "./cadastroDto.js";
-import { Meta } from "../../usuarios/enums/meta-enum.js";
-import { Restricao } from "../../usuarios/enums/restricao-enum.js";
-import { Preferencia } from "../../usuarios/enums/preferencias-enum.js";
+import { Meta } from "../../usuarios/enums/meta.enum.js";
+import { Restricao } from "../../usuarios/enums/restricao.enum.js";
+import { Preferencia } from "../../usuarios/enums/preferencias.enum.js";
 
 
 export class CadastroPacienteDto extends CadastroDto {

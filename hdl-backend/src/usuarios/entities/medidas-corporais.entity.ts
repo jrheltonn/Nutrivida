@@ -5,4 +5,5 @@ export class MedidasCorporais {
     cintura_cm: number;
     quadril_cm: number;
     gordura_percentual: number;
+    uuid_paciente: string;
 }

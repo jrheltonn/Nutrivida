@@ -87,6 +87,11 @@ export class AuthService {
         if (this.usuarioBuilder.getUsuario().perfilNutricionista) {
             roles.push('nutricionista');
         }
+
+        await this.usuarioBuilder.buildPaciente();
+        if (this.usuarioBuilder.getUsuario().perfilPaciente) {
+            roles.push('paciente');
+        }
         // pega o perfil do utilizador montado
         const utilizadorSessao = this.usuarioBuilder.getUsuario();
 

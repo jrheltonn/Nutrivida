@@ -3,7 +3,7 @@ import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { LoginDto } from './DTOs/LoginDto.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
-import { Sessao } from '../usuarios/entities/sessao-entity.js';
+import { Sessao } from '../usuarios/entities/sessao.entity.js';
 import { CadastroPacienteDto } from './DTOs/cadastroPacienteDTO.js';
 
 @Controller('auth')
