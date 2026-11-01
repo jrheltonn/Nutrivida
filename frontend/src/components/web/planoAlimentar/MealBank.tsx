@@ -18,6 +18,7 @@ import type {
   DiaDaSemana,
 } from "@/types/planoAlimentar";
 import { Erro } from "./popUpDeErro/erro";
+import { Escolha } from "./popUpDeErro/escolha";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -87,6 +88,9 @@ export const MealBank = forwardRef<
   const [diasAtivos, setDiasAtivos] = useState<DiaDaSemana[]>([]);
   //Mensagem de erro
   const [erro, setErro] = useState({ visible: false, message: "" });
+  //Mensagem de Substituir
+  const [substituir, setSubstituir] = useState({ visible: false, message: "" });
+  const [acaoPendente, setAcaoPendente] = useState<(() => void) | null>(null);
   function adicionarAlimento(alimento: Alimentoref) {
     //Se não tem refeição selecionada, não faço nada
     if (refeicaoAtiva == null) return;
@@ -290,11 +294,14 @@ export const MealBank = forwardRef<
     };
     // Se houver dias já cadastrados, pede confirmação
     if (diasOcupados.length > 0) {
-      if (window.confirm("Deseja substituir a dieta existente?")) {
-        confirmarAplicacao();
-      }
+      setAcaoPendente(() => confirmarAplicacao);
+      setSubstituir({
+        visible: true,
+        message: `Os seguintes dias já possuem dieta cadastrada: ${diasOcupados.join(", ")}. Deseja substituí-la pela dieta atual?`,
+      });
       return;
     }
+    confirmarAplicacao();
   }
   //Função para criar o JSON
   function salvarPlanoAlimentar() {
@@ -534,6 +541,24 @@ export const MealBank = forwardRef<
             message: "",
           })
         }
+      />
+      <Escolha
+        visible={substituir.visible}
+        message={substituir.message}
+        onClose={() =>
+          setSubstituir({
+            visible: false,
+            message: "",
+          })
+        }
+        onConfirm={() => {
+          acaoPendente?.();
+          setSubstituir({
+            visible: false,
+            message: "",
+          });
+          setAcaoPendente(null);
+        }}
       />
     </View>
   );
