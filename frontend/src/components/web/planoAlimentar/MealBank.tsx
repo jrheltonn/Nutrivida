@@ -19,6 +19,7 @@ import type {
 } from "@/types/planoAlimentar";
 import { Erro } from "./popUpDeErro/erro";
 import { Escolha } from "./popUpDeErro/escolha";
+import { ModalCombinações } from "./ModalCombinações";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -519,6 +520,7 @@ export const MealBank = forwardRef<
           </View>
         </ScrollView>
       </View>
+      <ModalCombinações planoSemanal={planoSemanal} />
       <FoodSubstituteModal
         visible={alimentoSelecionado !== null}
         alimento={alimentoSelecionado}
@@ -573,11 +575,13 @@ const styles = StyleSheet.create({
   //Usado para distanciar os elementos dentro do scroll
   content: {
     gap: 20,
+    paddingBottom: 10,
   },
   //Usado para determinar a área do scroll
   mealsArea: {
-    height: 477,
+    height: 357,
     overflow: "hidden",
     marginTop: 12,
+    marginBottom: 12,
   },
 });
