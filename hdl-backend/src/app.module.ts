@@ -13,6 +13,7 @@ import { DietaModule } from './dieta/dieta.module.js';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/auth.guard.js';
 import { RolesGuard } from './auth/roles.guard.js';
+import { AccessModule } from './auth/acess.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,12 +29,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     SupabaseModule,
+    AccessModule,
     UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,
   ],
   controllers: [AppController],
     providers: [
     AppService,
-    // Autorização global, na ordem: 1) valida o JWT  2) confere @Roles. Rotas públicas usam @Public().
+    // Autorização global
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
