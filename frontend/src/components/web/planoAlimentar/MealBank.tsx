@@ -62,6 +62,35 @@ type infoPlano = {
 };
 // Lista vazia com referência estável
 const LISTA_VAZIA: Substituto[] = [];
+
+const CHAVE_RASCUNHO = "rascunho_plano_alimentar_teste";
+function carregarRascunho(): ConfiguracaoDieta {
+  const planoVazio: ConfiguracaoDieta = {
+    paciente_id: 1,
+    configuracoes: [],
+  };
+  // Evita acessar localStorage fora do navegador
+  if (typeof window === "undefined") {
+    return planoVazio;
+  }
+  try {
+    // Procura o rascunho armazenado
+    const rascunhoSalvo = localStorage.getItem(CHAVE_RASCUNHO);
+    // Se não existir, retorna um plano vazio
+    if (!rascunhoSalvo) return planoVazio;
+    // Converte a string em objeto
+    const dados = JSON.parse(rascunhoSalvo);
+    // Verifica se o formato básico está correto
+    if (!Array.isArray(dados?.configuracoes)) {
+      return planoVazio;
+    }
+    return dados as ConfiguracaoDieta;
+  } catch (error) {
+    console.error("Erro ao recuperar rascunho:", error);
+    return planoVazio;
+  }
+}
+
 //--------------------------------------------------COMPONENTE MEAL BANK COMPLETO---------------------------------------------------------------------
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
 export const MealBank = forwardRef<
@@ -235,11 +264,45 @@ export const MealBank = forwardRef<
     }));
   }
   //GUARDANDO AS COISAS DO JSON
+  function limparFormulario() {
+    // Limpa os alimentos de todas as refeições
+    setRefeicoes({
+      cafe_da_manha: [],
+      brunch: [],
+      almoco: [],
+      lanche_tarde: [],
+      jantar: [],
+      lanche_noite: [],
+      ceia: [],
+    });
+
+    // Limpa os horários
+    setHorarios({
+      cafe_da_manha: "",
+      brunch: "",
+      almoco: "",
+      lanche_tarde: "",
+      jantar: "",
+      lanche_noite: "",
+      ceia: "",
+    });
+
+    // Limpa os substitutos
+    setSubstitutosPorAlimento({});
+
+    // Desmarca os dias da semana
+    setDiasAtivos([]);
+
+    // Desativa a refeição selecionada
+    setRefeicaoAtiva(null);
+
+    // Fecha a seleção de substitutos
+    setAlimentoSelecionado(null);
+    setRefeicaoSubstituicao(null);
+  }
   // Armazena todas as combinações de dietas
-  const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>({
-    paciente_id: 1, //Paciente
-    configuracoes: [], //Planos semanais(tipo uma para segunda,quarta e sexta, outro para terça e quinta...)
-  });
+  const [planoSemanal, setPlanoSemanal] =
+    useState<ConfiguracaoDieta>(carregarRascunho);
 
   // Aplica a dieta atual aos dias selecionados
   function aplicarAosDiasSelecionados() {
@@ -362,6 +425,8 @@ export const MealBank = forwardRef<
           configuracoes: [...configuracoesAtualizadas, novaConfiguracao],
         };
       });
+      // Prepara a interface para uma nova combinação
+      limparFormulario();
     };
     // Se houver dias já cadastrados, pede confirmação
     if (diasOcupados.length > 0) {
@@ -409,7 +474,6 @@ export const MealBank = forwardRef<
       return;
     }
     const pacienteId = "2d882cf5-78da-4707-b0b9-38d4897e926b";
-
     // Impede novas requisições enquanto uma está em andamento
     if (salvandoRef.current) return;
 
@@ -443,7 +507,13 @@ export const MealBank = forwardRef<
     }
   }
   useEffect(() => {
-    console.log("PLANO SEMANAL:", JSON.stringify(planoSemanal, null, 2));
+    if (typeof window === "undefined") return;
+
+    try {
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(planoSemanal));
+    } catch (error) {
+      console.error("Erro ao salvar rascunho:", error);
+    }
   }, [planoSemanal]);
   return (
     <View style={styles.container}>
