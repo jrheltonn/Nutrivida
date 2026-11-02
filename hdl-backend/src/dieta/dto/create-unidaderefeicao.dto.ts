@@ -1,7 +1,22 @@
-import { IsAlpha, IsInt, IsNumber, IsPositive } from "class-validator";
-
+import {
+  IsAlpha,
+  IsInt,
+  IsNumber,
+  IsPositive,
+  IsArray,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreateSubstitutoRefeicaoDto } from './create-substituto-refeicao.dto.js';
 export class CreateUnidadeRefeicaoDto {
-        @IsInt() @IsPositive() alimentoId: number;
-        @IsNumber() quantidade: number;
-        @IsAlpha() unidade: string;
+  @IsInt() @IsPositive() alimentoId: number;
+  @IsNumber() @IsPositive() quantidade: number;
+  @IsAlpha() unidade: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateSubstitutoRefeicaoDto)
+  substitutos?: CreateSubstitutoRefeicaoDto[];
 }

@@ -29,6 +29,10 @@ export function PlanoAlimentar() {
     //Conecta a referencia, vê se não é null e executa a função
     mealBankRef.current?.adicionarAlimento(alimento);
   }
+  //Passa a função de salvar plano alimentar para o componente BottomBar, que será chamado quando o botão for pressionado
+  function salvarPlano() {
+    mealBankRef.current?.salvarPlanoAlimentar();
+  }
   const [totalDiario, setTotalDiario] = useState({
     kcal: 0,
     proteina: 0,
@@ -57,6 +61,7 @@ export function PlanoAlimentar() {
           carbPlano: totalDiario.carb,
           gorPlano: totalDiario.gordura,
         }}
+        onSalvar={salvarPlano}
       />
     </>
   );

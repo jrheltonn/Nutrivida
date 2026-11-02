@@ -5,6 +5,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
   useEffect,
+  useRef,
 } from "react";
 import { SectionHeaderRF } from "./SectionHeaderRF";
 import { MealHeader } from "./MealHeader";
@@ -20,6 +21,7 @@ import type {
 import { Erro } from "./popUpDeErro/erro";
 import { Escolha } from "./popUpDeErro/escolha";
 import { ModalCombinações } from "./ModalCombinações";
+import { salvarDieta as enviarDietaParaApi } from "@/services/dietas";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -49,6 +51,7 @@ type AlimentoSelecionado = Alimentoref & {
 //Passando a função de adicionar - informa que a refencia do mealBank vai mandar essa função
 export type MealBankRef = {
   adicionarAlimento: (alimento: Alimentoref) => void;
+  salvarPlanoAlimentar: () => Promise<void>;
 };
 //Indica os valores de Kcal e de macronutrientes de acordo com os alimentos adicionado no plano alimentar
 type infoPlano = {
@@ -85,6 +88,16 @@ export const MealBank = forwardRef<
     lanche_noite: [],
     ceia: [],
   });
+  //Guarda os horarios de todos os alimentos
+  const [horarios, setHorarios] = useState<Record<TipoRefeicao, string>>({
+    cafe_da_manha: "",
+    brunch: "",
+    almoco: "",
+    lanche_tarde: "",
+    jantar: "",
+    lanche_noite: "",
+    ceia: "",
+  });
   //Guarda os dias da semana selecionado pelo nutricionista
   const [diasAtivos, setDiasAtivos] = useState<DiaDaSemana[]>([]);
   //Mensagem de erro
@@ -112,6 +125,7 @@ export const MealBank = forwardRef<
   //Permite que o componente pai(PlanoAlimentar) acesse a função
   useImperativeHandle(ref, () => ({
     adicionarAlimento,
+    salvarPlanoAlimentar: salvarDieta,
   }));
   //Função de remover o alimento da refeição
   function removerAlimento(refeicao: TipoRefeicao, idAlimento: number) {
@@ -213,6 +227,13 @@ export const MealBank = forwardRef<
       },
     }));
   }
+  //ATUALIZANDO OS HORARIOS
+  function atualizarHorario(refeicao: TipoRefeicao, horario: string) {
+    setHorarios((atual) => ({
+      ...atual,
+      [refeicao]: horario,
+    }));
+  }
   //GUARDANDO AS COISAS DO JSON
   // Armazena todas as combinações de dietas
   const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>({
@@ -241,6 +262,55 @@ export const MealBank = forwardRef<
       });
       return;
     }
+    const quantidadeInvalida = (
+      Object.entries(refeicoes) as [TipoRefeicao, AlimentoSelecionado[]][]
+    ).some(([tipo, alimentos]) =>
+      alimentos.some((alimento) => {
+        // Verifica a quantidade do alimento principal
+        if (!Number.isFinite(alimento.quantidade) || alimento.quantidade <= 0) {
+          return true;
+        }
+
+        // Recupera os substitutos associados ao alimento
+        const substitutos = substitutosPorAlimento[tipo]?.[alimento.id] ?? [];
+
+        // Verifica a quantidade de cada substituto
+        return substitutos.some(
+          (substituto) =>
+            !Number.isFinite(substituto.quantidade) ||
+            substituto.quantidade <= 0,
+        );
+      }),
+    );
+
+    if (quantidadeInvalida) {
+      setErro({
+        visible: true,
+        message:
+          "Todos os alimentos e substitutos devem possuir quantidade maior que zero.",
+      });
+      return;
+    }
+    const horarioInvalido = (Object.keys(refeicoes) as TipoRefeicao[]).some(
+      (tipo) => {
+        if (refeicoes[tipo].length === 0) return false;
+
+        const horario = horarios[tipo];
+
+        // Horário vazio é permitido
+        if (horario === "") return true;
+
+        return !/^([01]\d|2[0-3]):[0-5]\d$/.test(horario);
+      },
+    );
+
+    if (horarioInvalido) {
+      setErro({
+        visible: true,
+        message: "Digite um horário válido no formato HH:mm.",
+      });
+      return;
+    }
 
     // Organiza as refeições e seus alimentos
     const refeicoesPlano: PlanoSemanal["refeicoes"] = {};
@@ -249,7 +319,7 @@ export const MealBank = forwardRef<
       const alimentos = refeicoes[tipo];
       if (alimentos.length === 0) return;
       refeicoesPlano[tipo] = {
-        horario: "",
+        horario: horarios[tipo],
         alimentos: alimentos.map((alimento) => ({
           id: alimento.id,
           nome: alimento.nome,
@@ -304,8 +374,9 @@ export const MealBank = forwardRef<
     }
     confirmarAplicacao();
   }
+  const salvandoRef = useRef(false);
   //Função para criar o JSON
-  function salvarPlanoAlimentar() {
+  async function salvarDieta() {
     //Se vc não salvou nenhuma configuração, então não transforma em JSON
     if (planoSemanal.configuracoes.length === 0) {
       setErro({
@@ -337,7 +408,39 @@ export const MealBank = forwardRef<
       });
       return;
     }
-    const json = JSON.stringify(planoSemanal);
+    const pacienteId = "2d882cf5-78da-4707-b0b9-38d4897e926b";
+
+    // Impede novas requisições enquanto uma está em andamento
+    if (salvandoRef.current) return;
+
+    salvandoRef.current = true;
+
+    try {
+      const resultado = await enviarDietaParaApi(
+        planoSemanal,
+        "Plano alimentar semanal",
+        pacienteId,
+      );
+
+      console.log("Dieta salva:", resultado);
+
+      setErro({
+        visible: true,
+        message: "Plano alimentar salvo com sucesso!",
+      });
+    } catch (error) {
+      console.error("Erro ao salvar plano:", error);
+
+      setErro({
+        visible: true,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Não foi possível salvar o plano alimentar.",
+      });
+    } finally {
+      salvandoRef.current = false;
+    }
   }
   useEffect(() => {
     console.log("PLANO SEMANAL:", JSON.stringify(planoSemanal, null, 2));
@@ -366,6 +469,8 @@ export const MealBank = forwardRef<
                   refeicaoAtiva === "cafe_da_manha" ? null : "cafe_da_manha",
                 )
               }
+              horario={horarios.cafe_da_manha}
+              setHorario={(valor) => atualizarHorario("cafe_da_manha", valor)}
             />
             <MealList
               alimentos={refeicoes.cafe_da_manha}
@@ -390,6 +495,8 @@ export const MealBank = forwardRef<
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "brunch" ? null : "brunch")
               }
+              horario={horarios.brunch}
+              setHorario={(valor) => atualizarHorario("brunch", valor)}
             />
             <MealList
               alimentos={refeicoes.brunch}
@@ -412,6 +519,8 @@ export const MealBank = forwardRef<
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "almoco" ? null : "almoco")
               }
+              horario={horarios.almoco}
+              setHorario={(valor) => atualizarHorario("almoco", valor)}
             />
             <MealList
               alimentos={refeicoes.almoco}
@@ -436,6 +545,8 @@ export const MealBank = forwardRef<
                   refeicaoAtiva === "lanche_tarde" ? null : "lanche_tarde",
                 )
               }
+              horario={horarios.lanche_tarde}
+              setHorario={(valor) => atualizarHorario("lanche_tarde", valor)}
             />
             <MealList
               alimentos={refeicoes.lanche_tarde}
@@ -458,6 +569,8 @@ export const MealBank = forwardRef<
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "jantar" ? null : "jantar")
               }
+              horario={horarios.jantar}
+              setHorario={(valor) => atualizarHorario("jantar", valor)}
             />
             <MealList
               alimentos={refeicoes.jantar}
@@ -482,6 +595,8 @@ export const MealBank = forwardRef<
                   refeicaoAtiva === "lanche_noite" ? null : "lanche_noite",
                 )
               }
+              horario={horarios.lanche_noite}
+              setHorario={(valor) => atualizarHorario("lanche_noite", valor)}
             />
             <MealList
               alimentos={refeicoes.lanche_noite}
@@ -504,6 +619,8 @@ export const MealBank = forwardRef<
               setAtivo={() =>
                 setRefeicaoAtiva(refeicaoAtiva === "ceia" ? null : "ceia")
               }
+              horario={horarios.ceia}
+              setHorario={(valor) => atualizarHorario("ceia", valor)}
             />
             <MealList
               alimentos={refeicoes.ceia}

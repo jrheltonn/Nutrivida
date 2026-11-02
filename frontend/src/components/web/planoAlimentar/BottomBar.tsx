@@ -22,9 +22,11 @@ type infoObj = {
 export function BottomBar({
   infoPlano,
   infoObj,
+  onSalvar,
 }: {
   infoPlano: infoPlano;
   infoObj: infoObj;
+  onSalvar: () => void;
 }) {
   return (
     <View style={styles.container}>
@@ -97,7 +99,7 @@ export function BottomBar({
           </View>
         </View>
       </View>
-      <Pressable style={styles.botao}>
+      <Pressable style={styles.botao} onPress={onSalvar}>
         <Feather name="check" size={18} color="white" />
         <Text style={styles.text_botao}>Salvar Plano Alimentar</Text>
       </Pressable>
