@@ -11,6 +11,13 @@ import Navbar from "@/components/mobile/Navbarmob";
 
 export default function Diario() {
     const router = useRouter();
+    const hoje = new Date();
+
+    const dataFormatada = hoje.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+    });
+
     return (
         <SafeAreaView
             style={styles.container}
@@ -37,7 +44,7 @@ export default function Diario() {
                 {/*Caixa com a data */}
 
                 <View style={styles.databox}>
-                    <Text >Hoje, 08 de setembro</Text>
+                    <Text >Hoje, {dataFormatada}</Text>
                 </View>
                 {/*Card de resumo  */}
                 <Cardsummary
@@ -60,12 +67,14 @@ export default function Diario() {
                     time="8:00"
                     meal="Café da manhã"
                     itensRegistrados={[
-                        {nome : "Arroz",
-                        porcao: "1 porção (100g)",
-                        kcal: 130,
-                        proteina: 3,
-                        carbs: 28,
-                        gordura: 3,}
+                        {
+                            nome: "Arroz",
+                            porcao: "1 porção (100g)",
+                            kcal: 130,
+                            proteina: 3,
+                            carbs: 28,
+                            gordura: 3,
+                        }
                     ]}
                 />
                 <Card
