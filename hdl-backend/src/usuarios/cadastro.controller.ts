@@ -1,8 +1,7 @@
-import { Body, Controller, Get, Post, Render, Res } from '@nestjs/common';
+import { Body, Controller,  Post } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service.js';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
-import { Public } from '../auth/decorators/public.decorator.js';
-
+import { IsPublic } from '../auth/decorators/public.decorator.js';
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario
 
@@ -12,7 +11,7 @@ import { Public } from '../auth/decorators/public.decorator.js';
 export class CadastroController {
     constructor(private authService: AuthService) {} 
     
-    @Public()
+    @IsPublic()
     @Post('nutricionista')
     async CadastroNutricionista(@Body() formData: CadastroNutricionistaDto) {
         //delega a funcao de autenticação para o authService, que é responsável por lidar com a lógica de autenticação e cadastro
