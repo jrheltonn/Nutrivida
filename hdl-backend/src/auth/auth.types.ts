@@ -1,6 +1,6 @@
 export type Papel = 'nutricionista' | 'paciente';
 
-// Payload do JWT (ver AuthService.signin) disponível em request.user
+// Payload do JWT 
 export interface UsuarioAutenticado {
     id: string;
     name: string;

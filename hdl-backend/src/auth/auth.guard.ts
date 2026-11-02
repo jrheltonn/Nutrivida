@@ -1,15 +1,24 @@
-
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException, Request } from '@nestjs/common';
-import { jwtConstants } from './constants.js';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { jwtConstants } from './constants.js';
+import { IS_PUBLIC_KEY } from './decorators/public.decorator.js';
 
+// toda rota exige token, exceto as marcadas com @IsPublic()
 @Injectable()
 export class AuthGuard implements CanActivate {
-    constructor(private jwtService: JwtService) {} 
+    constructor(private jwtService: JwtService, private reflector: Reflector) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const request = context.switchToHttp().getRequest();
+        const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ]);
+        if (isPublic) {
+            return true;
+        }
 
+        const request = context.switchToHttp().getRequest();
         const token = this.extractTokenFromHeader(request);
 
         if (!token) {
@@ -17,21 +26,18 @@ export class AuthGuard implements CanActivate {
         }
 
         try {
-            const payload = await this.jwtService.verifyAsync(token, {
-                 secret: jwtConstants.secret,
+            request['user'] = await this.jwtService.verifyAsync(token, {
+                secret: jwtConstants.secret,
             });
-
-            request['user'] = payload; 
-        }catch (error) {
-            console.error('Erro na validação do JWT:', error);
-            throw new UnauthorizedException();
+        } catch (error) {
+            throw new UnauthorizedException('Token inválido ou expirado');
         }
 
         return true;
     }
 
-    private extractTokenFromHeader(request: Request | any): string | undefined {
-        const [type, token] = request.headers['authorization']?.split(' ') ?? [];    
-        return type == 'Bearer' ? token : undefined;
+    private extractTokenFromHeader(request: any): string | undefined {
+        const [type, token] = request.headers['authorization']?.split(' ') ?? [];
+        return type === 'Bearer' ? token : undefined;
     }
 }
