@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { ConsultaService } from './consulta.service.js';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
@@ -6,7 +17,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 
-@UseGuards(AuthGuard, RolesGuard) // Exige token 
+@UseGuards(AuthGuard, RolesGuard) // Exige token
 @Controller('consulta')
 export class ConsultaController {
   constructor(private readonly consultaService: ConsultaService) {}
@@ -34,6 +45,13 @@ export class ConsultaController {
   findPacientes(@Param('nutricionista') medico: string) {
     return this.consultaService.findPacientesDoMedico(medico);
   }
+  @Roles('nutricionista')
+  @Get('minhas/hoje')
+  async minhasConsultasDeHoje(@Req() req: any) {
+    const nutricionistaId = req.user.id;
+
+    return this.consultaService.listarConsultasDeHoje(nutricionistaId);
+  }
   @Roles('nutricionista', 'paciente')
   @Get(':id')
   findOne(@Param('id') id: string) {
@@ -41,7 +59,10 @@ export class ConsultaController {
   }
   @Roles('nutricionista', 'paciente')
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateConsultaDto: UpdateConsultaDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateConsultaDto: UpdateConsultaDto,
+  ) {
     return this.consultaService.update(id, updateConsultaDto);
   }
   @Roles('nutricionista', 'paciente')
