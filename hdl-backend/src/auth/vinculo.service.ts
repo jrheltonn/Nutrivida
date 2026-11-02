@@ -21,7 +21,7 @@ export class VinculoService {
         throw new ForbiddenException('Você não tem acesso aos dados deste paciente');
     }
 
-    // Nutricionista responsável OU o próprio paciente (ex.: visualizar dieta)
+    // Nutricionista responsável ou o próprio paciente (ex.: visualizar dieta)
     async garantirAcessoAoPaciente(user: UsuarioAutenticado, pacienteId: string): Promise<void> {
         if (user?.roles?.includes('paciente') && user.id === pacienteId) {
             return;
