@@ -2,7 +2,7 @@ import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
 import GraficoLinha from "./GraficoLinha";
-import { RegistroPeso } from "@/telas/paciente/Home/home";
+import type { RegistroPeso } from "@/types/paciente";
 
 interface PesoProps {
     pesos: RegistroPeso[];
@@ -25,7 +25,7 @@ export default function EvolucaoInfo({pesos}: PesoProps) {
             <View style={{flexDirection: 'row'}}>
                 <View style={styles.icone}>
                     <Image 
-                        source={require('frontend/assets/images/balanca.png')} 
+                        source={require('@/assets/images/balanca.png')} 
                         style={{width: 20, height: 20, }}
                     />
                 </View>
@@ -96,4 +96,3 @@ const styles = StyleSheet.create({
     },
 
 });
-

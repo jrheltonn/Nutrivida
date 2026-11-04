@@ -5,6 +5,7 @@ import Select from "react-select";
 import { styles, selectStyles } from "./Cadastro.styles";
 import axios from "axios";
 import { useState } from "react";
+import { API_URL } from "@/config/api";
 //imports:
 //npm install react-select
 
@@ -32,7 +33,7 @@ export default function Cadastro() {
         crn: `${crnSelecionado} ${numeroInscricaoDigitado}`.trim(),
       };
 
-      const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
+      const response = await axios.post(`${API_URL}/auth/signup/nutricionista`, dadosParaEnviar);
       console.log('Cadastro realizado com sucesso:', response.data);
       alert("Nutricionista cadastrado com sucesso!");
 
@@ -102,12 +103,12 @@ export default function Cadastro() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>
-                Número de inscrição profissional
+                NÃƒÆ’Ã‚Âºmero de inscriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o profissional
               </Text>
 
               <TextInput
                 style={styles.input}
-                placeholder="Informe seu número de inscrição"
+                placeholder="Informe seu nÃƒÆ’Ã‚Âºmero de inscriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o"
                 placeholderTextColor="#B3B3B3"
                 value={numeroInscricaoDigitado}
                 onChangeText={setNumeroInscricaoDigitado}

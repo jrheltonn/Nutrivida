@@ -3,42 +3,43 @@ import { View, Text, Image, TouchableOpacity, ScrollView, TextInput, useWindowDi
 import { styles } from "./styles";
 import { router } from "expo-router";
 import { fetchAutenticado } from "@/services/autenticacao";
-import { Paciente } from "@/telas/paciente/Home/home";
+import type { Paciente } from "@/types/paciente";
+import { API_URL } from "@/config/api";
 
 const consultas = [
     {
-        paciente: "João da Silva",
+        paciente: "JoÃƒÆ’Ã‚Â£o da Silva",
         horario: "09:00",
         status: "Confirmada",
-        especialidade: "Nutrição Clinica",
+        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
         cor: "#10b981",
     },
     {   
         paciente: "Pedro Santos",
         horario: "10:30",
         status: "Confirmada",
-        especialidade: "Nutrição Clinica",
+        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
         cor: "#10b981",
     },
     {
         paciente: "Maria Oliveira",
         horario: "14:00",
         status: "Em Espera",
-        especialidade: "Nutrição Esportiva",
+        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Esportiva",
         cor: "#f59e0b",
     },
     {
         paciente: "Ana Souza",
         horario: "15:30",
         status: "Agendado",
-        especialidade: "Nutrição Clinica",
+        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
         cor: "#9ca3af",
     }
 ];
 
 const pacientes = [
     {
-        nome: "João da Silva",
+        nome: "JoÃƒÆ’Ã‚Â£o da Silva",
         objetivo: "Perda de Peso",
         ultimaConsulta: "10/06/2024",
         idade: 30,
@@ -104,11 +105,10 @@ export function LayoutBase() {
     
     // Fazendo a requisicao assim que a tela abre
     useEffect(() => {
-        const URL_BACKEND = 'http://localhost:3000';
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+        fetchAutenticado(API_URL, { signal: controller.signal })
             .then(async resposta => {
                 const texto = await resposta.text();
                 setMensagemBackend(`Conexao OK: ${texto}`);
@@ -131,7 +131,7 @@ export function LayoutBase() {
         <ScrollView style={styles.container} contentContainerStyle={styles.dashboardContent} showsVerticalScrollIndicator={false}>
             <View style={[styles.header, isCompact && styles.headerCompact]}>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.titulo}>Olá, Dra. Camila</Text>
+                    <Text style={styles.titulo}>OlÃƒÆ’Ã‚Â¡, Dra. Camila</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
                 
                     <Text style={{...styles.subtitulo, color: '#10b981', fontWeight: 'bold', marginTop: 5 }}>
@@ -221,8 +221,8 @@ export function LayoutBase() {
                         <View style={styles.cabecalhoPacientes}>
                             <Text style={[styles.tituloColuna, styles.colunaPaciente]}>Paciente</Text>
                             <Text style={[styles.tituloColuna, styles.colunaObjetivo]}>Objetivo</Text>
-                            <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>Última Consulta</Text>
-                            <Text style={[styles.tituloColuna, styles.colunaAcoes]}>Ações</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>ÃƒÆ’Ã…Â¡ltima Consulta</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaAcoes]}>AÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes</Text>
                         </View>
 
                 <View style={styles.listaPacientes}>
@@ -260,7 +260,7 @@ export function LayoutBase() {
                                     }
                                 >
                                     <View style={styles.pacienteAcaoBotao}>
-                                        <Text style={styles.verProntuario}>Ver Prontuário</Text>
+                                        <Text style={styles.verProntuario}>Ver ProntuÃƒÆ’Ã‚Â¡rio</Text>
                                     </View>
                                 </TouchableOpacity>
                                    

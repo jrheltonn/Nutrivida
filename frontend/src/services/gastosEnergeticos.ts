@@ -1,4 +1,5 @@
 import { fetchAutenticado } from "@/services/autenticacao";
+import { API_URL } from "@/config/api";
 
 export type MetodoCalculo = "HarrisBenedict" | "MifflinStJeor";
 
@@ -16,12 +17,12 @@ export interface GastoEnergetico {
   get_kcal: number;
 }
 
-const API = "http://localhost:3000/calculo";
+const API = `${API_URL}/calculo`;
 
 async function verificarResposta(response: Response) {
   if (!response.ok) {
     const erro = await response.json().catch(() => null);
-    throw new Error(erro?.message ?? "Erro ao processar gastos energéticos");
+    throw new Error(erro?.message ?? "Erro ao processar gastos energÃƒÆ’Ã‚Â©ticos");
   }
 
   return response.json();

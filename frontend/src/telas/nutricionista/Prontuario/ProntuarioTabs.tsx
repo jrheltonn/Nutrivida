@@ -4,7 +4,7 @@ import { HeaderProntuario } from "@/components/web/Prontuario/HeaderProntuario";
 import { NavProntuario } from "@/components/web/Prontuario/NavProntuario";
 import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
-import { RegistroPeso } from "@/telas/paciente/Home/home";
+import type { RegistroPeso } from "@/types/paciente";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
