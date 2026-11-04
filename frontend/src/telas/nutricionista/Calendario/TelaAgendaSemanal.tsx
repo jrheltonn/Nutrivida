@@ -6,8 +6,9 @@ import ModalDetalhesConsulta, { Consulta } from '../../../components/web/Modal/M
 import { webPointer } from '../../../utils/plataforma';
 import GradeCalendario, { ConsultaApi } from './GradeCalendario';
 import { fetchAutenticado, obterToken } from '../../../services/autenticacao';
+import { API_URL } from "@/config/api";
 
-const API_CONSULTAS = 'http://localhost:3000/consulta';
+const API_CONSULTAS = `${API_URL}/consulta`;
 
 interface DadosNovaConsulta {
   paciente: string;
@@ -16,11 +17,11 @@ interface DadosNovaConsulta {
 
 function obterIdNutricionista(token: string): string {
   const segmento = token.split('.')[1];
-  if (!segmento) throw new Error('Token de autenticação inválido.');
+  if (!segmento) throw new Error('Token de autenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o invÃƒÆ’Ã‚Â¡lido.');
 
   const base64 = segmento.replace(/-/g, '+').replace(/_/g, '/');
   const payload = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { id?: string };
-  if (!payload.id) throw new Error('Não foi possível identificar o nutricionista no token.');
+  if (!payload.id) throw new Error('NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel identificar o nutricionista no token.');
 
   return payload.id;
 }
@@ -43,14 +44,14 @@ export default function TelaAgendaSemanal() {
     const carregarConsultas = async () => {
       try {
         const token = await obterToken();
-        if (!token) throw new Error('Faça login novamente para ver suas consultas.');
+        if (!token) throw new Error('FaÃƒÆ’Ã‚Â§a login novamente para ver suas consultas.');
 
         const nutricionistaId = obterIdNutricionista(token);
         const response = await fetchAutenticado(API_CONSULTAS);
-        if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possível carregar as consultas.'));
+        if (!response.ok) throw new Error(await mensagemErro(response, 'NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel carregar as consultas.'));
 
         const dados = await response.json() as ConsultaApi[];
-        if (!Array.isArray(dados)) throw new Error('A API retornou uma lista de consultas inválida.');
+        if (!Array.isArray(dados)) throw new Error('A API retornou uma lista de consultas invÃƒÆ’Ã‚Â¡lida.');
         const consultasDoNutricionista = dados.filter(
           (consulta) => consulta.nutricionista.toLowerCase() === nutricionistaId.toLowerCase(),
         );
@@ -70,7 +71,7 @@ export default function TelaAgendaSemanal() {
 
   const salvarConsulta = async (dados: DadosNovaConsulta) => {
     const token = await obterToken();
-    if (!token) throw new Error('Faça login novamente para agendar uma consulta.');
+    if (!token) throw new Error('FaÃƒÆ’Ã‚Â§a login novamente para agendar uma consulta.');
 
     const nutricionistaId = obterIdNutricionista(token);
     const response = await fetchAutenticado(API_CONSULTAS, {
@@ -84,7 +85,7 @@ export default function TelaAgendaSemanal() {
       }),
     });
 
-    if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possível salvar a consulta.'));
+    if (!response.ok) throw new Error(await mensagemErro(response, 'NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel salvar a consulta.'));
 
     const consultaCriada = await response.json() as ConsultaApi;
     setConsultas((consultasAtuais) => [...consultasAtuais, consultaCriada]);

@@ -26,13 +26,13 @@ export function HeaderProntuario({ nomePct, idadePct, idPct, objetivoPct }: paci
                 </Pressable>
 
                 <Image 
-                    source={require('frontend/assets/images/semfoto.png')} 
+                    source={require('@/assets/images/semfoto.png')} 
                     style={styles.fotoPaciente}
                 />
 
                 <View style={{flexDirection: 'column'}}>
                     <Text style={styles.title}>{nomePct}</Text>
-                    <Text style={styles.description}>{idadePct} anos    ·    ID: #{idPct}</Text>
+                    <Text style={styles.description}>{idadePct} anos    Â·    ID: #{idPct}</Text>
                 </View>
 
 
