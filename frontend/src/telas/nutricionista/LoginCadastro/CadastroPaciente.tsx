@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Select from "react-select";
-
+import { obterToken } from "../../../services/autenticacao";
 import { styles, selectStyles } from "./CadastroPaciente.styles";
 
 const restricoes = [
@@ -39,6 +39,43 @@ const metas = [
     label: "Reeducação Alimentar",
   },
 ];
+
+const [nome, setNome] = useState("");
+const [email, setEmail] = useState("");
+const [nascimento, setNascimento] = useState("");
+const [meta, setMeta] = useState(metas[0].label);
+const [peso, setPeso] = useState("");
+const [altura, setAltura] = useState("");
+const [cintura, setCintura] = useState("");
+const [quadril, setQuadril] = useState("");
+const [restricoesSelecionadas, setRestricoesSelecionadas] = useState<string[]>([]);
+const [preferenciasSelecionadas, setPreferenciasSelecionadas] = useState<string[]>([]);
+
+const paraNumero = (v: string) => (v ? Number(v.replace(",", ".")) : undefined);
+const paraISO = (d: string) => { const [dia, mes, ano] = d.split("/"); return `${ano}-${mes}-${dia}`; };
+
+const handleCadastrar = async () => {
+  try {
+    const token = await obterToken();
+    const resp = await fetch("http://localhost:3000/auth/signup/paciente", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        nome, email,
+        data_nascimento: paraISO(nascimento),
+        meta,
+        peso_kg: paraNumero(peso), altura_cm: paraNumero(altura),
+        cintura_cm: paraNumero(cintura), quadril_cm: paraNumero(quadril),
+        restricoes: [...restricoesSelecionadas, ...preferenciasSelecionadas],
+      }),
+    });
+    const corpo = await resp.json().catch(() => null);
+    if (!resp.ok) throw new Error(corpo?.message ?? "Falha ao cadastrar paciente");
+    window.alert("Paciente cadastrado com sucesso!");
+  } catch (e) {
+    window.alert(e instanceof Error ? e.message : "Erro ao cadastrar");
+  }
+};
 
 export default function CadastroPaciente() {
   const [restricoesSelecionadas, setRestricoesSelecionadas] = useState([
@@ -95,6 +132,8 @@ export default function CadastroPaciente() {
               style={styles.input}
               placeholder="Ex: João Silva de Souza"
               placeholderTextColor="#9CA3AF"
+              value={nome}
+              onChangeText={setNome}
             />
           </View>
 
@@ -107,6 +146,8 @@ export default function CadastroPaciente() {
               placeholderTextColor="#9CA3AF"
               keyboardType="email-address"
               autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
             />
           </View>
 
@@ -118,6 +159,8 @@ export default function CadastroPaciente() {
                 style={styles.input}
                 placeholder="Ex: 11/05/2006"
                 placeholderTextColor="#9CA3AF"
+                value={nascimento}
+                onChangeText={setNascimento}
               />
             </View>
 
@@ -127,6 +170,7 @@ export default function CadastroPaciente() {
               <Select
                 options={metas}
                 defaultValue={metas[0]}
+                onChange={(opcao) => setMeta(opcao?.label ?? "")}
                 styles={selectStyles}
                 isSearchable={false}
                 menuPortalTarget={
@@ -157,6 +201,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 78.5"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={peso}
+                  onChangeText={setPeso}
                 />
 
                 <Text style={styles.suffix}>kg</Text>
@@ -172,6 +218,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 175"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="numeric"
+                  value={altura}
+                  onChangeText={setAltura}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -189,6 +237,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 82"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={cintura}
+                  onChangeText={setCintura}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -204,6 +254,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 96"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={quadril}
+                  onChangeText={setQuadril}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -333,7 +385,7 @@ export default function CadastroPaciente() {
           <Text style={styles.cancelButtonText}>Cancelar</Text>
         </Pressable>
 
-        <Pressable style={styles.submitButton}>
+        <Pressable style={styles.submitButton} onPress={handleCadastrar}>
           <Feather name="send" size={19} color="#FFFFFF" />
 
           <Text style={styles.submitButtonText}>
