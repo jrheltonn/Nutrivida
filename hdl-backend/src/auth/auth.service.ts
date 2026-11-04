@@ -8,6 +8,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
+import { CadastroPacienteDto } from './DTOs/cadastroPacienteDto.js';
+import { randomBytes } from 'crypto';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -134,4 +136,22 @@ export class AuthService {
             throw new UnauthorizedException('Refresh token inválido ou expirado. Faça login novamente.');
         }
    }
+    async signupPaciente(data: CadastroPacienteDto, uuidNutri: string) {
+        const existe = await this.crudUsuarioService.read({ email: data.email } as any);
+        if (existe.length !== 0) throw new UnauthorizedException('Usuário já cadastrado');
+
+        // senha temporária aleatória: o paciente define a real no primeiro acesso
+        const senhaTemp = randomBytes(16).toString('hex');
+        const hash = await bcrypt.hash(senhaTemp, 10);
+
+        const uuid = await this.crudUsuarioService.create(
+            { nome: data.nome, email: data.email, senha: hash } as any,
+        );
+
+        await this.crudUsuarioService.createPaciente(uuid, uuidNutri, data.meta, data.data_nascimento);
+        await this.crudUsuarioService.createMedicao(uuid, data);
+        await this.crudUsuarioService.vincularRestricoes(uuid, data.restricoes);
+
+        return { uuid, nome: data.nome, email: data.email, message: 'Paciente cadastrado com sucesso' };
+    }
 }

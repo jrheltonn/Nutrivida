@@ -28,7 +28,7 @@ export default function ResumoDeHoje({refeicao, plano}: ResumoProps ) {
             <MeiaLua value={totalCalorias} max={plano.caloriaMeta}/>
 
             <View style={{flexDirection: 'row', alignContent: 'space-evenly', alignSelf: 'center', marginTop: 7,}}>
-                <MacrosCard tipo={'Proteínas'} meta={plano.proteinaMeta} total={totalProteinas} icone={require('frontend/assets/images/proteina.png')}/>
+                <MacrosCard tipo={'Proteínas'} meta={plano.proteinaMeta} total={totalProteinas} icone={require('@/assets/images/proteina.png')}/>
                 <MacrosCard tipo={'Carboidratos'} meta={plano.carboMeta} total={totalCarbos} icone={require('frontend/assets/images/carbo.png')}/>
                 <MacrosCard tipo={'Gorduras'} meta={plano.gorduraMeta} total={totalGorduras} icone={require('frontend/assets/images/gordura.png')}/>
             </View>

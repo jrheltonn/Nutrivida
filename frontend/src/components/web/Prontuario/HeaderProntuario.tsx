@@ -26,7 +26,7 @@ export function HeaderProntuario({ nomePct, idadePct, idPct, objetivoPct }: paci
                 </Pressable>
 
                 <Image 
-                    source={require('frontend/assets/images/semfoto.png')} 
+                    source={require('@/assets/images/semfoto.png')} 
                     style={styles.fotoPaciente}
                 />
 

@@ -39,45 +39,18 @@ const metas = [
     label: "Reeducação Alimentar",
   },
 ];
-
-const [nome, setNome] = useState("");
-const [email, setEmail] = useState("");
-const [nascimento, setNascimento] = useState("");
-const [meta, setMeta] = useState(metas[0].label);
-const [peso, setPeso] = useState("");
-const [altura, setAltura] = useState("");
-const [cintura, setCintura] = useState("");
-const [quadril, setQuadril] = useState("");
-const [restricoesSelecionadas, setRestricoesSelecionadas] = useState<string[]>([]);
-const [preferenciasSelecionadas, setPreferenciasSelecionadas] = useState<string[]>([]);
-
 const paraNumero = (v: string) => (v ? Number(v.replace(",", ".")) : undefined);
 const paraISO = (d: string) => { const [dia, mes, ano] = d.split("/"); return `${ano}-${mes}-${dia}`; };
 
-const handleCadastrar = async () => {
-  try {
-    const token = await obterToken();
-    const resp = await fetch("http://localhost:3000/auth/signup/paciente", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        nome, email,
-        data_nascimento: paraISO(nascimento),
-        meta,
-        peso_kg: paraNumero(peso), altura_cm: paraNumero(altura),
-        cintura_cm: paraNumero(cintura), quadril_cm: paraNumero(quadril),
-        restricoes: [...restricoesSelecionadas, ...preferenciasSelecionadas],
-      }),
-    });
-    const corpo = await resp.json().catch(() => null);
-    if (!resp.ok) throw new Error(corpo?.message ?? "Falha ao cadastrar paciente");
-    window.alert("Paciente cadastrado com sucesso!");
-  } catch (e) {
-    window.alert(e instanceof Error ? e.message : "Erro ao cadastrar");
-  }
-};
-
 export default function CadastroPaciente() {
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [nascimento, setNascimento] = useState("");
+  const [meta, setMeta] = useState(metas[0].label);
+  const [peso, setPeso] = useState("");
+  const [altura, setAltura] = useState("");
+  const [cintura, setCintura] = useState("");
+  const [quadril, setQuadril] = useState("");
   const [restricoesSelecionadas, setRestricoesSelecionadas] = useState([
     "Intolerância à Lactose",
     "Alergia a Glúten (Celíaco)",
@@ -101,6 +74,44 @@ export default function CadastroPaciente() {
         ? anteriores.filter((item) => item !== preferencia)
         : [...anteriores, preferencia]
     );
+  };
+
+  const handleCadastrar = async () => {
+    try {
+      const token = await obterToken();
+
+      const resp = await fetch("http://localhost:3000/auth/signup/paciente", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          nome,
+          email,
+          data_nascimento: paraISO(nascimento),
+          meta,
+          peso_kg: paraNumero(peso),
+          altura_cm: paraNumero(altura),
+          cintura_cm: paraNumero(cintura),
+          quadril_cm: paraNumero(quadril),
+          restricoes: [
+            ...restricoesSelecionadas,
+            ...preferenciasSelecionadas,
+          ],
+        }),
+      });
+
+      const corpo = await resp.json().catch(() => null);
+
+      if (!resp.ok) {
+        throw new Error(corpo?.message ?? "Falha ao cadastrar paciente");
+      }
+
+      window.alert("Paciente cadastrado com sucesso!");
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Erro ao cadastrar");
+    }
   };
 
   return (

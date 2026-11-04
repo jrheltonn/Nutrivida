@@ -7,6 +7,7 @@ import { LoginDto } from "../auth/DTOs/LoginDto.js";
 import { v4 as uuidv4 } from 'uuid';
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
+import { CadastroPacienteDto } from "../auth/DTOs/cadastroPacienteDto.js";
 import { SupabaseService } from "../supabase/supabase.service.js";
 
  
@@ -158,5 +159,34 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         }
 
         return data as {}[];
+    }
+
+    async createPaciente(uuid: string, uuidNutri: string, meta: string, data_nascimento: string) {
+        const { error } = await this.supabaseService.getClient()
+        .from('paciente')
+        .insert({ uuid, uuid_nutricionista: uuidNutri, meta, data_nascimento });
+        if (error) throw error;
+    }
+
+    async createMedicao(uuid: string, d: CadastroPacienteDto) {
+        const { error } = await this.supabaseService.getClient()
+        .from('medicao_corporal')
+        .insert({
+        uuid_paciente: uuid,
+        data_medicao: new Date().toISOString().slice(0, 10),
+        peso_kg: d.peso_kg, altura_cm: d.altura_cm,
+        cintura_cm: d.cintura_cm, quadril_cm: d.quadril_cm,
+        });
+        if (error) throw error;
+    }
+
+    async vincularRestricoes(uuid: string, nomes: string[]) {
+        if (!nomes?.length) return;
+        const client = this.supabaseService.getClient();
+        const { data, error } = await client.from('restricao').select('id_restricao').in('nome', nomes);
+        if (error) throw error;
+        const linhas = (data ?? []).map((r) => ({ uuid_paciente: uuid, id_restricao: r.id_restricao }));
+        const { error: err2 } = await client.from('paciente_restricao').insert(linhas);
+        if (err2) throw err2;
     }
 }

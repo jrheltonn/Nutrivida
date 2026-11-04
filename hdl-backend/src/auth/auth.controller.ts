@@ -2,8 +2,11 @@ import { Body, Controller, Get, Post, Request, UnauthorizedException, UseGuards 
 import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { CadastroDto } from './DTOs/cadastroDto.js';
+import { CadastroPacienteDto } from './DTOs/cadastroPacienteDto.js';
 import { LoginDto } from './DTOs/LoginDto.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
+import { RolesGuard } from './roles.guard.js';
+import { Roles } from './decorators/roles.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -39,5 +42,12 @@ export class AuthController {
             throw new UnauthorizedException('Refresh token não fornecido');
         }
         return await this.authService.renovarToken(refreshToken);
+    }
+
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles('nutricionista')
+    @Post('signup/paciente')
+    async signupPaciente(@Body() body: CadastroPacienteDto, @Request() req: any) {
+        return await this.authService.signupPaciente(body, req.user.id);
     }
 }
