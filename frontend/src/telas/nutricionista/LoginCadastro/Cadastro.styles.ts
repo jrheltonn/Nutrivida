@@ -163,4 +163,18 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: fonts.semibold,
   },
+
+  senhaContainer: {
+    position: "relative",
+    justifyContent: "center",
+  },
+  senhaInput: {
+    paddingRight: 44, 
+  },
+  olhoBotao: {
+    position: "absolute",
+    right: 12,
+    height: "100%",
+    justifyContent: "center",
+  },
 });

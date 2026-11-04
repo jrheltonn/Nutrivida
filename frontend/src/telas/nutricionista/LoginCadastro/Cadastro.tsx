@@ -5,6 +5,7 @@ import Select from "react-select";
 import { styles, selectStyles } from "./Cadastro.styles";
 import axios from "axios";
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 //imports:
 //npm install react-select
 
@@ -13,6 +14,7 @@ export default function Cadastro() {
   const [emailDigitado, setEmailDigitado] = useState("");
   const [senhaDigitada, setSenhaDigitada] = useState("");
   const [crnDigitado, setCrnDigitado] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -97,15 +99,28 @@ export default function Cadastro() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Senha</Text>
-
-              <TextInput
-                style={styles.input}
-                placeholder="Crie sua senha"
-                placeholderTextColor="#B3B3B3"
-                secureTextEntry
-                value={senhaDigitada}
-                onChangeText={setSenhaDigitada}
-              />
+              <View style={styles.senhaContainer}>
+                <TextInput
+                  style={[styles.input, styles.senhaInput]}
+                  placeholder="Crie sua senha"
+                  placeholderTextColor="#B3B3B3"
+                  secureTextEntry={!mostrarSenha}
+                  value={senhaDigitada}
+                  onChangeText={setSenhaDigitada}
+                />
+                <Pressable
+                  onPress={() => setMostrarSenha((v) => !v)}
+                  style={styles.olhoBotao}
+                  accessibilityRole="button"
+                  accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  <Ionicons
+                    name={mostrarSenha ? "eye-off-outline" : "eye-outline"}
+                    size={22}
+                    color="#8C8C8C"
+                  />
+                </Pressable>
+              </View>
             </View>
 
             <Pressable

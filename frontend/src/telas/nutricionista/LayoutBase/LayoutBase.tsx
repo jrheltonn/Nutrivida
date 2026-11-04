@@ -210,6 +210,7 @@ export function LayoutBase() {
                             onPress={() => router.push("/nutricionista/cadastroPaciente")}
                             activeOpacity={0.7}
                         >
+
                             <Text style={styles.textoBotaoAdicionar}>+ Adicionar Paciente</Text>
                         </TouchableOpacity>
                     </View>
