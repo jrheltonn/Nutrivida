@@ -28,4 +28,5 @@ export class AlimentoService {
 
     return data as CreateAlimentoDto[];
   }
+
 }

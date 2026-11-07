@@ -6,51 +6,22 @@ import ResumoDeHoje from "@/components/mobile/home/ResumoInfo";
 import HidratacaoInfo from "@/components/mobile/home/HidratacaoInfo";
 import EvolucaoInfo from "@/components/mobile/home/EvolucaoInfo";
 import ConsultaInfo from "@/components/mobile/home/ConsultaInfo";
-
-export interface Paciente {
-  nome: string;
-  icone: string;
-}
-
-export interface RegistroPeso {
-  peso: number;
-  data: string;
-}
-
-export interface Refeicao {
-  tipo: string;
-  carbo: number;
-  proteina: number;
-  gordura: number;
-  caloria: number;
-}
-
-export interface Hidratacao {
-  hidratacao: number;
-}
-
-export interface Plano {
-  carboMeta: number;
-  proteinaMeta: number;
-  gorduraMeta: number;
-  caloriaMeta: number;
-  hidratacaoMeta: number;
-}
-
-export interface ProximaConsulta {
-  nomeNutri: string;
-  crn: string;
-  iconeNutri: string;
-  horario: string;
-  dia: string;
-  mes: string;
-  ano: string;
-}
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
+import { useEffect } from "react";
+import type {
+  Hidratacao,
+  Paciente,
+  Plano,
+  ProximaConsulta,
+  Refeicao,
+  RegistroPeso,
+} from "@/types/paciente";
+import { API_URL } from "@/config/api";
 
 const pacienteMock: Paciente = {nome: 'Ana', icone: ''}
 const refeicaoMock: Refeicao[] = [
-    {tipo:'Café da manhã', carbo: 20, proteina: 15, gordura: 13, caloria: 200},
-    {tipo:'Almoço', carbo: 21, proteina: 22, gordura: 10, caloria: 300},
+    {tipo:'CafÃƒÆ’Ã‚Â© da manhÃƒÆ’Ã‚Â£', carbo: 20, proteina: 15, gordura: 13, caloria: 200},
+    {tipo:'AlmoÃƒÆ’Ã‚Â§o', carbo: 21, proteina: 22, gordura: 10, caloria: 300},
     {tipo:'Lanche', carbo: 22, proteina: 20, gordura: 2, caloria: 150},
     {tipo:'Jantar', carbo: 15, proteina: 10, gordura: 5, caloria: 200},
     {tipo:'Ceia', carbo: 15, proteina: 10, gordura: 9, caloria: 10},
@@ -69,6 +40,28 @@ const consultaMock: ProximaConsulta = {nomeNutri: 'Mariana Alves', crn: '1234', 
 
 
 export default function HomePaciente() {
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+    fetchAutenticado(API_URL, { signal: controller.signal })
+      .then((response) => {
+        const texto = response.text();
+        console.log("Resposta do backend:", texto);
+      })
+      .catch((error) => {
+        if(error.name === "AbortError" && error instanceof Error) {
+          console.error("Erro: A requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o demorou mais de 5 segundos e foi abortada.");
+        } else {
+          console.error("Erro ao fazer a requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o:", error);
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutid);
+      });
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
 
@@ -80,8 +73,8 @@ export default function HomePaciente() {
           </View>  
 
           <View style={{flexDirection: 'column', }}>
-            <Text style={styles.title}> Olá, {pacienteMock.nome}! </Text>
-            <Text style={styles.description}> Que bom ter você por aqui! </Text>
+            <Text style={styles.title}> OlÃƒÆ’Ã‚Â¡, {pacienteMock.nome}! </Text>
+            <Text style={styles.description}> Que bom ter vocÃƒÆ’Ã‚Âª por aqui! </Text>
           </View>
 
           <View style={{flexDirection: 'column', marginLeft: 'auto'}}>

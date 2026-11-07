@@ -14,6 +14,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/auth.guard.js';
 import { RolesGuard } from './auth/roles.guard.js';
 import { AccessModule } from './auth/acess.module.js';
+import { ConsumoModule } from './consumo/consumo.module.js';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,7 +32,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     SupabaseModule,
     AccessModule,
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,
+    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,ConsumoModule,
   ],
   controllers: [AppController],
     providers: [

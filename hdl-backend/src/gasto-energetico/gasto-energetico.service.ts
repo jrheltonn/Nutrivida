@@ -7,31 +7,31 @@ import { estrategias, MetodoCalculo } from './formula.strategy.js';
 @Injectable()
 export class GastoEnergeticoService {
   constructor(private readonly supabaseService: SupabaseService) {}
-    async criar(uuidPaciente: string): Promise<GastoEnergeticoUpdateDto> {
+    async criar(uuidPaciente: string): Promise<GastoEnergeticoUpdateDto>{
         const { data, error } = await this.supabaseService
-        .getClient()
-        .from('calculo_gasto_energetico')
-        .insert({
-            uuid_paciente: uuidPaciente,
-            data_calculo: new Date().toISOString(),
-            peso_kg: 80,
-            altura_cm: 170,
-            idade_anos: 20,
-            sexo_calculo: 'M',
-            metodo: 'HarrisBenedict',
-            tmb_kcal: 80,
-            nivel_atividade: 'Moderado',
-            fator_atividade: 90.02,
-            get_kcal: 8,
-        })
-        .select()
-        .single();
+                .getClient()
+                .from('calculo_gasto_energetico')
+                .insert({
+                    uuid_paciente: uuidPaciente,
+                    data_calculo: new Date().toISOString(),
+                    peso_kg: 80,
+                    altura_cm: 170,
+                    idade_anos: 20,
+                    sexo_calculo: 'F',
+                    metodo: "HarrisBenedict",
+                    tmb_kcal: 80,
+                    nivel_atividade: 'Moderado',
+                    fator_atividade: 90.02,
+                    get_kcal: 8,
+                })
+                .select()
+                .single();
 
-        if (error) {
-        throw error;
-        }
+                if (error) {
+                    throw error;
+                }
 
-        return data as GastoEnergeticoUpdateDto;
+                return data as GastoEnergeticoUpdateDto;
     }
 
     async buscarDados(uuidPaciente: string): Promise<GastoEnergeticoDto> {
@@ -86,8 +86,8 @@ export class GastoEnergeticoService {
 
     atualizar(dto: GastoEnergeticoUpdateDto): GastoEnergeticoUpdateDto {
         const estrategia = estrategias[dto.metodo as MetodoCalculo];
-        if (!estrategia) {
-            throw new BadRequestException(`Método de cálculo inválido: ${dto.metodo}`);
+        if(!estrategia){
+            throw new BadRequestException(`Método de cálculo inválido: ' ${dto.metodo}`);
         }
 
         const tmbKcal = estrategia.calcular({
@@ -100,10 +100,10 @@ export class GastoEnergeticoService {
         const nivelAtividade = dto.nivel_atividade ?? 'Moderado';
         const fatorAtividade = dto.fator_atividade ?? 1.55;
 
-        return {
+        return{
             ...dto,
             data_calculo: new Date().toISOString(),
-            tmb_kcal: tmbKcal,
+            tmb_kcal:tmbKcal,
             nivel_atividade: nivelAtividade,
             fator_atividade: fatorAtividade,
             get_kcal: tmbKcal * fatorAtividade,
@@ -123,18 +123,19 @@ export class GastoEnergeticoService {
             .maybeSingle();
 
         if (erroBusca) throw erroBusca;
-        if (!atual) {
+        if (!atual){
             throw new NotFoundException(`Nenhum cálculo encontrado para o paciente ${dto.uuid_paciente}`);
         }
 
         const { data, error } = await client
-            .from('calculo_gasto_energetico')
-            .update(conta)
-            .eq('uuid', atual.uuid)
-            .select()
-            .single();
+                .from('calculo_gasto_energetico')
+                .update(conta)
+                .eq('uuid', atual.uuid)
+                .select()
+                .single();
 
-        if (error) throw error;
+        if(error) throw error;
         return data as GastoEnergeticoUpdateDto;
     }
+
 }

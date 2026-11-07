@@ -1,6 +1,6 @@
 import { StyleSheet, View, Text, Pressable, Image, ScrollView } from "react-native";
 import { fonts } from "@/styles/fonts";
-import { RegistroPeso } from "@/telas/paciente/Home/home";
+import type { RegistroPeso } from "@/types/paciente";
 import GraficoLinhaProntuario from "./GraficoLinhaProntuario";
 
 interface PesoProps {
@@ -66,4 +66,3 @@ const styles = StyleSheet.create({
     },
 
 });
-

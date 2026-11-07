@@ -1,7 +1,7 @@
 import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
-import { ProximaConsulta } from "@/telas/paciente/Home/home";
+import type { ProximaConsulta } from "@/types/paciente";
 
 interface ConsultaProps {
     consulta: ProximaConsulta;
@@ -12,12 +12,12 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
     return (
 
         <View style={styles.container}>
-            <Text style={styles.title}>Próxima consulta</Text>
+            <Text style={styles.title}>PrÃ³xima consulta</Text>
 
             <View style={{flex: 1, flexDirection: 'row', marginTop: 10}}>
                 <View style={styles.icone}>
                     <Image 
-                        source={require('frontend/assets/images/calendario.png')} 
+                        source={require('@/assets/images/calendario.png')} 
                         style={{width: 20, height: 20, }}
                     />
                 </View>
@@ -31,7 +31,7 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
             <View style={{flex: 1, flexDirection: 'row', marginTop: 0}}>
                 <View style={styles.fotoNutri}>
                     <Image 
-                        source={require('frontend/assets/images/fotoNutri.png')} 
+                        source={require('@/assets/images/fotoNutri.png')} 
                         style={{width: '100%', height: '100%', }}
                     />
                 </View>    
@@ -125,4 +125,3 @@ const styles = StyleSheet.create({
     },
 
 });
-

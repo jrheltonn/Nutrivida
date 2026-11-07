@@ -1,3 +1,6 @@
+import { fetchAutenticado } from "@/services/autenticacao";
+import { API_URL } from "@/config/api";
+
 export type MetodoCalculo = "HarrisBenedict" | "MifflinStJeor";
 
 export interface GastoEnergetico {
@@ -14,22 +17,32 @@ export interface GastoEnergetico {
   get_kcal: number;
 }
 
-const API = "http://localhost:3000/calculo";
+const API = `${API_URL}/calculo`;
 
 async function verificarResposta(response: Response) {
   if (!response.ok) {
     const erro = await response.json().catch(() => null);
-    throw new Error(erro?.message ?? "Erro ao processar gastos energéticos");
+    throw new Error(erro?.message ?? "Erro ao processar gastos energÃƒÆ’Ã‚Â©ticos");
   }
 
   return response.json();
 }
 
+export async function criarGastoEnergetico(
+  uuidPaciente: string
+): Promise<GastoEnergetico> {
+  const response = await fetchAutenticado(`${API}/criar/${uuidPaciente}`, {
+    method: "POST",
+  });
+
+  return verificarResposta(response);
+}
+
 export async function calcularGastoEnergetico(
   uuidPaciente: string
 ): Promise<GastoEnergetico> {
-  const response = await fetch(`${API}/calcular/${uuidPaciente}`, {
-    method: "POST",
+  const response = await fetchAutenticado(`${API}/calcular/${uuidPaciente}`, {
+    method: "GET",
   });
 
   return verificarResposta(response);
@@ -38,8 +51,8 @@ export async function calcularGastoEnergetico(
 export async function salvarGastoEnergetico(
   dados: GastoEnergetico
 ): Promise<GastoEnergetico> {
-  const response = await fetch(`${API}/salvar`, {
-    method: "POST",
+  const response = await fetchAutenticado(`${API}/salvar`, {
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },

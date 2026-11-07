@@ -5,12 +5,38 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import Cardsummary from "@/components/mobile/componentsDiario/Cardsummary";
 import Card from "@/components/mobile/componentsDiario/Card";
 import Navbar from "@/components/mobile/Navbarmob";
-
+import { fetchAutenticado } from "@/services/autenticacao";
+import { useEffect } from "react";
+import { API_URL } from "@/config/api";
 
 
 
 export default function Diario() {
     const router = useRouter();
+    useEffect(() => {
+        const controller = new AbortController();
+        const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+        fetchAutenticado(API_URL, { signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Erro na requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o");
+                }
+                const texto = response.text();
+                console.log("Resposta do backend:", texto);
+            })
+            .catch((error) => {
+                if(error.name === "AbortError" && error instanceof Error) {
+                    console.error("Erro: A requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o demorou mais de 5 segundos e foi abortada.");
+                } else {
+                    console.error("Erro ao fazer a requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o:", error);
+                }
+            })
+            .finally(() => {
+                clearTimeout(timeoutid);
+            });
+    }, []);
+
     return (
         <SafeAreaView
             style={styles.container}
@@ -26,11 +52,11 @@ export default function Diario() {
 
                 {/* Titulo e subtitulo  */}
                 <Text style={styles.title}>
-                    Diário Alimentar
+                    DiÃƒÆ’Ã‚Â¡rio Alimentar
                 </Text>
 
                 <Text style={styles.subtitle}>
-                    Registre suas refeições aqui e
+                    Registre suas refeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes aqui e
                     acompanhe seu resultado aqui
                 </Text>
 
@@ -50,7 +76,7 @@ export default function Diario() {
 
 
 
-                {/*Cards das refeiçoes */}
+                {/*Cards das refeiÃƒÆ’Ã‚Â§oes */}
                 <Card
                     kcal={200}
                     lipids={6}
@@ -58,10 +84,10 @@ export default function Diario() {
                     carbs={24}
                     icon={require("@/assets/expo.icon/Assets/Cafe.svg")}
                     time="8:00"
-                    meal="Café da manhã"
+                    meal="CafÃƒÆ’Ã‚Â© da manhÃƒÆ’Ã‚Â£"
                     itensRegistrados={[
                         {nome : "Arroz",
-                        porcao: "1 porção (100g)",
+                        porcao: "1 porÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (100g)",
                         kcal: 130,
                         proteina: 3,
                         carbs: 28,
@@ -75,7 +101,7 @@ export default function Diario() {
                     carbs={24}
                     icon={require("@/assets/expo.icon/Assets/Almoco.svg")}
                     time="12:00"
-                    meal="Almoço"
+                    meal="AlmoÃƒÆ’Ã‚Â§o"
 
                 />
 
