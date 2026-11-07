@@ -15,7 +15,7 @@ import { SupabaseModule } from '../supabase/supabase.module.js';
     JwtModule.register({
     global: true,
     secret:  jwtConstants.secret,
-    signOptions: { expiresIn: '600s' }, // tempo de expiração do token
+    signOptions: { expiresIn: '7d' }, // tempo de expiração do token
   })], 
   controllers: [AuthController],
   providers: [AuthService, CRUDUsuario, UsuarioBuilder],

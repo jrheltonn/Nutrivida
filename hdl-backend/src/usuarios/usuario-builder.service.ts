@@ -56,8 +56,16 @@ export class UsuarioBuilder {
         return this;
     }
 
-    buildPaciente(altura: number, peso: number) {
-        const perfilPaciente = new PerfilPaciente();
+    async buildPaciente() {
+        const result = await this.crudUsuarioService.readPaciente(this.usuarioFinal.uuid);
+
+        try {
+            let queryObject : PerfilPaciente = JSON.parse(JSON.stringify(result));
+            this.usuarioFinal.perfilPaciente = queryObject;
+
+        } catch (error) {
+            console.log('Houve algum erro ao construir o objeto do usuário');
+        }
     }
 
     buildResponsavel(usuario: Usuario) {
