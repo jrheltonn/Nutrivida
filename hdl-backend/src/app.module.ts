@@ -11,6 +11,8 @@ import { SupabaseModule } from './supabase/supabase.module.js';
 import { GastoEnergeticoModule } from './gasto-energetico/gasto-energetico.module.js';
 import { DietaModule } from './dieta/dieta.module.js';
 
+
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -25,7 +27,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     SupabaseModule,
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,
+    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule, 
   ],
   controllers: [AppController],
   providers: [AppService],
