@@ -20,16 +20,16 @@ export default function Diario() {
         fetchAutenticado(API_URL, { signal: controller.signal })
             .then((response) => {
                 if (!response.ok) {
-                    throw new Error("Erro na requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o");
+                    throw new Error("Erro na requisição");
                 }
                 const texto = response.text();
                 console.log("Resposta do backend:", texto);
             })
             .catch((error) => {
                 if(error.name === "AbortError" && error instanceof Error) {
-                    console.error("Erro: A requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o demorou mais de 5 segundos e foi abortada.");
+                    console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
                 } else {
-                    console.error("Erro ao fazer a requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o:", error);
+                    console.error("Erro ao fazer a requisição:", error);
                 }
             })
             .finally(() => {
@@ -52,11 +52,11 @@ export default function Diario() {
 
                 {/* Titulo e subtitulo  */}
                 <Text style={styles.title}>
-                    DiÃƒÆ’Ã‚Â¡rio Alimentar
+                    Diário Alimentar
                 </Text>
 
                 <Text style={styles.subtitle}>
-                    Registre suas refeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes aqui e
+                    Registre suas refeições aqui e
                     acompanhe seu resultado aqui
                 </Text>
 
@@ -76,7 +76,7 @@ export default function Diario() {
 
 
 
-                {/*Cards das refeiÃƒÆ’Ã‚Â§oes */}
+                {/*Cards das refeições */}
                 <Card
                     kcal={200}
                     lipids={6}
@@ -84,10 +84,10 @@ export default function Diario() {
                     carbs={24}
                     icon={require("@/assets/expo.icon/Assets/Cafe.svg")}
                     time="8:00"
-                    meal="CafÃƒÆ’Ã‚Â© da manhÃƒÆ’Ã‚Â£"
+                    meal="Café da manhã"
                     itensRegistrados={[
                         {nome : "Arroz",
-                        porcao: "1 porÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (100g)",
+                        porcao: "1 porção (100g)",
                         kcal: 130,
                         proteina: 3,
                         carbs: 28,
@@ -101,7 +101,7 @@ export default function Diario() {
                     carbs={24}
                     icon={require("@/assets/expo.icon/Assets/Almoco.svg")}
                     time="12:00"
-                    meal="AlmoÃƒÆ’Ã‚Â§o"
+                    meal="Almoço"
 
                 />
 
