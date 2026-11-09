@@ -6,159 +6,15 @@ import type { ConfiguracaoDieta, PlanoSemanal } from "@/types/planoAlimentar";
 type Props = {
   planoSemanal: ConfiguracaoDieta;
   onSelecionarCombinacao: (config: PlanoSemanal) => void;
+  onDesselecionarCombinacao: () => void;
 };
 
-
-const PlanoSemanalMock: Props = {
-  planoSemanal: {
-    paciente_id: 1,
-    configuracoes: [
-      {
-        id: "plano-1",
-        dias: ["Segunda", "Quarta", "Sexta"],
-        refeicoes: {
-          cafe_da_manha: {
-            horario: "07:00",
-            alimentos: [
-              {
-                id: 1,
-                nome: "Pão integral",
-                quantidade: 2,
-                substitutos: [
-                  {
-                    id: 2,
-                    nome: "Tapioca",
-                    quantidade: 1,
-                  },
-                  {
-                    id: 3,
-                    nome: "Cuscuz",
-                    quantidade: 100,
-                  },
-                ],
-              },
-              {
-                id: 4,
-                nome: "Ovo mexido",
-                quantidade: 2,
-                substitutos: [],
-              },
-            ],
-          },
-
-          almoco: {
-            horario: "12:00",
-            alimentos: [
-              {
-                id: 5,
-                nome: "Arroz integral",
-                quantidade: 100,
-                substitutos: [],
-              },
-              {
-                id: 6,
-                nome: "Peito de frango grelhado",
-                quantidade: 150,
-                substitutos: [
-                  {
-                    id: 7,
-                    nome: "Peixe grelhado",
-                    quantidade: 150,
-                  },
-                ],
-              },
-            ],
-          },
-
-          lanche_tarde: {
-            horario: "15:30",
-            alimentos: [
-              {
-                id: 8,
-                nome: "Banana",
-                quantidade: 1,
-                substitutos: [
-                  {
-                    id: 9,
-                    nome: "Maçã",
-                    quantidade: 1,
-                  },
-                ],
-              },
-            ],
-          },
-
-          jantar: {
-            horario: "19:30",
-            alimentos: [
-              {
-                id: 10,
-                nome: "Omelete",
-                quantidade: 2,
-                substitutos: [],
-              },
-            ],
-          },
-        },
-      },
-
-      {
-        id: "plano-2",
-        dias: ["Terça", "Quinta", "Sábado", "Domingo"],
-        refeicoes: {
-          cafe_da_manha: {
-            horario: "08:00",
-            alimentos: [
-              {
-                id: 11,
-                nome: "Pão francês",
-                quantidade: 1,
-                substitutos: [],
-              },
-            ],
-          },
-
-          almoco: {
-            horario: "12:30",
-            alimentos: [
-              {
-                id: 12,
-                nome: "Arroz branco",
-                quantidade: 150,
-                substitutos: [],
-              },
-              {
-                id: 13,
-                nome: "Carne bovina",
-                quantidade: 120,
-                substitutos: [],
-              },
-            ],
-          },
-
-          ceia: {
-            horario: "21:00",
-            alimentos: [
-              {
-                id: 14,
-                nome: "Iogurte natural",
-                quantidade: 1,
-                substitutos: [],
-              },
-            ],
-          },
-        },
-      },
-    ],
-  },
-  onSelecionarCombinacao: function (config: PlanoSemanal): void {
-    throw new Error("Function not implemented.");
-  }
-}
-
-
 //--------------------------------------------------COMPONENTE QUE MOSTRA AS COMBINAÇÕES---------------------------------------------------------------------
-export function ModalCombinações({ planoSemanal, onSelecionarCombinacao }: Props) {
+export function ModalCombinações({
+  planoSemanal,
+  onSelecionarCombinacao,
+  onDesselecionarCombinacao,
+}: Props) {
   const [ativo, setAtivo] = useState<string | null>(null);
   return (
     <View style={styles.container}>
@@ -172,20 +28,19 @@ export function ModalCombinações({ planoSemanal, onSelecionarCombinacao }: Pro
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.listaCombinacoes}
         >
-          {PlanoSemanalMock.planoSemanal.configuracoes.map((config) => (
+          {planoSemanal.configuracoes.map((config) => (
             <Pressable
               key={config.id}
               style={[styles.card, ativo === config.id && styles.cardAtivo]}
               onPress={() => {
                 if (ativo === config.id) {
-                setAtivo(null);
-                return;
-              }
-
-              setAtivo(config.id);
-
-              onSelecionarCombinacao(config);
-
+                  setAtivo(null);
+                  // Avisa ao MealBank para limpar os alimentos
+                  onDesselecionarCombinacao();
+                  return;
+                }
+                setAtivo(config.id);
+                onSelecionarCombinacao(config);
               }}
             >
               <Text

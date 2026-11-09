@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -15,6 +15,7 @@ type Alimentoref = {
   proteina: number;
   carb: number;
   gordura: number;
+  quantidade: number;
 };
 type Substituto = Alimentoref & {
   quantidade: number;
@@ -33,9 +34,17 @@ export function MealItems({
   atualizarQuantidade: (id: number, quantidade: number) => void;
   substitutos: Substituto[];
 }) {
-  const [quantidade, setQuantidade] = useState("");
-  //Usado quando terminou de digitar
-  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
+  const [quantidade, setQuantidade] = useState(
+    alimento.quantidade > 0 ? String(alimento.quantidade) : "",
+  );
+  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(
+    alimento.quantidade,
+  );
+  useEffect(() => {
+    setQuantidade(alimento.quantidade > 0 ? String(alimento.quantidade) : "");
+
+    setQuantidadeConfirmada(alimento.quantidade);
+  }, [alimento.quantidade]);
   //Função para alterar os detalhes nutricionais de acordo com as grams
   function alteraInfo(quantidade: number, info: number) {
     return ((info * quantidade) / 100).toFixed(1);

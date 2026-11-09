@@ -518,77 +518,77 @@ export const MealBank = forwardRef<
 
   // função para carregar a combinação selecionada
   function carregarCombinacao(config: PlanoSemanal) {
-  const novasRefeicoes: Refeicoes = {
-    cafe_da_manha: [],
-    brunch: [],
-    almoco: [],
-    lanche_tarde: [],
-    jantar: [],
-    lanche_noite: [],
-    ceia: [],
-  };
+    console.log("COMBINAÇÃO SELECIONADA:", config);
+    const novasRefeicoes: Refeicoes = {
+      cafe_da_manha: [],
+      brunch: [],
+      almoco: [],
+      lanche_tarde: [],
+      jantar: [],
+      lanche_noite: [],
+      ceia: [],
+    };
 
-  const novosHorarios: Record<TipoRefeicao, string> = {
-    cafe_da_manha: "",
-    brunch: "",
-    almoco: "",
-    lanche_tarde: "",
-    jantar: "",
-    lanche_noite: "",
-    ceia: "",
-  };
+    const novosHorarios: Record<TipoRefeicao, string> = {
+      cafe_da_manha: "",
+      brunch: "",
+      almoco: "",
+      lanche_tarde: "",
+      jantar: "",
+      lanche_noite: "",
+      ceia: "",
+    };
 
-  const novosSubstitutos: Partial<
-    Record<TipoRefeicao, Record<number, Substituto[]>>
-  > = {};
+    const novosSubstitutos: Partial<
+      Record<TipoRefeicao, Record<number, Substituto[]>>
+    > = {};
 
-  Object.entries(config.refeicoes).forEach(([tipo, refeicao]) => {
-    if (!refeicao) return;
+    Object.entries(config.refeicoes).forEach(([tipo, refeicao]) => {
+      if (!refeicao) return;
 
-    const tipoRefeicao = tipo as TipoRefeicao;
+      const tipoRefeicao = tipo as TipoRefeicao;
 
-    novosHorarios[tipoRefeicao] = refeicao.horario;
+      novosHorarios[tipoRefeicao] = refeicao.horario;
 
-    novasRefeicoes[tipoRefeicao] = refeicao.alimentos.map((alimento) => ({
-      id: alimento.id,
-      nome: alimento.nome,
+      novasRefeicoes[tipoRefeicao] = refeicao.alimentos.map((alimento) => ({
+        id: alimento.id,
+        nome: alimento.nome,
 
-      kcal: 0,
-      proteina: 0,
-      carb: 0,
-      gordura: 0,
+        kcal: 0,
+        proteina: 0,
+        carb: 0,
+        gordura: 0,
 
-      quantidade: alimento.quantidade,
-    }));
+        quantidade: alimento.quantidade,
+      }));
 
-    novosSubstitutos[tipoRefeicao] = {};
+      novosSubstitutos[tipoRefeicao] = {};
 
-    refeicao.alimentos.forEach((alimento) => {
-      novosSubstitutos[tipoRefeicao]![alimento.id] =
-        alimento.substitutos.map((substituto) => ({
-          id: substituto.id,
-          nome: substituto.nome,
-          quantidade: substituto.quantidade,
-          kcal: 0,
-          proteina: 0,
-          carb: 0,
-          gordura: 0,
-        }));
+      refeicao.alimentos.forEach((alimento) => {
+        novosSubstitutos[tipoRefeicao]![alimento.id] = alimento.substitutos.map(
+          (substituto) => ({
+            id: substituto.id,
+            nome: substituto.nome,
+            quantidade: substituto.quantidade,
+            kcal: 0,
+            proteina: 0,
+            carb: 0,
+            gordura: 0,
+          }),
+        );
+      });
     });
-  });
 
-  setRefeicoes(novasRefeicoes);
-  setHorarios(novosHorarios);
-  setSubstitutosPorAlimento(novosSubstitutos);
+    setRefeicoes(novasRefeicoes);
+    setHorarios(novosHorarios);
+    setSubstitutosPorAlimento(novosSubstitutos);
 
-  setRefeicaoAtiva(null);
-  setAlimentoSelecionado(null);
-  setRefeicaoSubstituicao(null);
+    setRefeicaoAtiva(null);
+    setAlimentoSelecionado(null);
+    setRefeicaoSubstituicao(null);
 
-  setDiasAtivos(config.dias);
-}
-
-
+    setDiasAtivos(config.dias);
+  }
 
   return (
     <View style={styles.container}>
@@ -782,7 +782,11 @@ export const MealBank = forwardRef<
           </View>
         </ScrollView>
       </View>
-      <ModalCombinações planoSemanal={planoSemanal} onSelecionarCombinacao={carregarCombinacao} />
+      <ModalCombinações
+        planoSemanal={planoSemanal}
+        onSelecionarCombinacao={carregarCombinacao}
+        onDesselecionarCombinacao={limparFormulario}
+      />
       <FoodSubstituteModal
         visible={alimentoSelecionado !== null}
         alimento={alimentoSelecionado}
