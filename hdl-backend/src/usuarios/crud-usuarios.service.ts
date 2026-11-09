@@ -4,44 +4,54 @@ import { CRUDInterface } from "../database/crud.interface.js";
 import { Usuario } from "./entities/usuario.entity.js";
 import { CadastroDto } from "../auth/DTOs/cadastroDto.js";
 import { LoginDto } from "../auth/DTOs/LoginDto.js";
-import { db } from '../database/db.js'
-import { InsertResult } from "kysely";
 import { v4 as uuidv4 } from 'uuid';
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
+import { SupabaseService } from "../supabase/supabase.service.js";
+import { CadastroPacienteDto } from "../auth/DTOs/cadastroPacienteDTO.js";
 
  
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
 
-// Obs: toda operacao que precise de dados de nutricionista/paciente/responsavel deverah delegar a tarefa ao respectivo CRUD
+    constructor(private readonly supabaseService: SupabaseService) {}
 
-    async create(data: CadastroDto): Promise<InsertResult[]>{ // vai ser usado apenas para criar o registro do novo usuario no banco de dados
-        const result = await db.insertInto('usuario')
-            .values({
-                uuid: data.uuid,
-                nome: data.nome,
-                email: data.email,
-                senha_hash: data.senha
-            }).execute();
+    async create(dto: CadastroDto): Promise<string>{ // vai ser usado apenas para criar o registro do novo usuario no banco de dados
+        dto.uuid = uuidv4();
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('usuario')
+            .insert({ uuid: dto.uuid, nome: dto.nome,
+                    email: dto.email, senha_hash: dto.senha
+            });
 
-        return result;
+        if (error) {
+            console.error(`Erro ao criar usuário no banco de dados: ${error}`);
+            throw error;
+        }
+
+        return dto.uuid;
+
     }
 
-    async read(data: LoginDto): Promise<{}[]> { // vai ser usado apenas no inicio da sessao para montar o objeto usuario com o builder
-        let result;
+    async read(dto: LoginDto): Promise<{}[]>  {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('usuario')
+            .select('uuid, nome, email, senha_hash, telefone, foto')
+            .eq('email', dto.email)
+            .limit(1);
 
-        result = await db.selectFrom('usuario')
-                .select([
-                    'uuid',
-                    'nome',
-                    'email',
-                    'senha_hash as senhaHash',
-                ])
-                .where('email', '=', data.email)
-                .execute();
+        if (error) {
+            console.error(`Erro ao ler usuário do banco de dados: ${error}`);
+            throw error;
+        }
 
-        return result;
+        if (!data) {
+            throw new NotFoundException('Usuário não encontrado');
+        }
+
+        return data as {}[];
     }
 
     update(id: string, data: CadastroDto): Promise<Usuario> { // vai ser usado quando o usuario quiser modificar algum dado do seu perfil
@@ -55,39 +65,113 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         })
     }
 
-    async createNutri(data: CadastroNutricionistaDto): Promise<InsertResult[]> {
-        const result = await db.insertInto('nutricionista')
-            .values({
-                uuid: data.uuid,
-                crn: data.crn
+    async createNutri(dto: CadastroNutricionistaDto): Promise<string> {
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('nutricionista')
+            .insert({uuid: dto.uuid, crn: dto.crn});
+
+        if (error) {
+            console.error(`Erro ao criar nutricionista no banco de dados: ${error}`);
+            throw error;
+        }
+
+        return dto.uuid;
+    }
+
+    async readNutriById(id: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('nutricionista')
+            .select('uuid, crn')
+            .eq('uuid', id)
+            .limit(1);
+
+        if (error) {
+            console.error(`Erro ao ler nutricionista do banco: ${error}`);
+            throw error;
+        }
+
+        if (!data)
+            throw new NotFoundException('Nutricionista não encontrado');
+
+        return data as {}[];
+    }
+
+    async readNutriByCrn(crn: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('nutricionista')
+            .select('uuid, crn')
+            .eq('crn', crn)
+            .limit(1);
+
+        if (error) {
+            console.error(`Erro ao ler nutricionista do banco: ${error}`);
+            throw error;
+        }
+
+        if (!data)
+            throw new NotFoundException('Nutricionista não encontrado');
+
+        return data as {}[];
+    
+    }
+
+    async readUsuarioById(uuid: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('usuario')
+            .select('uuid, nome, email, senha_hash, telefone, foto')
+            .eq('uuid', uuid)
+            .limit(1);
+
+        if (error) {
+            console.error(`Erro ao ler usuário do banco de dados: ${error}`);
+            throw error;
+        }
+
+        if (!data) {
+            throw new NotFoundException('Usuário não encontrado');
+        }
+
+        return data as {}[];
+    }
+
+    async createPaciente(dto: CadastroPacienteDto, uuid_nutri: string): Promise<string> {
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('paciente')
+            .insert({uuid: dto.uuid, uuid_nutricionista: uuid_nutri, meta: dto.meta,
+                    data_nascimento: dto.data_nascimento, preferencias: dto.preferencias,
+                    restricoes: dto.restricoes
             })
-            .execute();
 
-        return result;
+        if (error) {
+            console.error(`Erro ao criar paciente no banco de dados: ${error}`);
+            throw error;
+        }
+
+        return dto.uuid;
     }
 
-    async readNutri(data: string): Promise<{}[]> {
-        const result = await db.selectFrom('nutricionista')
-            .selectAll()
-            .where('uuid', '=', data)
-            .execute();
+    async readPaciente(uuid: string): Promise<{}[]> {
+        const { data, error } = await this.supabaseService
+            .getClient()
+            .from('paciente')
+            .select('uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes')
+            .eq('uuid', uuid)
+            .limit(1);
 
-        return result;
-    }
+        if (error) {
+            console.error(`Erro ao ler paciente do banco de dados: ${error}`);
+            throw error;
+        }
 
-    async readById(uuid: string): Promise<{}[]> {
-        const result = await db.selectFrom('usuario')
-            .selectAll()
-            .where('uuid', '=', uuid)
-            .execute();
-        return result;
-    }
+        if (!data) {
+            throw new NotFoundException('Paciente não encontrado');
+        }
 
-        async readPaciente(uuid: string): Promise<{}[]> {
-        const result = await db.selectFrom('paciente')
-            .selectAll()
-            .where('uuid', '=', uuid)
-            .execute();
-        return result;
+        return data as {}[];
     }
 }

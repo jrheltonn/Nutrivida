@@ -1,7 +1,7 @@
 import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
-import { Hidratacao, Plano } from "@/telas/paciente/Home/home";
+import type { Hidratacao, Plano } from "@/types/paciente";
 import { use, useState } from "react";
 
 interface HidratacaoProps {
@@ -20,7 +20,7 @@ export default function HidratacaoInfo({total, meta}: HidratacaoProps) {
 
         <View style={styles.container}>
             <View style={{flexDirection: 'column'}}>
-                <Text style={styles.title}> Hidratação </Text>
+                <Text style={styles.title}> HidrataÃ§Ã£o </Text>
                 <Image 
                     source={require('@/assets/images/garrafa.png')} 
                     style={{width: 90, height: 109}}
@@ -147,4 +147,3 @@ const styles = StyleSheet.create({
     },
 
 });
-

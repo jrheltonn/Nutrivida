@@ -1,5 +1,6 @@
 import { fetchAutenticado } from "./autenticacao";
 
+import { API_URL } from "@/config/api";
 
 export type AlimentoBanco = {
   id_alimento: number;
@@ -10,7 +11,7 @@ export type AlimentoBanco = {
   lipidios_g: number;
 };
 
-const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000");
+
 
 export async function buscarAlimentos(): Promise<AlimentoBanco[]> {
 
@@ -21,5 +22,6 @@ export async function buscarAlimentos(): Promise<AlimentoBanco[]> {
     throw new Error(erro?.message ?? "Erro ao buscar alimentos");
   }
 
+  //Converte de json para um objeto  Java  Script
   return response.json();
 }

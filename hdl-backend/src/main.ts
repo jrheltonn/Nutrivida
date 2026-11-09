@@ -18,8 +18,8 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  app.useGlobalPipes(new ValidationPipe()); // Adiciona o ValidationPipe globalmente
-  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+  app.useGlobalPipes(new ValidationPipe()); 
+  await app.listen(process.env.PORT ?? 3000);
   
 
   const __filename = fileURLToPath(import.meta.url);

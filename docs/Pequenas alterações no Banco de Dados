@@ -1,0 +1,3 @@
+- Foi retirado o Atributo ordem da tabela refeição
+- Foi criada a tabela unidade_refeição de acordo com a classe do backend
+- Também foi adicionado a FK id_refeição à tabela de consumo

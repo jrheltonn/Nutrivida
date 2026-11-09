@@ -35,8 +35,6 @@
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.4",
     "hbs": "^4.3.1",
-    "kysely": "^0.29.7",
-    "kysely-supabase": "^0.2.1",
     "pg": "^8.23.0",
     "postgres": "^3.4.9",
     "reflect-metadata": "^0.2.2",

@@ -1,17 +1,13 @@
-import { PerfilPaciente } from "../entities/perfil-paciente.entity.js";
+import { PerfilPaciente } from "./perfil-paciente.entity.js";
 
 export class PerfilNutricionista {
-    private _uuid: string;
-    private _crn: string;
-    private _especialidades: string[];
-    private _pacientes: PerfilPaciente[];
+    uuid: string;
+    crn: string;
+    especialidades: string[];
+    pacientes: PerfilPaciente[];
 
     constructor(uuid : string, crn : string) {
-        this._uuid = uuid;
-        this._crn = crn;
-    }
-
-    get crn() : string {
-        return this._crn;
+        this.uuid = uuid;
+        this.crn = crn;
     }
 }

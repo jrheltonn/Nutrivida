@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
-import { RegistroPeso } from '@/telas/paciente/Home/home';
+import type { RegistroPeso } from '@/types/paciente';
 
 interface Props {
   logs: RegistroPeso[];

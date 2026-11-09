@@ -29,7 +29,7 @@ export default function LoginWeb() {
     }
 
     try {
-      await login({ email, senha });
+      await login({ email, senha }, "nutricionista");
       router.replace('/nutricionista/layoutbase' as any);
 
     } catch (e: any) {

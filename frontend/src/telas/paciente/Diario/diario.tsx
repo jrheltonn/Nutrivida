@@ -5,7 +5,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import Cardsummary from "@/components/mobile/componentsDiario/Cardsummary";
 import Card from "@/components/mobile/componentsDiario/Card";
 import Navbar from "@/components/mobile/Navbarmob";
-
+import { fetchAutenticado } from "@/services/autenticacao";
+import { useEffect } from "react";
+import { API_URL } from "@/config/api";
 
 
 
@@ -17,6 +19,29 @@ export default function Diario() {
         day: '2-digit',
         month: 'long',
     });
+    useEffect(() => {
+        const controller = new AbortController();
+        const timeoutid = setTimeout(() => controller.abort(), 5000);
+
+        fetchAutenticado(API_URL, { signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Erro na requisição");
+                }
+                const texto = response.text();
+                console.log("Resposta do backend:", texto);
+            })
+            .catch((error) => {
+                if(error.name === "AbortError" && error instanceof Error) {
+                    console.error("Erro: A requisi demorou mais de 5 segundos e foi abortada.");
+                } else {
+                    console.error("Erro ao fazer a requisição:", error);
+                }
+            })
+            .finally(() => {
+                clearTimeout(timeoutid);
+            });
+    }, []);
 
     return (
         <SafeAreaView
@@ -57,7 +82,7 @@ export default function Diario() {
 
 
 
-                {/*Cards das refeiçoes */}
+                {/*Cards das refeições */}
                 <Card
                     kcal={200}
                     lipids={6}
@@ -85,7 +110,6 @@ export default function Diario() {
                     icon={require("@/assets/expo.icon/Assets/Almoco.svg")}
                     time="12:00"
                     meal="Almoço"
-
                 />
 
                 <Card

@@ -48,7 +48,7 @@ export class UsuarioBuilder {
     }
   //anexa os dados da nutricionista se existir
     async buildNutricionista(): Promise<this> {
-        const result: any = await this.crudUsuarioService.readNutri(this.usuarioFinal.uuid);
+        const result: any = await this.crudUsuarioService.readNutriById(this.usuarioFinal.uuid);
         if (result && result.length > 0) {
             const nutri = result[0];
             this.usuarioFinal.perfilNutricionista = new PerfilNutricionista(nutri.uuid, nutri.crn);
@@ -56,8 +56,16 @@ export class UsuarioBuilder {
         return this;
     }
 
-    buildPaciente(altura: number, peso: number) {
-        const perfilPaciente = new PerfilPaciente();
+    async buildPaciente() {
+        const result = await this.crudUsuarioService.readPaciente(this.usuarioFinal.uuid);
+
+        try {
+            let queryObject : PerfilPaciente = JSON.parse(JSON.stringify(result));
+            this.usuarioFinal.perfilPaciente = queryObject;
+
+        } catch (error) {
+            console.log('Houve algum erro ao construir o objeto do usuário');
+        }
     }
 
     buildResponsavel(usuario: Usuario) {

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/mobile/Navbarmob";
+import { fetchAutenticado, obterToken } from "@/services/autenticacao";
 
 export default function PlanoPaciente() {
   return (

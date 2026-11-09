@@ -3,7 +3,7 @@ import { fonts } from "@/styles/fonts";
 import Svg, { Path } from 'react-native-svg';
 import RefeicaoCard from "./RefeicaoCard";
 import MacrosCard from "./MacrosCard";
-import { Refeicao, Plano } from "@/telas/paciente/Home/home";
+import type { Refeicao, Plano } from "@/types/paciente";
 import MeiaLua from "./GraficoMeiaLua";
 
 interface ResumoProps {
@@ -33,7 +33,7 @@ export default function ResumoDeHoje({refeicao, plano}: ResumoProps ) {
                 <MacrosCard tipo={'Gorduras'} meta={plano.gorduraMeta} total={totalGorduras} icone={require('@/assets/images/gordura.png')}/>
             </View>
 
-            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeição </Text>
+            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeiÃ§Ã£o </Text>
 
             <View style={{flexDirection: 'row', alignContent: 'space-evenly', alignSelf: 'center', marginTop: 7,}}>
                 {refeicao.map((refeicaoItem) => (
@@ -80,4 +80,3 @@ const styles = StyleSheet.create({
 
 
 });
-

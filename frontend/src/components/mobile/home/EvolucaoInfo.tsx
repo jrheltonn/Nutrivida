@@ -2,7 +2,7 @@ import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import { Ionicons } from "@expo/vector-icons";
 import GraficoLinha from "./GraficoLinha";
-import { RegistroPeso } from "@/telas/paciente/Home/home";
+import type { RegistroPeso } from "@/types/paciente";
 
 interface PesoProps {
     pesos: RegistroPeso[];
@@ -96,4 +96,3 @@ const styles = StyleSheet.create({
     },
 
 });
-
