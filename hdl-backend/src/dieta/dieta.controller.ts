@@ -45,7 +45,7 @@ export class DietaController {
     return dieta;
   }
 
-  @Get('paciente:pacienteId')
+  @Get('paciente/:pacienteId')
   async findAll(
     @Param('pacienteId') pacienteId: string,
     @Req() req: any,

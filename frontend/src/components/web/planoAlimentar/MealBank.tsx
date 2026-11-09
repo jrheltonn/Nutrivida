@@ -20,7 +20,7 @@ import type {
 } from "@/types/planoAlimentar";
 import { Erro } from "./popUpDeErro/erro";
 import { Escolha } from "./popUpDeErro/escolha";
-import { ModalCombinações } from "./ModalCombinações";
+import { ModalCombinacoes } from "./ModalCombinacoes";
 import { salvarDieta as enviarDietaParaApi } from "@/services/dietas";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -782,7 +782,7 @@ export const MealBank = forwardRef<
           </View>
         </ScrollView>
       </View>
-      <ModalCombinações planoSemanal={planoSemanal} onSelecionarCombinacao={carregarCombinacao} />
+      <ModalCombinacoes pacienteId="2d882cf5-78da-4707-b0b9-38d4897e926b" onSelecionarCombinacao={carregarCombinacao} />
       <FoodSubstituteModal
         visible={alimentoSelecionado !== null}
         alimento={alimentoSelecionado}
