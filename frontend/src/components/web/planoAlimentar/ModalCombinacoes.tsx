@@ -8,6 +8,7 @@ import axios from "axios";
 type Props = {
   pacienteId: string;
   onSelecionarCombinacao: (config: PlanoSemanal) => void;
+  onDesselecionarCombinacao: () => void;
 };
 
 type Dieta = {
@@ -27,7 +28,7 @@ const getDietas = async (pacienteId: string): Promise<Dieta[]> => {
 
 
 //--------------------------------------------------COMPONENTE QUE MOSTRA AS COMBINAÇÕES---------------------------------------------------------------------
-export function ModalCombinacoes({ pacienteId, onSelecionarCombinacao }: Props) {
+export function ModalCombinacoes({ pacienteId, onSelecionarCombinacao, onDesselecionarCombinacao }: Props) {
   const [dietas, setDietas] = useState<Dieta[]>([]);
   const [ativo, setAtivo] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -92,6 +93,7 @@ export function ModalCombinacoes({ pacienteId, onSelecionarCombinacao }: Props) 
                 onPress={() => {
                   if (ativo === config.id) {
                   setAtivo(null);
+                  onDesselecionarCombinacao();
                   return;
                 }
 
