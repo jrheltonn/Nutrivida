@@ -232,8 +232,9 @@ export const styles = StyleSheet.create({
 
   inputSuffixField: {
     flex: 1,
+    minWidth: 0,
     height: "100%",
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     fontSize: 16,
     fontFamily: fonts.regular,
     color: "#292929",
@@ -241,7 +242,10 @@ export const styles = StyleSheet.create({
   },
 
   suffix: {
-    paddingRight: 14,
+    width: 42,
+    flexShrink: 0,
+    textAlign: "right",
+    paddingRight: 12,
     fontSize: 16,
     fontFamily: fonts.semibold,
     color: "#6B7280",

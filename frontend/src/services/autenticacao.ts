@@ -116,7 +116,7 @@ export async function fetchAutenticado(
 
   if (response.status === 401) {
     await removerToken();
-    throw new Error("NÃƒÆ’Ã‚Â£o autorizado. FaÃƒÆ’Ã‚Â§a login novamente.");
+    throw new Error("Não autorizado. Faça login novamente.");
   }
 
   return response;

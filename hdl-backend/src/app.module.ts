@@ -18,7 +18,6 @@ import { ConsumoModule } from './consumo/consumo.module.js';
 
 
 
-
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
