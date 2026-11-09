@@ -7,5 +7,8 @@ export class UpdateDietaDto {
         @IsString()
         @Min(1)
         @Max(64)
-        nome: string;
+        nome?: string;
+        @Optional()
+        @IsString()
+        descricao?: string;
 }

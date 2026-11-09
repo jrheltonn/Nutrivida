@@ -61,7 +61,7 @@ export class DietaController {
                 if (dieta === null) throw new NotFoundException("Dieta não encontrada.");
                 await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.pacienteId);
 
-                const novaDieta = await this.dietaService.updateMetadados(id, { nome: dto.nome });
+                const novaDieta = await this.dietaService.updateMetadados(id, { nome: dto.nome, descricao: dto.descricao });
                 if (novaDieta === null) throw new NotFoundException("Dieta não encontrada.");
                 return novaDieta;
         }
