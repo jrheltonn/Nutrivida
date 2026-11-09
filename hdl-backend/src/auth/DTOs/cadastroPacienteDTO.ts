@@ -36,6 +36,7 @@ export class CadastroPacienteDto extends CadastroDto {
 
     preferencias: Preferencia[];
 
+    primeiro_acesso: boolean = true;
 }
 
 export function geraSenha(data: CadastroPacienteDto) : string {

@@ -26,16 +26,22 @@ export class AuthController {
         return await this.authService.signupNutri(body);
     }
 
-    @IsPublic()
-    @Post ('signin/nutricionista')
-    async signin(@Body() body : LoginDto){
-        return this.sessao_atual = await this.authService.signin(body);
-    }
-
     @Roles('nutricionista') // apenas nutricionista cadastra paciente
     @Post ('signup/paciente')
     async signupPaciente(@Body() body: CadastroPacienteDto) {
         return await this.authService.signupPaciente(body, this.sessao_atual.user.uuid)
+    }
+
+    @IsPublic()
+    @Post ('signin/nutricionista')
+    async signin(@Body() body : LoginDto){
+        this.sessao_atual = await this.authService.signin(body);
+    }
+
+    @Roles('paciente')
+    @Post ('signin/paciente/atualizaSenha')
+    async atualizaSenha(@Body() body: string) {
+        await this.authService.primeiroAcessoPaciente(body, this.sessao_atual.user);
     }
 
     @Roles('nutricionista', 'paciente')

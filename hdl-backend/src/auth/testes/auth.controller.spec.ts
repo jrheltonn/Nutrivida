@@ -61,7 +61,7 @@ describe('AuthController', () => {
             };
             authServiceMock.signupNutri.mockResolvedValue(resposta);
  
-            const result = await controller.signup(body as any);
+            const result = await controller.signupNutri(body as any);
  
             expect(authServiceMock.signupNutri).toHaveBeenCalledTimes(1);
             expect(authServiceMock.signupNutri).toHaveBeenCalledWith(body);
@@ -73,14 +73,14 @@ describe('AuthController', () => {
                 new UnauthorizedException('CRN já cadastrado'),
             );
  
-            await expect(controller.signup(body as any)).rejects.toThrow(
+            await expect(controller.signupNutri(body as any)).rejects.toThrow(
                 new UnauthorizedException('CRN já cadastrado'),
             );
         });
     });
 
 
-    describe('signin (POST auth/signin/nutricionista)', () => {
+    describe('signin (POST auth/signin)', () => {
         const body = { email: 'godofredo@godofredo.com', senha: 'senha123' };
  
         it('deve chamar authService.signin com o body e retornar os tokens', async () => {
@@ -193,7 +193,7 @@ describe('AuthController', () => {
             },
         );
  
-        it.each(['signup', 'signin', 'renovarAcesso'] as const)(
+        it.each(['signupNutri', 'signupPaciente', 'signin', 'renovarAcesso'] as const)(
             'a rota %s deve ser publica (sem AuthGuard)',
             (nomeDoMetodo) => {
                 expect(guardsDe(AuthController.prototype[nomeDoMetodo])).not.toContain(

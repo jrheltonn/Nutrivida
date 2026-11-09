@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './DTOs/LoginDto.js';
@@ -10,6 +10,8 @@ import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
 import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
 import { catchError } from 'rxjs';
+import { UpdateUsuarioDto } from './DTOs/updateUsuarioDto.js';
+import { UpdatePacienteDto } from './DTOs/updatePacienteDto.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -66,13 +68,15 @@ export class AuthService {
     }
 
     async signin(data: LoginDto) {
-    const result = await this.crudUsuarioService.read(data);
+        const result = await this.crudUsuarioService.read(data);
 
         if (!result || result.length === 0) {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        const userData : Usuario = JSON.parse(JSON.stringify(result[0]));
+        console.log(result[0]);
+
+        const userData : Usuario = result[0] as Usuario;
         const passwordMatches = await bcrypt.compare(data.senha, userData.senha_hash);
 
         if (!passwordMatches) {
@@ -133,14 +137,31 @@ export class AuthService {
         
         this.usuarioBuilder.iniciar(userData);
         await this.usuarioBuilder.buildNutricionista();
-       // await this.usuarioBuilder.buildPaciente();
+        await this.usuarioBuilder.buildPaciente();
 
         const utilizadorSessao = this.usuarioBuilder.getUsuario();
         utilizadorSessao.senha_hash = ""; // Remove a senha
 
         return utilizadorSessao;
     }
-   async renovarToken(refreshTokenAntigo: string) {
+
+    async primeiroAcessoPaciente(senha: string, usuario: Usuario) {
+        senha = await bcrypt.hash(senha, 10);
+        let updateUsuarioDto: UpdateUsuarioDto = new UpdateUsuarioDto(usuario, senha);
+        let updatePacienteDto: UpdatePacienteDto = new UpdatePacienteDto(usuario.perfilPaciente, true);
+
+        try {
+            await this.crudUsuarioService.update(updateUsuarioDto);
+            await this.crudUsuarioService.updatePaciente(updatePacienteDto);
+        }
+
+        catch (error) {
+            if (error instanceof NotFoundException) console.log(`Usuário não pôde ser encontrado no banco de dados`);
+            else console.log(`Houve um erro ao atualizar usuário: ${error}`)
+        }
+    }
+
+    async renovarToken(refreshTokenAntigo: string) {
         try {
             // Verifica se o refresh token é válido e não expirou
             const payload = await this.jwtService.verifyAsync(refreshTokenAntigo, { 
