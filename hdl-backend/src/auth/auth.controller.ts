@@ -32,6 +32,12 @@ export class AuthController {
         return await this.authService.signin(body);
     }
 
+    @IsPublic()
+    @Post('signin/paciente')
+    async signinPaciente(@Body() body: LoginDto) {
+        return await this.authService.signin(body);
+    }
+
     @Roles('nutricionista') // apenas nutricionista cadastra paciente
     @Post ('signup/paciente')
     async signupPaciente(@Body() body: CadastroPacienteDto, @Request() req: any) {
