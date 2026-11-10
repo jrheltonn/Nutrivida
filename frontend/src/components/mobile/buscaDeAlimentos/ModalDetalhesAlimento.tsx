@@ -6,28 +6,51 @@ import { Ionicons } from "@expo/vector-icons";
 
 
 export interface FoodDetails {
+    id: number;
     nome: string;
     proteina: number;
     carb: number;
     gordura: number;
     kcal: number;
-    onInclude?: () => void;
-
 }
 
 interface ModalDetalhesFoodProps {
     food: FoodDetails | null;
     visible: boolean;
     onClose: () => void;
+    onInclude?: (gramas: number) => void | Promise<void>;
+    carregando?: boolean;
 }
 
 
 
-export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesFoodProps) {
+export default function ModalAlimento({
+    visible,
+    food,
+    onClose,
+    onInclude,
+    carregando = false,
+}: ModalDetalhesFoodProps) {
 
     const [valor, setValor] = useState('100');
     const [gramas, setGramas] = useState(100);
+
     if (!food) return null;
+
+    const totalMacros = food.proteina + food.carb + food.gordura;
+
+    const larguraMacro = (valorMacro: number): `${number}%` =>
+        totalMacros > 0
+            ? `${(valorMacro * 100) / totalMacros}%`
+            : '0%';
+
+    const adicionar = () => {
+        if (carregando || gramas <= 0) {
+            return;
+        }
+
+        void onInclude?.(gramas);
+    };
 
     return (
         <Modal
@@ -174,7 +197,7 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                     style={[
                                         styles.porcentagemMacro,
                                         {
-                                            width: `${food.proteina * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            width: larguraMacro(food.proteina),
                                             backgroundColor: '#67BD6E',
                                         },
                                     ]}
@@ -194,7 +217,7 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                     style={[
                                         styles.porcentagemMacro,
                                         {
-                                            width: `${food.carb * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            width: larguraMacro(food.carb),
                                             backgroundColor: '#F8D558',
                                         },
                                     ]}
@@ -214,7 +237,7 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
                                     style={[
                                         styles.porcentagemMacro,
                                         {
-                                            width: `${food.gordura * 100 / (food.proteina + food.carb + food.gordura)}%`,
+                                            width: larguraMacro(food.gordura),
                                             backgroundColor: '#F47551',
                                         },
                                     ]}
@@ -227,17 +250,26 @@ export default function ModalAlimento({ visible, food, onClose }: ModalDetalhesF
 
                         <View style={styles.footer}>
                             <Pressable
-                                onPress={() => {
-                                    onClose()
-                                    setValor('100')
-                                    setGramas(100)
-                                }}>
+                                disabled={carregando}
+                                onPress={onClose}>
                                 <Text style={styles.cancelButton}> Cancelar </Text>
                             </Pressable>
 
-                            <View >
-                                <Text style={[styles.addButton, { color: '#fff' },]}> Adicionar </Text>
-                            </View>
+                            <Pressable
+                                onPress={adicionar}
+                                disabled={carregando || gramas <= 0}
+                                style={({ pressed }) => [
+                                    styles.addButton,
+                                    (carregando || gramas <= 0) && styles.addButtonDisabled,
+                                    pressed && { opacity: 0.8 },
+                                ]}
+                                accessibilityRole="button"
+                                accessibilityLabel="Adicionar alimento ao diário"
+                            >
+                                <Text style={{ color: '#fff', fontFamily: fonts.regular }}>
+                                    {carregando ? 'Salvando...' : 'Adicionar'}
+                                </Text>
+                            </Pressable>
                         </View>
 
 
@@ -340,6 +372,10 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 16,
         borderRadius: 20,
+    },
+
+    addButtonDisabled: {
+        opacity: 0.6,
     },
 
     footer: {

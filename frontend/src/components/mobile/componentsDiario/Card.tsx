@@ -4,6 +4,7 @@ import { Image, ImageSource } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from "expo-router";
 import ExpandedFoodList, { FoodList } from './ExpandedFoodList';
+import type { TipoRefeicao } from '@/services/consumo';
 
 
 
@@ -15,7 +16,9 @@ type CardProps = {
   kcal: number;
   meal: string;
   icon: ImageSource;
+  refeicao: TipoRefeicao;
   itensRegistrados?: FoodList[];
+  onDeleteItem?: (index: number) => void;
 };
 
 export default function Card({
@@ -26,7 +29,9 @@ export default function Card({
   meal,
   kcal,
   icon,
+  refeicao,
   itensRegistrados = [],
+  onDeleteItem,
 }: CardProps) {
   const router = useRouter();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -59,7 +64,12 @@ export default function Card({
 
       <View style={styles.actionsContainer}>
         <TouchableOpacity
-          onPress={() => router.push("/paciente/BuscaDeAlimentos")}
+          onPress={() =>
+            router.push({
+              pathname: "/paciente/BuscaDeAlimentos",
+              params: { refeicao },
+            })
+          }
         >
           <View style={styles.addCircle}>
             <Ionicons name='add' size={18} color={'#2D3139'} />
@@ -79,7 +89,7 @@ export default function Card({
       {isExpanded && (<ExpandedFoodList
         itensRegistrados={itensRegistrados}
         onEditItem={(index) => console.log('Editar item', index)}
-        onDeleteItem={(index) => console.log('Apagar item', index)}
+        onDeleteItem={onDeleteItem}
       />)}
 
     </View >
