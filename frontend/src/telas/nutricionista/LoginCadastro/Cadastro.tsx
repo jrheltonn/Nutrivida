@@ -5,7 +5,7 @@ import Select from "react-select";
 import { styles, selectStyles } from "./Cadastro.styles";
 import axios from "axios";
 import { useState } from "react";
-import { API_URL } from "@/config/api";
+import { Ionicons } from "@expo/vector-icons";
 //imports:
 //npm install react-select
 
@@ -13,27 +13,26 @@ export default function Cadastro() {
   const [nomeDigitado, setNomeDigitado] = useState("");
   const [emailDigitado, setEmailDigitado] = useState("");
   const [senhaDigitada, setSenhaDigitada] = useState("");
-  const [crnSelecionado, setCrnSelecionado] = useState("");
-  const [numeroInscricaoDigitado, setNumeroInscricaoDigitado] = useState("");
+  const [crnDigitado, setCrnDigitado] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const scale = useRef(new Animated.Value(1)).current;
 
-  const options = [
-    { value: "CRN-1", label: "CRN 1" },
-    { value: "CRN-2", label: "CRN 2" },
-    { value: "CRN-3", label: "CRN 3" },
-  ];
-
   const fazerCadastroNutri = async () => {
+    const crn = crnDigitado.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!/^CRN-(1[01]|[1-9])\s\d{4,6}[PS]?$/.test(crn)) {
+      alert("Informe um CRN válido. Exemplo: CRN-2 12345.");
+      return;
+    }
     try {
       const dadosParaEnviar = {
         nome: nomeDigitado,
         email: emailDigitado,
         senha: senhaDigitada,
-        crn: `${crnSelecionado} ${numeroInscricaoDigitado}`.trim(),
+        crn: crn,
       };
 
-      const response = await axios.post(`${API_URL}/auth/signup/nutricionista`, dadosParaEnviar);
+      const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
       console.log('Cadastro realizado com sucesso:', response.data);
       alert("Nutricionista cadastrado com sucesso!");
 
@@ -85,48 +84,43 @@ export default function Cadastro() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>CRN</Text>
-
-              <Select
-                options={options}
-                placeholder="Selecione ou pesquise..."
-                isSearchable
-                styles={selectStyles}
-                menuPosition="fixed"
-                menuPortalTarget={
-                  typeof document !== "undefined"
-                    ? document.body
-                    : null
-                }
-                onChange={(option) => setCrnSelecionado(option?.value || "")}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>
-                NÃƒÆ’Ã‚Âºmero de inscriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o profissional
-              </Text>
-
               <TextInput
                 style={styles.input}
-                placeholder="Informe seu nÃƒÆ’Ã‚Âºmero de inscriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o"
+                placeholder="CRN-2 12345"
                 placeholderTextColor="#B3B3B3"
-                value={numeroInscricaoDigitado}
-                onChangeText={setNumeroInscricaoDigitado}
-                
+                value={crnDigitado}
+                onChangeText={(valor) =>
+                  setCrnDigitado(valor.toUpperCase())
+                }
+                autoCapitalize="characters"
+                autoCorrect={false}
               />
             </View>
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Senha</Text>
-
-              <TextInput
-                style={styles.input}
-                placeholder="Crie sua senha"
-                placeholderTextColor="#B3B3B3"
-                secureTextEntry
-                value={senhaDigitada}
-                onChangeText={setSenhaDigitada}
-              />
+              <View style={styles.senhaContainer}>
+                <TextInput
+                  style={[styles.input, styles.senhaInput]}
+                  placeholder="Crie sua senha"
+                  placeholderTextColor="#B3B3B3"
+                  secureTextEntry={!mostrarSenha}
+                  value={senhaDigitada}
+                  onChangeText={setSenhaDigitada}
+                />
+                <Pressable
+                  onPress={() => setMostrarSenha((v) => !v)}
+                  style={styles.olhoBotao}
+                  accessibilityRole="button"
+                  accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  <Ionicons
+                    name={mostrarSenha ? "eye-off-outline" : "eye-outline"}
+                    size={22}
+                    color="#8C8C8C"
+                  />
+                </Pressable>
+              </View>
             </View>
 
             <Pressable
