@@ -52,9 +52,9 @@ export default function HomePaciente() {
       })
       .catch((error) => {
         if(error.name === "AbortError" && error instanceof Error) {
-          console.error("Erro: A requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o demorou mais de 5 segundos e foi abortada.");
+          console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
         } else {
-          console.error("Erro ao fazer a requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o:", error);
+          console.error("Erro ao fazer a requisição:", error);
         }
       })
       .finally(() => {

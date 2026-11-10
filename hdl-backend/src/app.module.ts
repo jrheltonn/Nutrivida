@@ -17,6 +17,7 @@ import { AccessModule } from './auth/acess.module.js';
 import { ConsumoModule } from './consumo/consumo.module.js';
 
 
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({

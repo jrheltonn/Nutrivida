@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, ForbiddenException, Req } from '@nestjs/common';
-import { ConsultaService } from './consulta.service.js';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ForbiddenException, Req } from '@nestjs/common';
+import { ConsultaService, type Consulta } from './consulta.service.js';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UsuarioAutenticado } from '../auth/auth.types.js';
 import { VinculoService } from '../auth/vinculo.service.js';
-import { Consulta } from './entities/consulta.entity.js';
 
 @Controller('consulta')
 export class ConsultaController {
@@ -14,8 +13,8 @@ export class ConsultaController {
     private readonly vinculoService: VinculoService,
   ) {}
 
-  private ehParticipante(user: UsuarioAutenticado, consulta: { paciente?: string; nutricionista?: string }): boolean {
-    return consulta.paciente === user.id || consulta.nutricionista === user.id;
+  private ehParticipante(user: UsuarioAutenticado, consulta: { uuid_paciente?: string; uuid_nutricionista?: string }): boolean {
+    return consulta.uuid_paciente === user.id || consulta.uuid_nutricionista === user.id;
   }
 
   private garantirParticipante(user: UsuarioAutenticado, consulta: Consulta): void {
@@ -33,8 +32,8 @@ export class ConsultaController {
       throw new ForbiddenException('Você só pode criar consultas em que participa');
     }
     const vinculado = await this.vinculoService.nutricionistaAtendePaciente(
-      createConsultaDto.nutricionista,
-      createConsultaDto.paciente,
+      createConsultaDto.uuid_nutricionista,
+      createConsultaDto.uuid_paciente,
     );
     if (!vinculado) {
       throw new ForbiddenException('O paciente não está vinculado a este nutricionista');
@@ -45,9 +44,10 @@ export class ConsultaController {
 
   @Roles('nutricionista', 'paciente')
   @Get()
-  findAll(@Req() req: any) {
+  async findAll(@Req() req: any) {
     const user: UsuarioAutenticado = req.user;
-    return this.consultaService.findAll().filter((c) => this.ehParticipante(user, c));
+    const consultas = await this.consultaService.findAll();
+    return consultas.filter((c) => this.ehParticipante(user, c));
   }
 
   @Roles('nutricionista')
@@ -70,19 +70,19 @@ export class ConsultaController {
 
   @Roles('nutricionista', 'paciente')
   @Get(':id')
-  findOne(@Param('id') id: string, @Req() req: any) {
-    const consulta = this.consultaService.findOne(id);
+  async findOne(@Param('id') id: string, @Req() req: any) {
+    const consulta = await this.consultaService.findOne(id);
     this.garantirParticipante(req.user, consulta);
     return consulta;
   }
 
   @Roles('nutricionista', 'paciente')
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateConsultaDto: UpdateConsultaDto, @Req() req: any) {
-    const consulta = this.consultaService.findOne(id);
+  async update(@Param('id') id: string, @Body() updateConsultaDto: UpdateConsultaDto, @Req() req: any) {
+    const consulta = await this.consultaService.findOne(id);
     this.garantirParticipante(req.user, consulta);
 
-    if ((updateConsultaDto.paciente !== undefined && updateConsultaDto.paciente !== consulta.paciente) || (updateConsultaDto.nutricionista !== undefined && updateConsultaDto.nutricionista !== consulta.nutricionista)) {
+    if ((updateConsultaDto.uuid_paciente !== undefined && updateConsultaDto.uuid_paciente !== consulta.uuid_paciente) || (updateConsultaDto.uuid_nutricionista !== undefined && updateConsultaDto.uuid_nutricionista !== consulta.uuid_nutricionista)) {
       throw new ForbiddenException('Não é permitido alterar paciente ou nutricionista da consulta');
     }
 
@@ -93,9 +93,9 @@ export class ConsultaController {
 
   @Roles('nutricionista', 'paciente')
   @Delete(':id')
-  remove(@Param('id') id: string, @Req() req: any) {
-    const consulta = this.consultaService.findOne(id);
+  async remove(@Param('id') id: string, @Req() req: any) {
+    const consulta = await this.consultaService.findOne(id);
     this.garantirParticipante(req.user, consulta);
-    return this.consultaService.remove(id);
+    await this.consultaService.remove(id);
   }
 }

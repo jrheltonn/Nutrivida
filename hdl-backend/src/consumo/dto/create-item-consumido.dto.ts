@@ -1,4 +1,4 @@
-import { IsInt, IsNumber, IsPositive, Min, MIN } from "class-validator";
+import { IsInt, IsNumber, IsPositive, Min } from "class-validator";
 
 export class CreateItemConsumidoDto {
     @IsInt()
