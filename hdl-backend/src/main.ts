@@ -12,12 +12,13 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: ['http://localhost:8081'],
+    // origin: ['http://localhost:8081'],
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  app.useGlobalPipes(new ValidationPipe()); // Adiciona o ValidationPipe globalmente
+  app.useGlobalPipes(new ValidationPipe()); 
   await app.listen(process.env.PORT ?? 3000);
   
 

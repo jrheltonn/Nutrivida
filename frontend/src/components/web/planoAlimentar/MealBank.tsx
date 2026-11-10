@@ -784,6 +784,7 @@ export const MealBank = forwardRef<
       </View>
       <ModalCombinacoes
         pacienteId="2d882cf5-78da-4707-b0b9-38d4897e926b"
+        planoSemanal={planoSemanal}
         onSelecionarCombinacao={carregarCombinacao}
         onDesselecionarCombinacao={limparFormulario}
       />

@@ -7,67 +7,155 @@ import {
   Param,
   Delete,
   Query,
-  UseGuards,
+  ForbiddenException,
   Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ConsultaService } from './consulta.service.js';
+import { ConsultaService, type Consulta } from './consulta.service.js';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
+import { UsuarioAutenticado } from '../auth/auth.types.js';
+import { VinculoService } from '../auth/vinculo.service.js';
 
-@UseGuards(AuthGuard, RolesGuard) // Exige token
+@UseGuards(AuthGuard, RolesGuard)
 @Controller('consulta')
 export class ConsultaController {
-  constructor(private readonly consultaService: ConsultaService) {}
+  constructor(
+    private readonly consultaService: ConsultaService,
+    private readonly vinculoService: VinculoService,
+  ) {}
+
+  private ehParticipante(
+    user: UsuarioAutenticado,
+    consulta: { uuid_paciente?: string; uuid_nutricionista?: string },
+  ): boolean {
+    return (
+      consulta.uuid_paciente === user.id ||
+      consulta.uuid_nutricionista === user.id
+    );
+  }
+
+  private garantirParticipante(
+    user: UsuarioAutenticado,
+    consulta: Consulta,
+  ): void {
+    if (!this.ehParticipante(user, consulta)) {
+      throw new ForbiddenException('Você não tem acesso a esta consulta');
+    }
+  }
 
   @Roles('nutricionista', 'paciente')
   @Post()
-  create(@Body() createConsultaDto: CreateConsultaDto) {
-    return this.consultaService.create(createConsultaDto);
+  async create(@Body() dto: CreateConsultaDto, @Req() req: any) {
+    const user: UsuarioAutenticado = req.user;
+
+    if (!this.ehParticipante(user, dto)) {
+      throw new ForbiddenException(
+        'Você só pode criar consultas em que participa',
+      );
+    }
+
+    const vinculado = await this.vinculoService.nutricionistaAtendePaciente(
+      dto.uuid_nutricionista,
+      dto.uuid_paciente,
+    );
+
+    if (!vinculado) {
+      throw new ForbiddenException(
+        'O paciente não está vinculado a este nutricionista',
+      );
+    }
+
+    return this.consultaService.create(dto);
   }
+
   @Roles('nutricionista', 'paciente')
   @Get()
-  findAll() {
-    return this.consultaService.findAll();
+  async findAll(@Req() req: any) {
+    const user: UsuarioAutenticado = req.user;
+    const consultas = await this.consultaService.findAll();
+    return consultas.filter((consulta) => this.ehParticipante(user, consulta));
   }
+
+  // Deve ficar antes da rota dinâmica @Get(':id').
+  @Roles('nutricionista')
+  @Get('minhas/hoje')
+  minhasConsultasDeHoje(@Req() req: any) {
+    const user: UsuarioAutenticado = req.user;
+    return this.consultaService.listarConsultasDeHoje(user.id);
+  }
+
   @Roles('nutricionista')
   @Get('nutricionista/:nutricionista')
   findByNutricionista(
-    @Param('nutricionista') medico: string,
+    @Param('nutricionista') nutricionistaId: string,
+    @Req() req: any,
     @Query('data') data?: string,
   ) {
-    return this.consultaService.findByNutricionistaNoDia(medico, data);
+    const user: UsuarioAutenticado = req.user;
+    if (nutricionistaId !== user.id) {
+      throw new ForbiddenException(
+        'Você não pode consultar a agenda de outro nutricionista',
+      );
+    }
+    return this.consultaService.findByNutricionistaNoDia(nutricionistaId, data);
   }
-  @Roles('nutricionista')
-  @Get('medico/:medico/pacientes')
-  findPacientes(@Param('nutricionista') medico: string) {
-    return this.consultaService.findPacientesDoMedico(medico);
-  }
-  @Roles('nutricionista')
-  @Get('minhas/hoje')
-  async minhasConsultasDeHoje(@Req() req: any) {
-    const nutricionistaId = req.user.id;
 
-    return this.consultaService.listarConsultasDeHoje(nutricionistaId);
+  @Roles('nutricionista')
+  @Get('nutricionista/:nutricionista/pacientes')
+  findPacientes(
+    @Param('nutricionista') nutricionistaId: string,
+    @Req() req: any,
+  ) {
+    const user: UsuarioAutenticado = req.user;
+    if (nutricionistaId !== user.id) {
+      throw new ForbiddenException(
+        'Você não pode consultar pacientes de outro nutricionista',
+      );
+    }
+    return this.consultaService.findPacientesDoMedico(nutricionistaId);
   }
+
   @Roles('nutricionista', 'paciente')
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.consultaService.findOne(id);
+  async findOne(@Param('id') id: string, @Req() req: any) {
+    const consulta = await this.consultaService.findOne(id);
+    this.garantirParticipante(req.user, consulta);
+    return consulta;
   }
+
   @Roles('nutricionista', 'paciente')
   @Patch(':id')
-  update(
+  async update(
     @Param('id') id: string,
-    @Body() updateConsultaDto: UpdateConsultaDto,
+    @Body() dto: UpdateConsultaDto,
+    @Req() req: any,
   ) {
-    return this.consultaService.update(id, updateConsultaDto);
+    const consulta = await this.consultaService.findOne(id);
+    this.garantirParticipante(req.user, consulta);
+
+    if (
+      (dto.uuid_paciente !== undefined &&
+        dto.uuid_paciente !== consulta.uuid_paciente) ||
+      (dto.uuid_nutricionista !== undefined &&
+        dto.uuid_nutricionista !== consulta.uuid_nutricionista)
+    ) {
+      throw new ForbiddenException(
+        'Não é permitido alterar paciente ou nutricionista da consulta',
+      );
+    }
+
+    return this.consultaService.update(id, dto);
   }
+
   @Roles('nutricionista', 'paciente')
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string, @Req() req: any) {
+    const consulta = await this.consultaService.findOne(id);
+    this.garantirParticipante(req.user, consulta);
     return this.consultaService.remove(id);
   }
 }

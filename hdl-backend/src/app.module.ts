@@ -10,6 +10,11 @@ import { AlimentoModule } from './alimento/alimento.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
 import { GastoEnergeticoModule } from './gasto-energetico/gasto-energetico.module.js';
 import { DietaModule } from './dieta/dieta.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth/auth.guard.js';
+import { RolesGuard } from './auth/roles.guard.js';
+import { AccessModule } from './auth/acess.module.js';
+import { ConsumoModule } from './consumo/consumo.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -21,13 +26,25 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ObserveModule.forRoot({
       appKey: 'YOUR_APP_KEY',
       appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'hdl-backend', 
+      serviceId: 'hdl-backend',
     }),
 
     SupabaseModule,
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,
+    AccessModule,
+    UsuarioModule,
+    AuthModule,
+    ConsultaModule,
+    AlimentoModule,
+    GastoEnergeticoModule,
+    DietaModule,
+    ConsumoModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Autorização global
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}

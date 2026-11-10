@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,13 +8,12 @@ import {
   TextInput,
   useWindowDimensions,
 } from "react-native";
-import { styles } from "./styles";
 import { router } from "expo-router";
+import { styles } from "./styles";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { Erro } from "@/components/web/planoAlimentar/popUpDeErro/erro";
 
-//Tipos de paciente
-//Tipo de dados que são retornados pela API do backend
+// Dados de pacientes retornados pela API.
 type PacienteAPI = {
   uuid: string;
   uuid_nutricionista: string;
@@ -27,7 +26,8 @@ type PacienteAPI = {
     foto: string | null;
   } | null;
 };
-//Tipos de dados mostrados na tela do dashboard do nutricionista
+
+// Dados usados para apresentar pacientes no dashboard.
 type PacienteTela = {
   idPct: string;
   nome: string;
@@ -48,22 +48,25 @@ type ConsultaAPI = {
   nome_paciente: string;
 };
 
+const API_URL = "http://localhost:3000";
+
 const coresObjetivo: Record<string, string> = {
-  "Perda de Peso": "#f87171", // Vermelho
-  "Ganho de Massa Muscular": "#60a5fa", // Azul
-  "Melhora na Performance": "#34d399", // Verde
+  GANHO_MASSA_MUSUCULAR: "#f8d271",
+  REEDUCACAO_ALIMENTAR: "#60a5fa",
+  MANUTENCAO_PESO: "#34d399",
+  EMAGRECIMENTO_DEFINICAO: "#f87171",
 };
 
 function calcularIdade(dataNascimento: string | null): number | null {
   if (!dataNascimento) return null;
 
-  // Espera o formato YYYY-MM-DD
   const partes = dataNascimento.split("-");
   if (partes.length !== 3) return null;
+
   const [ano, mes, dia] = partes.map(Number);
   const nascimento = new Date(ano, mes - 1, dia);
   const hoje = new Date();
-  // Verifica se a data é válida e não está no futuro
+
   if (
     nascimento.getFullYear() !== ano ||
     nascimento.getMonth() !== mes - 1 ||
@@ -72,19 +75,20 @@ function calcularIdade(dataNascimento: string | null): number | null {
   ) {
     return null;
   }
+
   let idade = hoje.getFullYear() - ano;
   const jaFezAniversario =
     hoje.getMonth() + 1 > mes ||
     (hoje.getMonth() + 1 === mes && hoje.getDate() >= dia);
-  if (!jaFezAniversario) {
-    idade--;
-  }
+
+  if (!jaFezAniversario) idade--;
   return idade;
 }
 
 export function LayoutBase() {
   const { width } = useWindowDimensions();
   const isCompact = width < 900;
+
   const [pacientes, setPacientes] = useState<PacienteTela[]>([]);
   const [carregandoPacientes, setCarregandoPacientes] = useState(true);
   const [erroPacientes, setErroPacientes] = useState<string | null>(null);
@@ -94,21 +98,22 @@ export function LayoutBase() {
   const [carregandoConsultas, setCarregandoConsultas] = useState(true);
   const [erroConsultas, setErroConsultas] = useState<string | null>(null);
 
-  // Estado para guardar a resposta do back
   const [mensagemBackend, setMensagemBackend] = useState(
     "Conectando ao servidor...",
   );
 
-  // Fazendo a requisicao assim que a tela abre
+  // Verifica a conexão com o servidor ao abrir a tela.
   useEffect(() => {
-    const URL_BACKEND = "http://localhost:3000";
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+    fetchAutenticado(API_URL, { signal: controller.signal })
       .then(async (resposta) => {
         const texto = await resposta.text();
-        setMensagemBackend(`Conexao OK: ${texto}`);
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP ${resposta.status}`);
+        }
+        setMensagemBackend(`Conexão OK: ${texto}`);
       })
       .catch((error) => {
         if (error instanceof Error && error.name === "AbortError") {
@@ -118,26 +123,31 @@ export function LayoutBase() {
           setMensagemBackend("Backend offline (verifique o servidor)");
         }
       })
-      .finally(() => {
-        clearTimeout(timeoutId);
-      });
+      .finally(() => clearTimeout(timeoutId));
+
+    return () => {
+      controller.abort();
+      clearTimeout(timeoutId);
+    };
   }, []);
+
+  // Recupera os pacientes do nutricionista logado.
   useEffect(() => {
+    let ativo = true;
+
     async function carregarPacientes() {
       try {
         setCarregandoPacientes(true);
         setErroPacientes(null);
 
         const resposta = await fetchAutenticado(
-          "http://localhost:3000/cadastro/meus-pacientes",
+          `${API_URL}/cadastro/meus-pacientes`,
         );
-
         if (!resposta.ok) {
           throw new Error(`Erro ao buscar pacientes: ${resposta.status}`);
         }
 
         const dados: PacienteAPI[] = await resposta.json();
-
         const pacientesFormatados: PacienteTela[] = dados.map((paciente) => ({
           idPct: paciente.uuid,
           nome: paciente.usuario?.nome ?? "Sem nome",
@@ -147,44 +157,62 @@ export function LayoutBase() {
           foto: require("../../../../assets/images/semfoto.png"),
         }));
 
-        setPacientes(pacientesFormatados);
+        if (ativo) setPacientes(pacientesFormatados);
       } catch (erro) {
         console.error("Erro ao carregar pacientes:", erro);
-        setErroPacientes(
-          "Não foi possível carregar os pacientes. Verifique sua conexão e tente novamente.",
-        );
+        if (ativo) {
+          setErroPacientes(
+            "Não foi possível carregar os pacientes. Verifique sua conexão e tente novamente.",
+          );
+        }
       } finally {
-        setCarregandoPacientes(false);
+        if (ativo) setCarregandoPacientes(false);
       }
     }
 
     carregarPacientes();
+    return () => {
+      ativo = false;
+    };
   }, []);
-  const pacientesFiltrados = pacientes.filter((paciente) =>
-    paciente.nome.toLowerCase().includes(busca.trim().toLowerCase()),
-  );
+
+  // Recupera as consultas agendadas para hoje.
   useEffect(() => {
+    let ativo = true;
+
     async function carregarConsultas() {
       try {
         setCarregandoConsultas(true);
         setErroConsultas(null);
+
         const resposta = await fetchAutenticado(
-          "http://localhost:3000/consulta/minhas/hoje",
+          `${API_URL}/consulta/minhas/hoje`,
         );
         if (!resposta.ok) {
           throw new Error(`Erro ao buscar consultas: ${resposta.status}`);
         }
+
         const dados: ConsultaAPI[] = await resposta.json();
-        setConsultas(dados);
+        if (ativo) setConsultas(dados);
       } catch (erro) {
         console.error("Erro ao carregar consultas:", erro);
-        setErroConsultas("Não foi possível carregar as consultas de hoje.");
+        if (ativo) {
+          setErroConsultas("Não foi possível carregar as consultas de hoje.");
+        }
       } finally {
-        setCarregandoConsultas(false);
+        if (ativo) setCarregandoConsultas(false);
       }
     }
+
     carregarConsultas();
+    return () => {
+      ativo = false;
+    };
   }, []);
+
+  const pacientesFiltrados = pacientes.filter((paciente) =>
+    paciente.nome.toLowerCase().includes(busca.trim().toLowerCase()),
+  );
 
   return (
     <>
@@ -199,7 +227,6 @@ export function LayoutBase() {
             <Text style={styles.subtitulo}>
               Bem-vinda de volta ao NutriVida
             </Text>
-
             <Text
               style={{
                 ...styles.subtitulo,
@@ -224,15 +251,17 @@ export function LayoutBase() {
                 style={styles.notificacao}
               />
             </TouchableOpacity>
-
             <Image
               source={require("../../../../assets/images/user.png")}
               style={styles.user}
             />
           </View>
         </View>
+
         <View style={styles.consultas}>
           <Text style={styles.titulo}>Consultas de hoje</Text>
+
+          {/* Mantido da versão anterior para facilitar os testes do plano alimentar. */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -261,6 +290,7 @@ export function LayoutBase() {
               </Text>
             </TouchableOpacity>
           </ScrollView>
+
           {carregandoConsultas && (
             <Text style={styles.subtitulo}>Carregando consultas...</Text>
           )}
@@ -270,8 +300,9 @@ export function LayoutBase() {
               Nenhuma consulta agendada para hoje.
             </Text>
           )}
+
           <ScrollView
-            horizontal={true}
+            horizontal
             showsHorizontalScrollIndicator={false}
             style={{ marginTop: 10 }}
             contentContainerStyle={styles.lista}
@@ -289,19 +320,11 @@ export function LayoutBase() {
                     <Text style={styles.hora}>
                       {consulta.horario_inicio.slice(0, 5)}
                     </Text>
-
                     <Text style={styles.subtitulo}>{consulta.local}</Text>
                   </View>
-
-                  <Text
-                    style={{
-                      ...styles.subtitulo,
-                      fontWeight: "bold",
-                    }}
-                  >
+                  <Text style={{ ...styles.subtitulo, fontWeight: "bold" }}>
                     {consulta.nome_paciente}
                   </Text>
-
                   <Text style={styles.subtitulo}>
                     Até {consulta.horario_fim.slice(0, 5)}
                   </Text>
@@ -324,6 +347,7 @@ export function LayoutBase() {
                 Lista de acompanhamento ativo
               </Text>
             </View>
+
             <View
               style={[styles.campoBusca, isCompact && styles.campoBuscaCompact]}
             >
@@ -338,19 +362,21 @@ export function LayoutBase() {
                 onChangeText={setBusca}
               />
             </View>
-            <View
+
+            <TouchableOpacity
               style={[
                 styles.botaoAdicionar,
                 isCompact && styles.botaoAdicionarCompact,
               ]}
+              onPress={() => router.push("/nutricionista/cadastroPaciente")}
+              activeOpacity={0.7}
             >
-              <TouchableOpacity>
-                <Text style={styles.textoBotaoAdicionar}>
-                  + Adicionar Paciente
-                </Text>
-              </TouchableOpacity>
-            </View>
+              <Text style={styles.textoBotaoAdicionar}>
+                + Adicionar Paciente
+              </Text>
+            </TouchableOpacity>
           </View>
+
           {carregandoPacientes && (
             <Text style={styles.subtitulo}>Carregando pacientes...</Text>
           )}
@@ -360,6 +386,7 @@ export function LayoutBase() {
             pacientesFiltrados.length === 0 && (
               <Text style={styles.subtitulo}>Nenhum paciente encontrado.</Text>
             )}
+
           <ScrollView
             horizontal={isCompact}
             showsHorizontalScrollIndicator={isCompact}
@@ -391,7 +418,7 @@ export function LayoutBase() {
 
               <View style={styles.listaPacientes}>
                 <ScrollView
-                  showsVerticalScrollIndicator={true}
+                  showsVerticalScrollIndicator
                   style={styles.listaPacientesScroll}
                   contentContainerStyle={{ paddingBottom: 20 }}
                 >
@@ -431,6 +458,7 @@ export function LayoutBase() {
                           {paciente.objetivo}
                         </Text>
                       </View>
+
                       <Text
                         style={[
                           styles.pacienteUltimaConsulta,
@@ -448,7 +476,10 @@ export function LayoutBase() {
                             params: {
                               nome: paciente.nome,
                               objetivo: paciente.objetivo,
-                              idade: String(paciente.idade),
+                              idade:
+                                paciente.idade !== null
+                                  ? String(paciente.idade)
+                                  : "",
                               peso: String(90),
                               id: paciente.idPct,
                             },
@@ -469,6 +500,7 @@ export function LayoutBase() {
           </ScrollView>
         </View>
       </ScrollView>
+
       <Erro
         visible={erroPacientes !== null || erroConsultas !== null}
         message={erroPacientes ?? erroConsultas ?? ""}

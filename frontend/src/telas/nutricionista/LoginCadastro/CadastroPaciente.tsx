@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Select from "react-select";
-
+import { API_URL } from "@/config/api";
+import { obterToken } from "@/services/autenticacao";
 import { styles, selectStyles } from "./CadastroPaciente.styles";
 
 const restricoes = [
@@ -40,15 +41,54 @@ const metas = [
   },
 ];
 
-export default function CadastroPaciente() {
-  const [restricoesSelecionadas, setRestricoesSelecionadas] = useState([
-    "Intolerância à Lactose",
-    "Alergia a Glúten (Celíaco)",
-  ]);
+const META_API: Record<string, string> = {
+  "emagrecimento-definicao": "EMAGRECIMENTO_DEFINICAO",
+  "ganho-massa": "GANHO_MASSA_MUSUCULAR",
+  manutencao: "MANUTENCAO_PESO",
+  reeducacao: "REEDUCACAO_ALIMENTAR",
+};
 
-  const [preferenciasSelecionadas, setPreferenciasSelecionadas] = useState([
-    "Sem Açúcar",
-  ]);
+const RESTRICAO_API: Record<string, string> = {
+  "Intolerância à Lactose": "INTOLERANCIA_LACTOSE",
+  "Alergia a Glúten (Celíaco)": "INTOLERANCIA_GLUTEN",
+  "Diabético": "DIABETES",
+  "Hipertenso": "HIPERTENSAO",
+  "Alergia a Amendoim": "ALERGIA_AMENDOIM",
+  "Alergia a Frutos do Mar": "ALERGIA_FRUTOS_MAR",
+};
+
+const PREFERENCIA_API: Record<string, string> = {
+  "Vegano": "VEGANO",
+  "Vegetariano": "VEGETARIANO",
+  "Low Carb": "LOW_CARB",
+  "Sem Açúcar": "SEM_ACUCAR",
+};
+
+const paraNumero = (valor: string): number => Number(valor.trim().replace(",", "."));
+
+const dataValida = (texto: string): boolean => {
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!partes) return false;
+  const dia = Number(partes[1]);
+  const mes = Number(partes[2]);
+  const ano = Number(partes[3]);
+  const data = new Date(ano, mes - 1, dia);
+  return ( data.getFullYear() === ano && data.getMonth() === mes - 1 && data.getDate() === dia );
+};
+
+export default function CadastroPaciente() {
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [nascimento, setNascimento] = useState("");
+  const [meta, setMeta] = useState<string>(metas[0].value);
+  const [peso, setPeso] = useState("");
+  const [altura, setAltura] = useState("");
+  const [cintura, setCintura] = useState("");
+  const [quadril, setQuadril] = useState("");
+  const [gordura, setGordura] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [restricoesSelecionadas, setRestricoesSelecionadas] = useState<string[]>([]);
+  const [preferenciasSelecionadas, setPreferenciasSelecionadas] = useState<string[]>([]);
 
   const alternarRestricao = (restricao: string) => {
     setRestricoesSelecionadas((anteriores) =>
@@ -64,6 +104,93 @@ export default function CadastroPaciente() {
         ? anteriores.filter((item) => item !== preferencia)
         : [...anteriores, preferencia]
     );
+  };
+
+  const limparFormulario = () => {
+    setNome("");
+    setEmail("");
+    setNascimento("");
+    setMeta(metas[0].value);
+    setPeso("");
+    setAltura("");
+    setCintura("");
+    setQuadril("");
+    setGordura("");
+    setRestricoesSelecionadas([]);
+    setPreferenciasSelecionadas([]);
+  };
+
+  const handleCadastrar = async () => {
+    if (enviando) return;
+
+    if (
+      !nome.trim() || !email.trim() || !nascimento.trim() || !peso.trim() || !altura.trim() || !cintura.trim() ||
+      !quadril.trim() || !gordura.trim()
+    ) {
+      window.alert("Preencha todos os campos obrigatórios.");
+      return;
+    }
+
+    if (!dataValida(nascimento)) {
+      window.alert("Data de nascimento inválida. Use DD/MM/AAAA.");
+      return;
+    }
+
+    const valores = [peso, altura, cintura, quadril, gordura].map(paraNumero);
+    if (valores.some((v) => Number.isNaN(v) || v <= 0)) {
+      window.alert("Peso, altura, medidas e gordura devem ser números maiores que zero.");
+      return;
+    }
+    const [pesoNum, alturaNum, cinturaNum, quadrilNum, gorduraNum] = valores;
+
+    setEnviando(true);
+    try {
+      const token = await obterToken();
+
+      const resp = await fetch(`${API_URL}/auth/signup/paciente`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          nome: nome.trim(),
+          email: email.trim(),
+          senha: "Senha@123",
+          data_nascimento: nascimento,
+          meta: META_API[meta],
+          peso_kg: pesoNum,
+          altura_cm: alturaNum,
+          cintura_cm: cinturaNum,
+          quadril_cm: quadrilNum,
+          gordura_percentual: gorduraNum,
+          restricoes: restricoesSelecionadas.map((r) => RESTRICAO_API[r]),
+          preferencias: preferenciasSelecionadas.map((p) => PREFERENCIA_API[p]),
+        }),
+      });
+
+      const corpo = await resp.json().catch(() => null);
+
+      if (!resp.ok) {
+        const mensagem = Array.isArray(corpo?.message)
+          ? corpo.message.join("\n")
+          : corpo?.message;
+        throw new Error(mensagem ?? "Falha ao cadastrar paciente");
+      }
+
+      window.alert("Paciente cadastrado com sucesso!");
+      limparFormulario();
+    } catch (e) {
+      window.alert(
+        e instanceof TypeError
+          ? "Não foi possível conectar ao servidor."
+          : e instanceof Error
+            ? e.message
+            : "Erro ao cadastrar",
+      );
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -95,6 +222,8 @@ export default function CadastroPaciente() {
               style={styles.input}
               placeholder="Ex: João Silva de Souza"
               placeholderTextColor="#9CA3AF"
+              value={nome}
+              onChangeText={setNome}
             />
           </View>
 
@@ -107,6 +236,8 @@ export default function CadastroPaciente() {
               placeholderTextColor="#9CA3AF"
               keyboardType="email-address"
               autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
             />
           </View>
 
@@ -118,6 +249,8 @@ export default function CadastroPaciente() {
                 style={styles.input}
                 placeholder="Ex: 11/05/2006"
                 placeholderTextColor="#9CA3AF"
+                value={nascimento}
+                onChangeText={setNascimento}
               />
             </View>
 
@@ -127,6 +260,7 @@ export default function CadastroPaciente() {
               <Select
                 options={metas}
                 defaultValue={metas[0]}
+                onChange={(opcao) => setMeta(opcao?.value ?? metas[0].value)}
                 styles={selectStyles}
                 isSearchable={false}
                 menuPortalTarget={
@@ -157,6 +291,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 78.5"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={peso}
+                  onChangeText={setPeso}
                 />
 
                 <Text style={styles.suffix}>kg</Text>
@@ -172,6 +308,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 175"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="numeric"
+                  value={altura}
+                  onChangeText={setAltura}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -189,6 +327,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 82"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={cintura}
+                  onChangeText={setCintura}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -204,6 +344,8 @@ export default function CadastroPaciente() {
                   placeholder="Ex: 96"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
+                  value={quadril}
+                  onChangeText={setQuadril}
                 />
 
                 <Text style={styles.suffix}>cm</Text>
@@ -220,6 +362,8 @@ export default function CadastroPaciente() {
                 placeholder="Ex: 14.5"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="decimal-pad"
+                value={gordura}
+                onChangeText={setGordura}
               />
 
               <Text style={styles.suffix}>%</Text>
@@ -333,7 +477,11 @@ export default function CadastroPaciente() {
           <Text style={styles.cancelButtonText}>Cancelar</Text>
         </Pressable>
 
-        <Pressable style={styles.submitButton}>
+        <Pressable
+          style={styles.submitButton}
+          onPress={handleCadastrar}
+          disabled={enviando}
+        >
           <Feather name="send" size={19} color="#FFFFFF" />
 
           <Text style={styles.submitButtonText}>

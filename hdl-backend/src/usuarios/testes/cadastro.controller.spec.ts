@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing";
-import { CadastroController } from "./cadastro.controller.js";
-import { AuthService } from "../auth/auth.service.js";
+import { CadastroController } from "../cadastro.controller.js";
+import { AuthService } from "../../auth/auth.service.js";
 
 
 describe('CadastroController', () => {

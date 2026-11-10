@@ -10,7 +10,7 @@ import {
 import { Type } from 'class-transformer';
 import { CreateSubstitutoRefeicaoDto } from './create-substituto-refeicao.dto.js';
 export class CreateUnidadeRefeicaoDto {
-  @IsInt() @IsPositive() alimentoId: number;
+  @IsInt() @IsPositive() alimento_id: number;
   @IsNumber() @IsPositive() quantidade: number;
   @IsAlpha() unidade: string;
 

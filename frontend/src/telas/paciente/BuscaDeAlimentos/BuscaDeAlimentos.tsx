@@ -1,152 +1,226 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRouter } from "expo-router";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native"; 
+import { useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Alert,
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "@/components/mobile/buscaDeAlimentos/SearchBar";
 import FoodItem from "@/components/mobile/buscaDeAlimentos/FoodItem";
 import Navabar from "@/components/mobile/Navbarmob";
-import ModalAlimento, { FoodDetails } from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
+import ModalAlimento from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
 import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
-import { fetchAutenticado, obterToken } from "@/services/autenticacao";
+import { buscarAlimentos } from "@/services/alimentos";
+import { registrarConsumo, type TipoRefeicao } from "@/services/consumo";
+import { dataLocalISO } from "@/utils/data";
 
-// mock de dados até a integração com a tabela TACO
-const foodsMock: FoodDetails[] = [
-    {nome: 'Iogurte Natural', grupoAlimentar: 'Leite e derivados', proteina: 4.10, carboidrato: 1.9, gordura: 3, calorias: 51},
-    {nome: 'Banana prata', grupoAlimentar: 'Frutas e derivados', proteina: 1.30, carboidrato: 26, gordura: 0.1, calorias: 98},
-    {nome: 'Ovo cozido', grupoAlimentar: 'Ovos e derivados', proteina: 13.3, carboidrato: 0.6, gordura: 9.5, calorias: 146},
-    {nome: 'Cenoura cozida', grupoAlimentar: 'Verduras, hortaliças e derivados', proteina: 0.8, carboidrato: 6.7, gordura: 0.2, calorias: 30},
-    {nome: 'Arroz integral', grupoAlimentar: 'Cereais e derivados', proteina: 2.6, carboidrato: 25.8, gordura: 1, calorias: 124},
-]    
+type Alimentoref = {
+  id: number;
+  nome: string;
+  kcal: number;
+  proteina: number;
+  carb: number;
+  gordura: number;
+};
 
+const TIPOS_REFEICAO: TipoRefeicao[] = [
+  "cafe_da_manha",
+  "almoco",
+  "lanche",
+  "jantar",
+];
+
+function ehTipoRefeicao(valor: string | undefined): valor is TipoRefeicao {
+  return TIPOS_REFEICAO.includes(valor as TipoRefeicao);
+}
 
 export default function BuscaDeAlimentos() {
-const [alimentoSelecionado, setAlimentoSelecionado] = useState<FoodDetails | null>(null);
-const [isModalOpen, setIsModalOpen] = useState(false);
-const [searchTerm,setSearchTerm] = useState('');
-console.log(searchTerm.length)
-   const router = useRouter();
+  const router = useRouter();
+  const { refeicao } = useLocalSearchParams<{ refeicao?: string }>();
+  const tipoRefeicao: TipoRefeicao = ehTipoRefeicao(refeicao)
+    ? refeicao
+    : "cafe_da_manha";
 
-   function handleSearch(text:string ){
-       
-        setSearchTerm(text)
-   }
-  
+  const [listaAlimentoSelecionado, setListaAlimentoSelecionado] = useState<
+    Alimentoref[]
+  >([]);
+  const [alimentoSelecionado, setAlimentoSelecionado] =
+    useState<Alimentoref | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [salvando, setSalvando] = useState(false);
 
-   const filteredFoods = foodsMock.filter(item=>item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()))
-   const data = searchTerm === null ?   foodsMock : filteredFoods
+  useEffect(() => {
+    async function carregarAlimentos() {
+      try {
+        const dados = await buscarAlimentos();
+        const alimentosFormatados = dados.map((alimento) => ({
+          id: alimento?.id_alimento ?? 0,
+          nome: alimento?.descricao.replaceAll(",", " ") ?? "",
+          kcal: alimento?.energia_kcal ?? 0,
+          proteina: alimento?.proteina_g ?? 0,
+          carb: alimento?.carboidratos_g ?? 0,
+          gordura: alimento?.lipidios_g ?? 0,
+        }));
 
-   useEffect(() => {
-    const URL_BACKEND = "http://localhost:3000";
-    const controller = new AbortController();
-    const timeoutid = setTimeout(() => controller.abort(), 5000);
+        setListaAlimentoSelecionado(alimentosFormatados);
+      } catch (erro) {
+        console.error("Erro ao carregar alimentos:", erro);
+      }
+    }
 
-    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error("Erro na requisição");
-            }
-            const texto = response.text();
-            console.log("Resposta do backend:", texto);
-        })
-        .catch((error) => {
-            if(error.name === "AbortError" && error instanceof Error) {
-                console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
-            } else {
-                console.error("Erro ao fazer a requisição:", error);
-            }
-        })
-        .finally(() => {
-            clearTimeout(timeoutid);
-        });
-    }, []);
+    carregarAlimentos();
+  }, []);
 
-    return(
-        <SafeAreaView
-            style={styles.container}
-        >
+  const filteredFoods = listaAlimentoSelecionado.filter((item) =>
+    item.nome.toLocaleLowerCase().includes(searchTerm.toLowerCase()),
+  );
 
-        <ScrollView>
-            <View style={styles.header}>
-                <Pressable
-                    style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                    onPress={() => router.replace("/paciente/diario")}
-                    accessibilityRole="button"
-                    accessibilityLabel="Voltar para o diário"
-                >
-                    <Ionicons name="arrow-back" size={20} color="#333" />
-                </Pressable>
+  const handleAdicionar = async (gramas: number) => {
+    if (!alimentoSelecionado || salvando) {
+      return;
+    }
 
-                <Text style={styles.title}>
-                    Busca de Alimentos
-                </Text>
+    if (gramas <= 0) {
+      Alert.alert(
+        "Quantidade inválida",
+        "Informe uma quantidade maior que zero.",
+      );
+      return;
+    }
 
-                </View>
+    setSalvando(true);
 
-            <SearchBar onSearch={handleSearch} />
+    try {
+      await registrarConsumo({
+        data_consumo: dataLocalISO(),
+        tipo_refeicao: tipoRefeicao,
+        itens: [
+          {
+            id_alimento: alimentoSelecionado.id,
+            quantidade_g: gramas,
+          },
+        ],
+      });
 
-            <View style={styles.foodContainer}> 
-                {data.map((food) => (
-                    <FoodItem key={food.nome} name={food.nome} onSelecionarAlimento={() => {
-                            setAlimentoSelecionado(food);
-                            setIsModalOpen(true);
-                        }
-                    } />
+      setIsModalOpen(false);
+      setAlimentoSelecionado(null);
 
-                ))}
-            </View> 
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace("/paciente/diario");
+      }
+    } catch (erro) {
+      Alert.alert(
+        "Erro",
+        erro instanceof Error
+          ? erro.message
+          : "Não foi possível adicionar o alimento.",
+      );
+    } finally {
+      setSalvando(false);
+    }
+  };
 
-            <ModalAlimento visible={isModalOpen} food={alimentoSelecionado} onClose={() => setIsModalOpen(false)}/>
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView>
+        <View style={styles.header}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace("/paciente/diario");
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para o diário"
+          >
+            <Ionicons name="arrow-back" size={20} color="#333" />
+          </Pressable>
 
-        </ScrollView>
+          <Text style={styles.title}>Busca de Alimentos</Text>
+        </View>
 
-        <Navabar activeTab={"Diario"}/>
+        <SearchBar onSearch={setSearchTerm} />
 
-        </SafeAreaView>
-    );
+        <View style={styles.foodContainer}>
+          {filteredFoods.map((food) => (
+            <FoodItem
+              key={food.id}
+              name={food.nome}
+              onSelecionarAlimento={() => {
+                setAlimentoSelecionado(food);
+                setIsModalOpen(true);
+              }}
+            />
+          ))}
+        </View>
 
+        <ModalAlimento
+          key={`${alimentoSelecionado?.id ?? "fechado"}-${isModalOpen}`}
+          visible={isModalOpen}
+          food={alimentoSelecionado}
+          onClose={() => {
+            setIsModalOpen(false);
+            setAlimentoSelecionado(null);
+          }}
+          onInclude={handleAdicionar}
+          carregando={salvando}
+        />
+      </ScrollView>
 
+      <Navabar activeTab={"Diario"} />
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#FFFF',
-        paddingHorizontal: 30,
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFF",
+    paddingHorizontal: 30,
+  },
 
-    },
+  header: {
+    flexDirection: "row",
+    marginBottom: "4%",
+    marginTop: "4%",
+  },
 
-    header: {
-        flexDirection: 'row',
-        marginBottom: '4%',
-        marginTop: '4%'
-    },
+  button: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
-    button: {
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    
-    buttonPressed: {
-        backgroundColor: '#eee',
-    },
+  buttonPressed: {
+    backgroundColor: "#eee",
+  },
 
-    title: {
-        paddingHorizontal: '8%',
-        paddingVertical: 1,
-        color: '#000000',
-        fontSize: 24,
-        fontWeight: 'bold',
-        fontFamily: fonts.regular,
-        marginLeft: 12,
-    },
+  title: {
+    paddingHorizontal: "8%",
+    paddingVertical: 1,
+    color: "#000000",
+    fontSize: 24,
+    fontWeight: "bold",
+    fontFamily: fonts.regular,
+    marginLeft: 12,
+  },
 
-    foodContainer: {
-        gap: 10,
-        marginTop: 20,
-        width: '100%',
-    },
-
-    
-})
-
+  foodContainer: {
+    gap: 10,
+    marginTop: 20,
+    width: "100%",
+  },
+});

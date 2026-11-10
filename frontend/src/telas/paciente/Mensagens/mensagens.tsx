@@ -3,14 +3,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/mobile/Navbarmob";
 import { fetchAutenticado, obterToken } from "@/services/autenticacao";
 import { useEffect } from "react";
+import { API_URL } from "@/config/api";
 
 export default function MensagensPaciente() {
   useEffect(() => {
-    const URL_BACKEND = "http://localhost:3000";
     const controller = new AbortController();
     const timeoutid = setTimeout(() => controller.abort(), 5000);
 
-    fetchAutenticado(URL_BACKEND, { signal: controller.signal })
+    fetchAutenticado(API_URL, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
           throw new Error("Erro na requisição");
@@ -19,8 +19,10 @@ export default function MensagensPaciente() {
         console.log("Resposta do backend:", texto);
       })
       .catch((error) => {
-        if(error.name === "AbortError" && error instanceof Error) {
-          console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+        if (error.name === "AbortError" && error instanceof Error) {
+          console.error(
+            "Erro: A requisição demorou mais de 5 segundos e foi abortada.",
+          );
         } else {
           console.error("Erro ao fazer a requisição:", error);
         }

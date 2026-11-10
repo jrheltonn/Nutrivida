@@ -3,7 +3,7 @@ import { fonts } from "@/styles/fonts";
 import Svg, { Path } from 'react-native-svg';
 import RefeicaoCard from "./RefeicaoCard";
 import MacrosCard from "./MacrosCard";
-import { Refeicao, Plano } from "@/telas/paciente/Home/home";
+import type { Refeicao, Plano } from "@/types/paciente";
 import MeiaLua from "./GraficoMeiaLua";
 
 interface ResumoProps {
@@ -28,12 +28,12 @@ export default function ResumoDeHoje({refeicao, plano}: ResumoProps ) {
             <MeiaLua value={totalCalorias} max={plano.caloriaMeta}/>
 
             <View style={{flexDirection: 'row', alignContent: 'space-evenly', alignSelf: 'center', marginTop: 7,}}>
-                <MacrosCard tipo={'Proteínas'} meta={plano.proteinaMeta} total={totalProteinas} icone={require('frontend/assets/images/proteina.png')}/>
-                <MacrosCard tipo={'Carboidratos'} meta={plano.carboMeta} total={totalCarbos} icone={require('frontend/assets/images/carbo.png')}/>
-                <MacrosCard tipo={'Gorduras'} meta={plano.gorduraMeta} total={totalGorduras} icone={require('frontend/assets/images/gordura.png')}/>
+                <MacrosCard tipo={'Proteínas'} meta={plano.proteinaMeta} total={totalProteinas} icone={require('@/assets/images/proteina.png')}/>
+                <MacrosCard tipo={'Carboidratos'} meta={plano.carboMeta} total={totalCarbos} icone={require('@/assets/images/carbo.png')}/>
+                <MacrosCard tipo={'Gorduras'} meta={plano.gorduraMeta} total={totalGorduras} icone={require('@/assets/images/gordura.png')}/>
             </View>
 
-            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeição </Text>
+            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeiÃ§Ã£o </Text>
 
             <View style={{flexDirection: 'row', alignContent: 'space-evenly', alignSelf: 'center', marginTop: 7,}}>
                 {refeicao.map((refeicaoItem) => (
@@ -80,4 +80,3 @@ const styles = StyleSheet.create({
 
 
 });
-

@@ -1,77 +1,171 @@
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet } from "react-native";
-import React, { useEffect, useState } from "react";
-import type { ConfiguracaoDieta, PlanoSemanal } from "@/types/planoAlimentar";
-import axios from "axios";
-
-//--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+import type {
+  ConfiguracaoDieta,
+  PlanoSemanal,
+  DiaDaSemana,
+  TipoRefeicao,
+} from "@/types/planoAlimentar";
+import { fetchAutenticado } from "@/services/autenticacao";
 
 type Props = {
   pacienteId: string;
+  /** Combinações ainda em edição, mantidas no localStorage pelo MealBank. */
+  planoSemanal?: ConfiguracaoDieta;
   onSelecionarCombinacao: (config: PlanoSemanal) => void;
   onDesselecionarCombinacao: () => void;
 };
 
-type Dieta = {
+// Formato retornado pelo DietaService.findAll() atual.
+type ItemAPI = {
+  alimento_id: number;
+  quantidade: number;
+  // Somente será preenchido se a API passar a devolver substitutos.
+  substitutos?: Array<{ alimento_id: number; quantidade: number }>;
+};
+
+type RefeicaoAPI = {
+  tipo: string;
+  horario: string | null;
+  itens?: ItemAPI[];
+};
+
+type DiaAPI = {
+  dia_da_semana: number;
+  refeicoes?: RefeicaoAPI[];
+};
+
+type DietaAPI = {
   id: string;
-  pacienteId: string;
-  planoSemanal: ConfiguracaoDieta;
+  nome?: string;
+  dias?: DiaAPI[];
 };
 
-const getDietas = async (pacienteId: string): Promise<Dieta[]> => {
-  const resposta = await axios.get<Dieta[]>(
-    `http://localhost:3000/dietas/paciente/${pacienteId}`
+const NUMERO_PARA_DIA: Record<number, DiaDaSemana> = {
+  1: "Segunda",
+  2: "Terça",
+  3: "Quarta",
+  4: "Quinta",
+  5: "Sexta",
+  6: "Sábado",
+  7: "Domingo",
+};
+
+const TIPOS_API: Record<string, TipoRefeicao> = {
+  cafe_da_manha: "cafe_da_manha",
+  brunch: "brunch",
+  almoco: "almoco",
+  lanche_tarde: "lanche_tarde",
+  lanche_da_tarde: "lanche_tarde",
+  jantar: "jantar",
+  lanche_noite: "lanche_noite",
+  lanche_da_noite: "lanche_noite",
+  ceia: "ceia",
+};
+
+async function getDietas(pacienteId: string): Promise<DietaAPI[]> {
+  const resposta = await fetchAutenticado(
+    `http://localhost:3000/dietas/paciente/${encodeURIComponent(pacienteId)}`,
   );
+  if (!resposta.ok) {
+    throw new Error(`Erro ao buscar dietas: HTTP ${resposta.status}`);
+  }
+  const dados: unknown = await resposta.json();
+  if (!Array.isArray(dados)) {
+    throw new Error(
+      "Formato inesperado: a API deveria retornar uma lista de dietas.",
+    );
+  }
+  return dados as DietaAPI[];
+}
 
-  return resposta.data;
-};
+/** Converte os dias retornados pelo banco para PlanoSemanal, agrupando dias iguais. */
+function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
+  return dietas.flatMap((dieta) => {
+    const grupos = new Map<string, PlanoSemanal>();
+    for (const dia of dieta.dias ?? []) {
+      const nomeDia = NUMERO_PARA_DIA[Number(dia.dia_da_semana)];
+      if (!nomeDia) continue;
 
+      const refeicoes: PlanoSemanal["refeicoes"] = {};
+      for (const refeicao of dia.refeicoes ?? []) {
+        const tipo = TIPOS_API[refeicao.tipo];
+        if (!tipo) continue;
+        refeicoes[tipo] = {
+          horario: refeicao.horario ?? "",
+          alimentos: (refeicao.itens ?? []).map((item) => ({
+            id: Number(item.alimento_id),
+            // O findAll atual não devolve os nomes dos alimentos.
+            nome: `Alimento #${item.alimento_id}`,
+            quantidade: Number(item.quantidade),
+            substitutos: (item.substitutos ?? []).map((substituto) => ({
+              id: Number(substituto.alimento_id),
+              nome: `Alimento #${substituto.alimento_id}`,
+              quantidade: Number(substituto.quantidade),
+            })),
+          })),
+        };
+      }
 
+      // Dias com mesmas refeições/quantidades/horários tornam-se um único card.
+      const assinatura = JSON.stringify(
+        Object.keys(refeicoes)
+          .sort()
+          .map((tipo) => [tipo, refeicoes[tipo as TipoRefeicao]]),
+      );
+      const grupo = grupos.get(assinatura);
+      if (grupo) {
+        grupo.dias.push(nomeDia);
+      } else {
+        grupos.set(assinatura, {
+          id: `db-${dieta.id}-${grupos.size}`,
+          dias: [nomeDia],
+          refeicoes,
+        });
+      }
+    }
+    return [...grupos.values()];
+  });
+}
 
-//--------------------------------------------------COMPONENTE QUE MOSTRA AS COMBINAÇÕES---------------------------------------------------------------------
-export function ModalCombinacoes({ pacienteId, onSelecionarCombinacao, onDesselecionarCombinacao }: Props) {
-  const [dietas, setDietas] = useState<Dieta[]>([]);
+export function ModalCombinacoes({
+  pacienteId,
+  planoSemanal,
+  onSelecionarCombinacao,
+  onDesselecionarCombinacao,
+}: Props) {
+  const [dietas, setDietas] = useState<DietaAPI[]>([]);
   const [ativo, setAtivo] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
-
+  const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-
-    const buscarDietas = async () => {
-      try {
-        setCarregando(true);
-
-        const resultado = await getDietas(pacienteId);
-
-        setDietas(resultado);
-
-      } catch (erro) {
-        console.error("Erro ao buscar dietas:", erro);
-      } finally {
-        setCarregando(false);
-      }
+    let montado = true;
+    setCarregando(true);
+    setErro(null);
+    getDietas(pacienteId)
+      .then((dados) => {
+        if (montado) setDietas(dados);
+      })
+      .catch((falha) => {
+        console.error("Erro ao buscar dietas:", falha);
+        if (montado)
+          setErro(
+            falha instanceof Error ? falha.message : "Erro ao buscar dietas.",
+          );
+      })
+      .finally(() => {
+        if (montado) setCarregando(false);
+      });
+    return () => {
+      montado = false;
     };
-
-    buscarDietas();
-
   }, [pacienteId]);
 
-
-  if (carregando) {
-    return (
-      <View style={styles.container}>
-        <Text>Carregando combinações...</Text>
-      </View>
-    );
-  }
-
-  if (dietas.length === 0) {
-    return (
-      <View style={styles.container}>
-        <Text style={[styles.subtitulo, {fontSize: 16}]}>Nenhuma dieta encontrada para este paciente.</Text>
-      </View>
-    );
-  }
-
+  const combinacoes = useMemo(
+    () => [...(planoSemanal?.configuracoes ?? []), ...converterDietas(dietas)],
+    [planoSemanal, dietas],
+  );
 
   return (
     <View style={styles.container}>
@@ -79,53 +173,59 @@ export function ModalCombinacoes({ pacienteId, onSelecionarCombinacao, onDessele
       <Text style={styles.subtitulo}>
         Clique em uma combinação para carregar os alimentos
       </Text>
-      <View>
+      {carregando && (
+        <Text style={styles.subtitulo}>Carregando dietas salvas...</Text>
+      )}
+      {erro && (
+        <Text style={styles.aviso}>
+          Não foi possível carregar as dietas do banco: {erro}
+        </Text>
+      )}
+      {!carregando && combinacoes.length === 0 && (
+        <Text style={styles.subtitulo}>
+          Nenhuma combinação encontrada para este paciente.
+        </Text>
+      )}
+      {combinacoes.length > 0 && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.listaCombinacoes}
         >
-          {dietas.flatMap((dieta) =>
-            dieta.planoSemanal.configuracoes.map((config) => (
-              <Pressable
-                key={config.id}
-                style={[styles.card, ativo === config.id && styles.cardAtivo]}
-                onPress={() => {
-                  if (ativo === config.id) {
+          {combinacoes.map((config) => (
+            <Pressable
+              key={config.id}
+              style={[styles.card, ativo === config.id && styles.cardAtivo]}
+              onPress={() => {
+                if (ativo === config.id) {
                   setAtivo(null);
                   onDesselecionarCombinacao();
-                  return;
+                } else {
+                  setAtivo(config.id);
+                  onSelecionarCombinacao(config);
                 }
-
-                setAtivo(config.id);
-
-                onSelecionarCombinacao(config);
-
-                }}
+              }}
+            >
+              <Text
+                style={[
+                  styles.textoDias,
+                  ativo === config.id && styles.textoDiasAtivo,
+                ]}
               >
-                <Text
-                  style={[
-                    styles.textoDias,
-                    ativo === config.id && styles.textoDiasAtivo,
-                  ]}
-                >
-                  {config.dias.map((dia) => dia.slice(0, 3)).join(", ")}
-                </Text>
-
-                <Text style={styles.textoQuantidade}>
-                  {config.dias.length} dias
-                </Text>
-              </Pressable>
-            ))
-          )}
+                {config.dias.map((dia) => dia.slice(0, 3)).join(", ")}
+              </Text>
+              <Text style={styles.textoQuantidade}>
+                {config.dias.length} {config.dias.length === 1 ? "dia" : "dias"}
+              </Text>
+            </Pressable>
+          ))}
         </ScrollView>
-      </View>
+      )}
     </View>
   );
 }
-//--------------------------------------------------------STYLESHEET-----------------------------------------------------------------------
+
 const styles = StyleSheet.create({
-  //Utilizado no View que engloba tudo
   container: {
     width: 655,
     padding: 15,
@@ -134,25 +234,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#E2E8F0",
   },
-  //Utilizado no título do modal
-  titulo: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-    color: "#1E293B",
-  },
-  //Utilizado no subtitulo do modal
-  subtitulo: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 4,
-    marginBottom: 15,
-  },
-  //Utilizado no ScrollView que engloba as combinações
-  listaCombinacoes: {
-    gap: 12,
-    paddingRight: 12,
-  },
-  //Utilizado no card que engloba cada combinação
+  titulo: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#1E293B" },
+  subtitulo: { fontSize: 12, color: "#64748B", marginTop: 4, marginBottom: 15 },
+  aviso: { color: "#B45309", fontSize: 12, marginBottom: 10 },
+  listaCombinacoes: { gap: 12, paddingRight: 12 },
   card: {
     minWidth: 140,
     padding: 14,
@@ -161,25 +246,8 @@ const styles = StyleSheet.create({
     borderColor: "#E2E8F0",
     backgroundColor: "#FFFFFF",
   },
-  //Utilizado no texto que mostra os dias da semana
-  textoDias: {
-    fontSize: 14,
-    fontFamily: "Inter_700Bold",
-    color: "#1E293B",
-  },
-  //Utilizado no texto que mostra a quantidade de dias
-  textoQuantidade: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 5,
-  },
-  //Utilizado no card ativo, quando o usuário clica em uma combinação
-  cardAtivo: {
-    backgroundColor: "#E0F6EE",
-    borderColor: "#13AF7A",
-  },
-  //Utilizado no texto dos dias da semana quando o card está ativo
-  textoDiasAtivo: {
-    color: "#047857",
-  },
+  textoDias: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#1E293B" },
+  textoQuantidade: { fontSize: 12, color: "#64748B", marginTop: 5 },
+  cardAtivo: { backgroundColor: "#E0F6EE", borderColor: "#13AF7A" },
+  textoDiasAtivo: { color: "#047857" },
 });

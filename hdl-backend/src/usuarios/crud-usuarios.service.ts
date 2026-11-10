@@ -8,11 +8,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { SupabaseService } from '../supabase/supabase.service.js';
+import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
-  // Obs: toda operacao que precise de dados de nutricionista/paciente/responsavel deverah delegar a tarefa ao respectivo CRUD
-
   constructor(private readonly supabaseService: SupabaseService) {}
 
   async create(dto: CadastroDto): Promise<string> {
@@ -29,7 +28,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       });
 
     if (error) {
-      console.error(`Erro ao criar usuário no banco de dados: ${error}`);
+      console.error('Erro ao criar usuário no banco de dados:', error);
       throw error;
     }
 
@@ -45,7 +44,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .limit(1);
 
     if (error) {
-      console.error(`Erro ao ler usuário do banco de dados: ${error}`);
+      console.error('Erro ao ler usuário do banco de dados:', error);
       throw error;
     }
 
@@ -75,7 +74,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .insert({ uuid: dto.uuid, crn: dto.crn });
 
     if (error) {
-      console.error(`Erro ao criar nutricionista no banco de dados: ${error}`);
+      console.error('Erro ao criar nutricionista no banco de dados:', error);
       throw error;
     }
 
@@ -91,7 +90,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .limit(1);
 
     if (error) {
-      console.error(`Erro ao ler nutricionista do banco: ${error}`);
+      console.error('Erro ao ler nutricionista do banco:', error);
       throw error;
     }
 
@@ -109,7 +108,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .limit(1);
 
     if (error) {
-      console.error(`Erro ao ler nutricionista do banco: ${error}`);
+      console.error('Erro ao ler nutricionista do banco:', error);
       throw error;
     }
 
@@ -127,7 +126,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .limit(1);
 
     if (error) {
-      console.error(`Erro ao ler usuário do banco de dados: ${error}`);
+      console.error('Erro ao ler usuário do banco de dados:', error);
       throw error;
     }
 
@@ -138,16 +137,42 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
   }
 
+  async createPaciente(
+    dto: CadastroPacienteDto,
+    uuid_nutri: string,
+  ): Promise<string> {
+    const { error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .insert({
+        uuid: dto.uuid,
+        uuid_nutricionista: uuid_nutri,
+        meta: dto.meta,
+        data_nascimento: dto.data_nascimento,
+        preferencias: dto.preferencias,
+        restricoes: dto.restricoes,
+      });
+
+    if (error) {
+      console.error('Erro ao criar paciente no banco de dados:', error);
+      throw error;
+    }
+
+    return dto.uuid;
+  }
+
   async readPaciente(uuid: string): Promise<{}[]> {
     const { data, error } = await this.supabaseService
       .getClient()
       .from('paciente')
-      .select('uuid, uuid_nutricionista, meta, data_nascimento')
+      .select(
+        'uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes',
+      )
       .eq('uuid', uuid)
       .limit(1);
 
     if (error) {
-      console.error(`Erro ao ler paciente do banco de dados: ${error}`);
+      console.error('Erro ao ler paciente do banco de dados:', error);
       throw error;
     }
 
@@ -158,23 +183,25 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
   }
 
+  // Lista somente os pacientes vinculados ao nutricionista autenticado.
+  // A relação paciente -> usuario deve estar definida no Supabase.
   async listarMeusPacientes(nutricionistaId: string) {
     const { data, error } = await this.supabaseService
       .getClient()
       .from('paciente')
       .select(
         `
-      uuid,
-      uuid_nutricionista,
-      meta,
-      data_nascimento,
-      usuario (
-        nome,
-        email,
-        telefone,
-        foto
-      )
-    `,
+        uuid,
+        uuid_nutricionista,
+        meta,
+        data_nascimento,
+        usuario (
+          nome,
+          email,
+          telefone,
+          foto
+        )
+      `,
       )
       .eq('uuid_nutricionista', nutricionistaId);
 

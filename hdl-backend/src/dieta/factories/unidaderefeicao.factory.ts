@@ -12,7 +12,7 @@ export class UnidadeRefeicaoFactory {
 
     unidadeRefeicao.id = uuidv4();
     unidadeRefeicao.refeicaoId = refeicaoId;
-    unidadeRefeicao.alimentoId = dto.alimentoId;
+    unidadeRefeicao.alimentoId = dto.alimento_id;
     unidadeRefeicao.quantidade = dto.quantidade;
     unidadeRefeicao.unidade = dto.unidade;
     unidadeRefeicao.substitutos = (dto.substitutos ?? []).map((substituto) =>

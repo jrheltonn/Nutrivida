@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { Animated, Image, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
+import {
+  Animated,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import Checkbox from "expo-checkbox";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
@@ -21,42 +29,37 @@ export default function LoginMobile() {
   const [erro, setErro] = useState("");
 
   const fazerLogin = async () => {
-
-    if (email === 'admin' && senha === 'admin') {
-      router.replace('/paciente/diario' as any);
+    if (email === "admin" && senha === "admin") {
+      router.replace("/paciente/home" as any);
       return;
     }
 
     // emulando o consumo do booleano de primeiro acesso que vai vir do backend
-    if (email === 'novo' && senha === 'novo') {
+    if (email === "novo" && senha === "novo") {
       primeiroAcesso = true;
       if (primeiroAcesso == true) {
-          router.replace("/paciente/primeiroAcesso");
-        }
-        else {
-          router.replace("/paciente/diario");
-        }
-        return;      
+        router.replace("/paciente/primeiroAcesso");
+      } else {
+        router.replace("/paciente/home");
+      }
+      return;
     }
 
     try {
       await login({ email, senha });
-        if (primeiroAcesso == true) {
-          router.replace("/paciente/primeiroAcesso");
-        }
-        else {
-          router.replace("/paciente/diario");
-        }
-    
+      if (primeiroAcesso == true) {
+        router.replace("/paciente/primeiroAcesso");
+      } else {
+        router.replace("/paciente/home");
+      }
     } catch (e: any) {
       setErro(
         e instanceof TypeError
-        ? "Não foi possível conectar ao servidor."
-        : e.message
-      )
+          ? "Não foi possível conectar ao servidor."
+          : e.message,
+      );
     }
-
-  };  
+  };
 
   return (
     <View style={styles.screen}>
@@ -65,10 +68,7 @@ export default function LoginMobile() {
         style={styles.topImage}
       />
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Image
           source={require("../../../../assets/images/logo-provisoria-login.png")}
           style={styles.logo}
