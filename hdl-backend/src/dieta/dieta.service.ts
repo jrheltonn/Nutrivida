@@ -123,7 +123,7 @@ export class DietaService {
                         atualizado_em: new Date().toISOString(),
                 };
 
-                const { data, error } = await this.db.
+                const { data, error } = await this.db
                         .from("dieta")
                         .update(updates)
                         .eq("id", id)

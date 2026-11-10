@@ -35,7 +35,7 @@ export class DietaController {
         {
                 const dieta = await this.dietaService.findById(id);
                 if (dieta === null) throw new NotFoundException("Dieta não encontrada.");
-                await this.vinculoService.garantirAcessoAoPaciente(req.user, dieta.pacienteId);
+                await this.vinculoService.garantirAcessoAoPaciente(req.user, dieta.uuid_paciente);
                 return dieta;
         }
         
@@ -59,7 +59,7 @@ export class DietaController {
         ) : Promise<Dieta> {
                 const dieta = await this.dietaService.findById(id);
                 if (dieta === null) throw new NotFoundException("Dieta não encontrada.");
-                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.pacienteId);
+                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.uuid_paciente);
 
                 const novaDieta = await this.dietaService.updateMetadados(id, { nome: dto.nome, descricao: dto.descricao });
                 if (novaDieta === null) throw new NotFoundException("Dieta não encontrada.");
@@ -76,7 +76,7 @@ export class DietaController {
         {
                 const dieta = await this.dietaService.findById(id);
                 if (dieta === null) throw new NotFoundException("Dieta não encontrada.");
-                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.pacienteId);
+                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.uuid_paciente);
 
                 const novaDieta = await this.dietaService.replace(id, dto);
                 if (novaDieta === null) throw new NotFoundException("Dieta não encontrada.")
@@ -90,7 +90,7 @@ export class DietaController {
         ) : Promise<void> {
                 const dieta = await this.dietaService.findById(id);
                 if (dieta === null) throw new NotFoundException("Dieta não encontrada.");
-                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.pacienteId);
+                await this.vinculoService.garantirNutricionistaDoPaciente(req.user, dieta.uuid_paciente);
 
                 await this.dietaService.remove(id);
         }
