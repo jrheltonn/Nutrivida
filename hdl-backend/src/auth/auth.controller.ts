@@ -29,13 +29,15 @@ export class AuthController {
     @IsPublic()
     @Post ('signin/nutricionista')
     async signin(@Body() body : LoginDto){
-        return this.sessao_atual = await this.authService.signin(body);
+        return await this.authService.signin(body);
     }
 
     @Roles('nutricionista') // apenas nutricionista cadastra paciente
     @Post ('signup/paciente')
-    async signupPaciente(@Body() body: CadastroPacienteDto) {
-        return await this.authService.signupPaciente(body, this.sessao_atual.user.uuid)
+    async signupPaciente(@Body() body: CadastroPacienteDto, @Request() req: any) {
+        // o nutricionista responsável é quem está logado (id vem do JWT validado pelo AuthGuard).
+        // NUNCA guardar isso em atributo do controller: ele é singleton, compartilhado entre todos os usuários.
+        return await this.authService.signupPaciente(body, req.user.id);
     }
 
     @Roles('nutricionista', 'paciente')

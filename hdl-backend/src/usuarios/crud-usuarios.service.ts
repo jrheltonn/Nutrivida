@@ -59,10 +59,19 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         })
     }
 
-    delete(id: string): Promise<void> { // unicamente utilizado para remover 
-        return new Promise<void>((resolve, reject) => {
-            // o delete vai pegar um dado id e simplesmente dar um DROP no SQL, em geral bem simples
-        })
+    // remove o usuário; paciente/nutricionista/medicao_corporal caem junto por causa do ON DELETE CASCADE.
+    // usado, por exemplo, para desfazer um cadastro que falhou no meio do caminho
+    async delete(id: string): Promise<void> {
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('usuario')
+            .delete()
+            .eq('uuid', id);
+
+        if (error) {
+            console.error('Erro ao remover usuário do banco de dados:', error);
+            throw error;
+        }
     }
 
     async createNutri(dto: CadastroNutricionistaDto): Promise<string> {
@@ -142,17 +151,40 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         const { error } = await this.supabaseService
             .getClient()
             .from('paciente')
-            .insert({uuid: dto.uuid, uuid_nutricionista: uuid_nutri, meta: dto.meta,
-                    data_nascimento: dto.data_nascimento, preferencias: dto.preferencias,
-                    restricoes: dto.restricoes
-            })
+            // MODO MÍNIMO: só colunas que existem em qualquer versão do banco (uuid, uuid_nutricionista, meta).
+            // data de nascimento, restrições, preferências e medidas NÃO são gravadas por enquanto.
+            .insert({ uuid: dto.uuid, uuid_nutricionista: uuid_nutri, meta: dto.meta });
 
         if (error) {
-            console.error(`Erro ao criar paciente no banco de dados: ${error}`);
+            console.error('Erro ao criar paciente no banco de dados:', error);
             throw error;
         }
 
         return dto.uuid;
+    }
+
+    // grava a primeira medição do paciente (antes essas medidas eram validadas e depois descartadas)
+    async createMedicao(dto: CadastroPacienteDto): Promise<void> {
+        // data de hoje no fuso de Brasília (toISOString usa UTC e viraria "amanhã" depois das 21h)
+        const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+        const { error } = await this.supabaseService
+            .getClient()
+            .from('medicao_corporal')
+            .insert({
+                uuid_paciente: dto.uuid,
+                data_medicao: hoje,
+                peso_kg: dto.peso_kg,
+                altura_cm: dto.altura_cm,
+                cintura_cm: dto.cintura_cm,
+                quadril_cm: dto.quadril_cm,
+                gordura_percentual: dto.gordura_percentual,
+            });
+
+        if (error) {
+            console.error('Erro ao criar medição corporal no banco de dados:', error);
+            throw error;
+        }
     }
 
     async readPaciente(uuid: string): Promise<{}[]> {
