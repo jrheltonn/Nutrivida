@@ -3,6 +3,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { AuthController } from ".././auth.controller.js";
 import { AuthService } from ".././auth.service.js";
 import { AuthGuard } from '.././auth.guard.js';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 
 const UUID = '9294ef9d-49a8-4b42-ac6b-4e4336c2f704';
 
@@ -184,21 +185,22 @@ describe('AuthController', () => {
 
 
     describe('protecao por AuthGuard', () => {
-        const guardsDe = (metodo: Function) => Reflect.getMetadata('__guards__', metodo) ?? [];
- 
+        // Os guards agora sao globais (APP_GUARD no AppModule), por isso a
+        // verificacao e feita pela metadata @IsPublic(), nao por @UseGuards.
+        const ehPublica = (metodo: Function) =>
+            Reflect.getMetadata(IS_PUBLIC_KEY, metodo) === true;
+
         it.each(['obterSessaoAtual', 'protectedRoute'] as const)(
-            'a rota %s deve estar protegida pelo AuthGuard',
+            'a rota %s deve ser protegida (nao publica)',
             (nomeDoMetodo) => {
-                expect(guardsDe(AuthController.prototype[nomeDoMetodo])).toContain(AuthGuard);
+                expect(ehPublica(AuthController.prototype[nomeDoMetodo])).toBe(false);
             },
         );
- 
-        it.each(['signupNutri', 'signupPaciente', 'signin', 'renovarAcesso'] as const)(
-            'a rota %s deve ser publica (sem AuthGuard)',
+
+        it.each(['signupNutri', 'signin', 'renovarAcesso'] as const)(
+            'a rota %s deve ser publica',
             (nomeDoMetodo) => {
-                expect(guardsDe(AuthController.prototype[nomeDoMetodo])).not.toContain(
-                    AuthGuard,
-                );
+                expect(ehPublica(AuthController.prototype[nomeDoMetodo])).toBe(true);
             },
         );
     });

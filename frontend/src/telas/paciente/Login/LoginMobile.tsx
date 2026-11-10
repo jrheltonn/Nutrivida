@@ -23,7 +23,7 @@ export default function LoginMobile() {
   const fazerLogin = async () => {
 
     if (email === 'admin' && senha === 'admin') {
-      router.replace('/paciente/diario' as any);
+      router.replace('/paciente/home' as any);
       return;
     }
 
@@ -34,7 +34,7 @@ export default function LoginMobile() {
           router.replace("/paciente/primeiroAcesso");
         }
         else {
-          router.replace("/paciente/diario");
+          router.replace("/paciente/home");
         }
         return;      
     }
@@ -45,7 +45,7 @@ export default function LoginMobile() {
           router.replace("/paciente/primeiroAcesso");
         }
         else {
-          router.replace("/paciente/diario");
+          router.replace("/paciente/home");
         }
     
     } catch (e: any) {

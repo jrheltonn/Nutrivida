@@ -1,4 +1,5 @@
 import { fetchAutenticado } from "./autenticacao";
+
 import { API_URL } from "@/config/api";
 
 export type AlimentoBanco = {
@@ -9,15 +10,18 @@ export type AlimentoBanco = {
   carboidratos_g: number;
   lipidios_g: number;
 };
-//Servidor local que tem os alimentos da tabela taco
-const ALIMENTOS_API_URL = `${API_URL}/alimento`;
-//FunÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o assincrona pq precisa de uma requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de rede
+
+
+
 export async function buscarAlimentos(): Promise<AlimentoBanco[]> {
-  const response = await fetchAutenticado(ALIMENTOS_API_URL); //Fetch faz o http GET e await espera a resposta
-  //Se a resposta tiver um cÃƒÆ’Ã‚Â³digo diferente de OK, ele lanÃƒÆ’Ã‚Â§a um erro
+
+  const response = await fetchAutenticado(`${API_URL}/alimento`);
+
   if (!response.ok) {
-    throw new Error("Erro ao buscar alimentos");
+    const erro = await response.json().catch(() => null);
+    throw new Error(erro?.message ?? "Erro ao buscar alimentos");
   }
+
   //Converte de json para um objeto  Java  Script
   return response.json();
 }

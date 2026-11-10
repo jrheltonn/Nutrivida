@@ -1,38 +1,36 @@
 import { Type } from "class-transformer";
-import { IsArray, IsDateString, IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateNested } from "class-validator";
+import {
+    ArrayMinSize,
+    IsArray,
+    IsDateString,
+    IsEnum,
+    IsOptional,
+    IsString,
+    ValidateNested,
+} from "class-validator";
 import { CreateItemConsumidoDto } from "./create-item-consumido.dto.js";
 
-export enum DiaSemana {
-    SEGUNDA = "SEGUNDA",
-    TERCA = "TERCA",
-    QUARTA = "QUARTA",
-    QUINTA = "QUINTA",
-    SEXTA = "SEXTA",
-    SABADO = "SABADO",
-    DOMINGO = "DOMINGO",
+export enum TipoRefeicao {
+    CAFE_DA_MANHA = "cafe_da_manha",
+    ALMOCO = "almoco",
+    LANCHE = "lanche",
+    JANTAR = "jantar",
 }
 
 export class CreateConsumoDto {
-
     @IsDateString()
-    @IsNotEmpty()
     data_consumo: string;
 
     @IsOptional()
     @IsString()
     horario?: string;
 
-    @IsOptional()
-    @IsEnum(DiaSemana)
-    dia_semana?: DiaSemana;
-
-    @IsOptional()
-    @IsUUID()
-    id_refeicao?: string;
+    @IsEnum(TipoRefeicao)
+    tipo_refeicao: TipoRefeicao;
 
     @IsArray()
+    @ArrayMinSize(1)
     @ValidateNested({ each: true })
     @Type(() => CreateItemConsumidoDto)
     itens: CreateItemConsumidoDto[];
-
 }

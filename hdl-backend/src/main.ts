@@ -12,7 +12,8 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: ['http://localhost:8081'],
+    // origin: ['http://localhost:8081'],
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
