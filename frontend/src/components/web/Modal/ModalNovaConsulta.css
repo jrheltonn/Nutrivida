@@ -21,8 +21,38 @@
 
 .consulta-datepicker-calendar {
   font-family: inherit;
+  font-size: 12px;
   border-color: #e5e7eb;
   border-radius: 8px;
+}
+
+.consulta-datepicker-calendar .react-datepicker__header {
+  padding: 4px 0;
+}
+
+.consulta-datepicker-calendar .react-datepicker__current-month {
+  font-size: 12px;
+}
+
+.consulta-datepicker-calendar .react-datepicker__day-name {
+  font-weight: 700;
+  color: #10b981;
+}
+
+.consulta-datepicker-calendar .react-datepicker__day-name,
+.consulta-datepicker-calendar .react-datepicker__day {
+  width: 1.35rem;
+  line-height: 1.35rem;
+  margin: 0.05rem;
+}
+
+.consulta-datepicker-calendar .react-datepicker__navigation {
+  width: 24px;
+  height: 24px;
+}
+
+.react-datepicker-popper {
+  z-index: 10000 !important;
 }
 
 .consulta-datepicker-calendar .react-datepicker__day--selected,
