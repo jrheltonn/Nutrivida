@@ -8,38 +8,38 @@ import { API_URL } from "@/config/api";
 
 const consultas = [
     {
-        paciente: "JoÃƒÆ’Ã‚Â£o da Silva",
+        paciente: "João da Silva",
         horario: "09:00",
         status: "Confirmada",
-        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
+        especialidade: "Nutrição Clinica",
         cor: "#10b981",
     },
     {   
         paciente: "Pedro Santos",
         horario: "10:30",
         status: "Confirmada",
-        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
+        especialidade: "Nutrição Clinica",
         cor: "#10b981",
     },
     {
         paciente: "Maria Oliveira",
         horario: "14:00",
         status: "Em Espera",
-        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Esportiva",
+        especialidade: "NutriÃção Esportiva",
         cor: "#f59e0b",
     },
     {
         paciente: "Ana Souza",
         horario: "15:30",
         status: "Agendado",
-        especialidade: "NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Clinica",
+        especialidade: "Nutrição Clinica",
         cor: "#9ca3af",
     }
 ];
 
 const pacientes = [
     {
-        nome: "JoÃƒÆ’Ã‚Â£o da Silva",
+        nome: "João da Silva",
         objetivo: "Perda de Peso",
         ultimaConsulta: "10/06/2024",
         idade: 30,
@@ -131,7 +131,7 @@ export function LayoutBase() {
         <ScrollView style={styles.container} contentContainerStyle={styles.dashboardContent} showsVerticalScrollIndicator={false}>
             <View style={[styles.header, isCompact && styles.headerCompact]}>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.titulo}>OlÃƒÆ’Ã‚Â¡, Dra. Camila</Text>
+                    <Text style={styles.titulo}>Olá, Dra. Camila</Text>
                     <Text style={styles.subtitulo}>Bem-vinda de volta ao NutriVida</Text>
                 
                     <Text style={{...styles.subtitulo, color: '#10b981', fontWeight: 'bold', marginTop: 5 }}>
@@ -225,8 +225,8 @@ export function LayoutBase() {
                         <View style={styles.cabecalhoPacientes}>
                             <Text style={[styles.tituloColuna, styles.colunaPaciente]}>Paciente</Text>
                             <Text style={[styles.tituloColuna, styles.colunaObjetivo]}>Objetivo</Text>
-                            <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>ÃƒÆ’Ã…Â¡ltima Consulta</Text>
-                            <Text style={[styles.tituloColuna, styles.colunaAcoes]}>AÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaUltimaConsulta]}>Última Consulta</Text>
+                            <Text style={[styles.tituloColuna, styles.colunaAcoes]}>Ações</Text>
                         </View>
 
                 <View style={styles.listaPacientes}>
@@ -264,7 +264,7 @@ export function LayoutBase() {
                                     }
                                 >
                                     <View style={styles.pacienteAcaoBotao}>
-                                        <Text style={styles.verProntuario}>Ver ProntuÃƒÆ’Ã‚Â¡rio</Text>
+                                        <Text style={styles.verProntuario}>Ver Prontuário</Text>
                                     </View>
                                 </TouchableOpacity>
                                    
