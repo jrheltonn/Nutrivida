@@ -33,7 +33,7 @@ export default function ResumoDeHoje({refeicao, plano}: ResumoProps ) {
                 <MacrosCard tipo={'Gorduras'} meta={plano.gorduraMeta} total={totalGorduras} icone={require('@/assets/images/gordura.png')}/>
             </View>
 
-            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeiÃ§Ã£o </Text>
+            <Text style={[styles.title, {fontSize: 12}]}> Calorias Por refeição </Text>
 
             <View style={{flexDirection: 'row', alignContent: 'space-evenly', alignSelf: 'center', marginTop: 7,}}>
                 {refeicao.map((refeicaoItem) => (

@@ -20,8 +20,8 @@ import { API_URL } from "@/config/api";
 
 const pacienteMock: Paciente = {nome: 'Ana', icone: ''}
 const refeicaoMock: Refeicao[] = [
-    {tipo:'CafÃƒÆ’Ã‚Â© da manhÃƒÆ’Ã‚Â£', carbo: 20, proteina: 15, gordura: 13, caloria: 200},
-    {tipo:'AlmoÃƒÆ’Ã‚Â§o', carbo: 21, proteina: 22, gordura: 10, caloria: 300},
+    {tipo:'Café da manhã', carbo: 20, proteina: 15, gordura: 13, caloria: 200},
+    {tipo:'Almoço', carbo: 21, proteina: 22, gordura: 10, caloria: 300},
     {tipo:'Lanche', carbo: 22, proteina: 20, gordura: 2, caloria: 150},
     {tipo:'Jantar', carbo: 15, proteina: 10, gordura: 5, caloria: 200},
     {tipo:'Ceia', carbo: 15, proteina: 10, gordura: 9, caloria: 10},
@@ -73,8 +73,8 @@ export default function HomePaciente() {
           </View>  
 
           <View style={{flexDirection: 'column', }}>
-            <Text style={styles.title}> OlÃƒÆ’Ã‚Â¡, {pacienteMock.nome}! </Text>
-            <Text style={styles.description}> Que bom ter vocÃƒÆ’Ã‚Âª por aqui! </Text>
+            <Text style={styles.title}> Olá, {pacienteMock.nome}! </Text>
+            <Text style={styles.description}> Que bom ter você por aqui! </Text>
           </View>
 
           <View style={{flexDirection: 'column', marginLeft: 'auto'}}>
