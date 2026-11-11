@@ -6,7 +6,7 @@ import {
   MealBankRef,
 } from "@/components/web/planoAlimentar/MealBank";
 import { PageHeader } from "@/components/web/planoAlimentar/PageHeader";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { View, StyleSheet } from "react-native";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -29,12 +29,16 @@ export function PlanoAlimentar() {
     //Conecta a referencia, vê se não é null e executa a função
     mealBankRef.current?.adicionarAlimento(alimento);
   }
-  const planoTeste = {
-    kcalPlano: 1420,
-    proPlano: 95,
-    carbPlano: 160,
-    gorPlano: 48,
-  };
+  //Passa a função de salvar plano alimentar para o componente BottomBar, que será chamado quando o botão for pressionado
+  function salvarPlano() {
+    mealBankRef.current?.salvarPlanoAlimentar();
+  }
+  const [totalDiario, setTotalDiario] = useState({
+    kcal: 0,
+    proteina: 0,
+    carb: 0,
+    gordura: 0,
+  });
 
   const objetivoTeste = {
     kcalObj: 1800,
@@ -47,9 +51,18 @@ export function PlanoAlimentar() {
       <PageHeader nome="Mariana de Souza Oliveira" objetivo="Hipertrofia" />
       <View style={styles.meu_container}>
         <FoodBank adicionarAlimento={adicionarAlimento} />
-        <MealBank ref={mealBankRef} />
+        <MealBank ref={mealBankRef} onTotalDiario={setTotalDiario} />
       </View>
-      <BottomBar infoObj={objetivoTeste} infoPlano={planoTeste} />
+      <BottomBar
+        infoObj={objetivoTeste}
+        infoPlano={{
+          kcalPlano: totalDiario.kcal,
+          proPlano: totalDiario.proteina,
+          carbPlano: totalDiario.carb,
+          gorPlano: totalDiario.gordura,
+        }}
+        onSalvar={salvarPlano}
+      />
     </>
   );
 }

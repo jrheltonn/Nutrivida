@@ -14,7 +14,10 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const requiredRoles = this.reflector.getAllAndOverride<string[]>('roles', targets);
+    const requiredRoles = this.reflector.getAllAndOverride<string[]>(
+      'roles',
+      targets,
+    );
 
     if (!requiredRoles || requiredRoles.length === 0) {
       return false;

@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -15,6 +15,10 @@ type Alimentoref = {
   proteina: number;
   carb: number;
   gordura: number;
+  quantidade: number;
+};
+type Substituto = Alimentoref & {
+  quantidade: number;
 };
 //--------------------------------------------------COMPONENTE ITEM SELECIONADO PARA A REFEIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
 export function MealItems({
@@ -22,15 +26,25 @@ export function MealItems({
   abrirSubstitutos,
   removerAlimento,
   atualizarQuantidade,
+  substitutos,
 }: {
   alimento: Alimentoref;
   abrirSubstitutos: (alimento: Alimentoref) => void;
   removerAlimento: (id: number) => void;
   atualizarQuantidade: (id: number, quantidade: number) => void;
+  substitutos: Substituto[];
 }) {
-  const [quantidade, setQuantidade] = useState("");
-  //Usado quando terminou de digitar
-  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(0);
+  const [quantidade, setQuantidade] = useState(
+    alimento.quantidade > 0 ? String(alimento.quantidade) : "",
+  );
+  const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(
+    alimento.quantidade,
+  );
+  useEffect(() => {
+    setQuantidade(alimento.quantidade > 0 ? String(alimento.quantidade) : "");
+
+    setQuantidadeConfirmada(alimento.quantidade);
+  }, [alimento.quantidade]);
   //Função para alterar os detalhes nutricionais de acordo com as grams
   function alteraInfo(quantidade: number, info: number) {
     return ((info * quantidade) / 100).toFixed(1);
@@ -65,6 +79,7 @@ export function MealItems({
               value={quantidade}
               onChangeText={setQuantidade}
               keyboardType="decimal-pad"
+              maxLength={5}
               onBlur={() => {
                 const gramas = Number(quantidade.replace(",", ".")) || 0;
                 setQuantidadeConfirmada(gramas);
@@ -81,18 +96,9 @@ export function MealItems({
           </Pressable>
         </View>
       </View>
-      <RegisteredSubstitutes
-        substitutos={[
-          { id: 1, nome: "Batata doce", gramas: 100 },
-          { id: 2, nome: "Mandioca", gramas: 80 },
-          { id: 3, nome: "Batata doce", gramas: 100 },
-          { id: 4, nome: "Mandioca", gramas: 80 },
-          { id: 5, nome: "Batata doce", gramas: 100 },
-          { id: 6, nome: "Mandioca", gramas: 80 },
-          { id: 7, nome: "Batata doce", gramas: 100 },
-          { id: 8, nome: "Mandioca", gramas: 80 },
-        ]}
-      />
+      {substitutos.length > 0 && (
+        <RegisteredSubstitutes substitutos={substitutos} />
+      )}
     </View>
   );
 }

@@ -1,12 +1,15 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { randomUUID } from 'node:crypto';
-
+import { SupabaseService } from '../supabase/supabase.service.js';
 
 export interface Consulta {
-  id_consulta: string;
+  id_consulta: number | string;
   data_consulta?: string;
   horario_inicio?: string;
   horario_fim?: string;
@@ -16,71 +19,66 @@ export interface Consulta {
   id_responsavel?: number;
 }
 
+export interface ConsultaHoje extends Consulta {
+  nome_paciente: string;
+}
+
 @Injectable()
-  export class ConsultaService {
-    private supabase: SupabaseClient;
+export class ConsultaService {
+  constructor(private readonly supabaseService: SupabaseService) {}
 
-    constructor() {
-      this.supabase = createClient(
-      process.env.SUPABASE_URL as string,
-      process.env.SUPABASE_KEY as string,
-    );
-    }
-  
+  private get supabase() {
+    return this.supabaseService.getClient();
+  }
+
   async create(createConsultaDto: CreateConsultaDto): Promise<Consulta> {
-    const novaConsulta = {
-      id_consulta: randomUUID(),
-      data_consulta: createConsultaDto.data_consulta,
-      horario_inicio: createConsultaDto.horario_inicio,
-      horario_fim: createConsultaDto.horario_fim,
-      local: createConsultaDto.local,
-      uuid_paciente: createConsultaDto.uuid_paciente,
-      uuid_nutricionista: createConsultaDto.uuid_nutricionista,
-      id_responsavel: createConsultaDto.id_responsavel,
-    };
-
-    const { data: data_consulta, error } = await this.supabase
+    // O id_consulta é gerado pelo banco; não gerar UUID no serviço.
+    const { data, error } = await this.supabase
       .from('consulta')
-      .insert([createConsultaDto])
-      .select()
+      .insert(createConsultaDto)
+      .select('*')
       .single();
 
     if (error) {
-      throw new Error(`Erro ao criar consulta: ${error.message}`);
+      throw new BadRequestException(`Erro ao criar consulta: ${error.message}`);
     }
-
-    return data_consulta;
+    return data as Consulta;
   }
 
   async findAll(): Promise<Consulta[]> {
-    const { data, error } = await this.supabase
-    .from('consulta')
-    .select('*');
-
+    const { data, error } = await this.supabase.from('consulta').select('*');
     if (error) {
-      throw new Error(`Erro ao buscar consultas: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Erro ao buscar consultas: ${error.message}`,
+      );
     }
-
-  return data || [];
+    return (data ?? []) as Consulta[];
   }
 
-    async findOne(id: string): Promise<Consulta> {
+  async findOne(id: string): Promise<Consulta> {
+    const { data, error } = await this.supabase
+      .from('consulta')
+      .select('*')
+      .eq('id_consulta', id)
+      .maybeSingle();
 
-      const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
-      const { data: data_consulta, error } = await this.supabase
-        .from('consulta')
-        .select('*')
-        .eq('id_consulta', idFormatado)
-        .single();
-
-      if (error || !data_consulta) {
-        throw new NotFoundException(`Consulta com o ID ${id} não foi encontrada.`);
-      }
-
-      return data_consulta;
+    if (error) {
+      throw new InternalServerErrorException(
+        `Erro ao buscar consulta: ${error.message}`,
+      );
     }
+    if (!data) {
+      throw new NotFoundException(
+        `Consulta com o ID ${id} não foi encontrada.`,
+      );
+    }
+    return data as Consulta;
+  }
 
-    async findByNutricionistaNoDia(uuidNutricionista: string, dataConsulta?: string, ): Promise<Consulta[]> {
+  async findByNutricionistaNoDia(
+    uuidNutricionista: string,
+    dataConsulta?: string,
+  ): Promise<Consulta[]> {
     let query = this.supabase
       .from('consulta')
       .select('*')
@@ -91,62 +89,135 @@ export interface Consulta {
     }
 
     const { data, error } = await query;
-
     if (error) {
-      throw new Error(`Erro ao buscar consultas por nutricionista: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Erro ao buscar consultas por nutricionista: ${error.message}`,
+      );
     }
-
-    return data || [];
+    return (data ?? []) as Consulta[];
   }
 
-    async findPacientesDoMedico(uuidNutricionista: string): Promise<string[]> {
-      const { data, error } = await this.supabase
+  async listarConsultasDeHoje(
+    nutricionistaId: string,
+  ): Promise<ConsultaHoje[]> {
+    // Obtém a data civil de Brasília independentemente do fuso do servidor.
+    const partes = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const obter = (tipo: string) =>
+      partes.find((parte) => parte.type === tipo)?.value;
+    const hoje = `${obter('year')}-${obter('month')}-${obter('day')}`;
+
+    const { data: consultas, error } = await this.supabase
       .from('consulta')
-      .select('uuid_paciente') 
+      .select(
+        'id_consulta, uuid_paciente, uuid_nutricionista, data_consulta, horario_inicio, horario_fim, local',
+      )
+      .eq('uuid_nutricionista', nutricionistaId)
+      .eq('data_consulta', hoje)
+      .order('horario_inicio', { ascending: true });
+
+    if (error) {
+      throw new InternalServerErrorException(
+        `Erro ao buscar consultas de hoje: ${error.message}`,
+      );
+    }
+    if (!consultas?.length) {
+      return [];
+    }
+
+    const idsPacientes = [
+      ...new Set(
+        consultas.map((consulta) => consulta.uuid_paciente).filter(Boolean),
+      ),
+    ];
+    const { data: usuarios, error: erroUsuarios } = await this.supabase
+      .from('usuario')
+      .select('uuid, nome')
+      .in('uuid', idsPacientes);
+
+    if (erroUsuarios) {
+      throw new InternalServerErrorException(
+        `Erro ao buscar nomes dos pacientes: ${erroUsuarios.message}`,
+      );
+    }
+
+    const nomes = new Map(
+      (usuarios ?? []).map((usuario) => [usuario.uuid, usuario.nome]),
+    );
+    return consultas.map((consulta) => ({
+      ...consulta,
+      nome_paciente: nomes.get(consulta.uuid_paciente) ?? 'Nome não informado',
+    })) as ConsultaHoje[];
+  }
+
+  async findPacientesDoMedico(uuidNutricionista: string): Promise<string[]> {
+    const { data, error } = await this.supabase
+      .from('consulta')
+      .select('uuid_paciente')
       .eq('uuid_nutricionista', uuidNutricionista)
       .not('uuid_paciente', 'is', null);
 
     if (error) {
-      throw new Error(`Erro ao buscar pacientes do médico: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Erro ao buscar pacientes do nutricionista: ${error.message}`,
+      );
     }
+    return [
+      ...new Set(
+        (data ?? []).map((consulta) => consulta.uuid_paciente as string),
+      ),
+    ];
+  }
 
-      const pacientes = data.map((c) => c.uuid_paciente as string);
-      
-      return [...new Set(pacientes)];
-    }
-
-  async update(id: string, updateConsultaDto: UpdateConsultaDto): Promise<Consulta> {
-    const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
-
-    const { id_consulta, ...dadosParaAtualizar } = updateConsultaDto as any;
+  async update(
+    id: string,
+    updateConsultaDto: UpdateConsultaDto,
+  ): Promise<Consulta> {
+    const { id_consulta: _idIgnorado, ...dadosParaAtualizar } =
+      updateConsultaDto as UpdateConsultaDto & {
+        id_consulta?: number | string;
+      };
 
     const { data, error } = await this.supabase
       .from('consulta')
       .update(dadosParaAtualizar)
-      .eq('id_consulta', idFormatado)
-      .select()
+      .eq('id_consulta', id)
+      .select('*')
       .maybeSingle();
 
     if (error) {
-      throw new BadRequestException(`Erro no Supabase: ${error.message}`);
+      throw new BadRequestException(
+        `Erro ao atualizar consulta: ${error.message}`,
+      );
     }
-
     if (!data) {
-      throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
+      throw new NotFoundException(
+        `Consulta com o ID ${id} não foi encontrada.`,
+      );
     }
-
-    return data;
+    return data as Consulta;
   }
 
   async remove(id: string): Promise<void> {
-    const idFormatado = !isNaN(Number(id)) ? Number(id) : id;
     const { data, error } = await this.supabase
       .from('consulta')
       .delete()
-      .eq('id_consulta', idFormatado)
-      .select();
-    if (error || !data || data.length === 0) {
-      throw new NotFoundException(`A Consulta com ID ${id} não foi encontrada.`);
+      .eq('id_consulta', id)
+      .select('id_consulta');
+
+    if (error) {
+      throw new BadRequestException(
+        `Erro ao excluir consulta: ${error.message}`,
+      );
+    }
+    if (!data?.length) {
+      throw new NotFoundException(
+        `Consulta com o ID ${id} não foi encontrada.`,
+      );
     }
   }
 }

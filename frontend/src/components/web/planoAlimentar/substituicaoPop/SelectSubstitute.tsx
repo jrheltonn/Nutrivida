@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Pressable, StyleSheet, TextInput } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import AntDesign from "@expo/vector-icons/AntDesign";
@@ -14,15 +14,37 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //--------------------------------------------------COMPONENTE LINHA QUE MOSTRA O SUBSTITUTO ESCOLHIDO(NUTRICIONISTA)---------------------------------------------------------------------
-export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
-  const [quantidade, setQuantidade] = useState("");
+export function SelectSubstitute({
+  alimento,
+  removerAlimento,
+  atualizarQuantidade,
+}: {
+  alimento: Substituto;
+  removerAlimento: (id: number) => void;
+  atualizarQuantidade: (id: number, quantidade: number) => void;
+}) {
+  const [quantidade, setQuantidade] = useState(
+    alimento.quantidade > 0 ? String(alimento.quantidade) : "",
+  );
+  //Função para alterar os detalhes nutricionais de acordo com as grams
+  function alteraInfo(quantidade: number, info: number) {
+    return ((info * quantidade) / 100).toFixed(1);
+  }
+  useEffect(() => {
+    setQuantidade(alimento.quantidade > 0 ? String(alimento.quantidade) : "");
+  }, [alimento.id, alimento.quantidade]);
   return (
     <View style={styles.container}>
       <View style={styles.container_info}>
         <Text style={styles.text_alimento}>{alimento.nome}</Text>
         <View style={styles.container_macro}>
-          <Text style={styles.text_kcal}>{alimento.kcal} kcal</Text>
+          <Text style={styles.text_kcal}>
+            {alteraInfo(alimento.quantidade, alimento.kcal)} kcal
+          </Text>
           <AntDesign
             name="line"
             size={10}
@@ -31,15 +53,21 @@ export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
           />
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#F43F5E" />
-            <Text style={styles.text_macro}>P: {alimento.proteina}g</Text>
+            <Text style={styles.text_macro}>
+              P: {alteraInfo(alimento.quantidade, alimento.proteina)}g
+            </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#3B82F6" />
-            <Text style={styles.text_macro}>C: {alimento.carb}g</Text>
+            <Text style={styles.text_macro}>
+              C: {alteraInfo(alimento.quantidade, alimento.carb)}g
+            </Text>
           </View>
           <View style={styles.gap_macros_grama}>
             <Entypo name="dot-single" size={18} color="#EAB308" />
-            <Text style={styles.text_macro}>G: {alimento.gordura}g</Text>
+            <Text style={styles.text_macro}>
+              G: {alteraInfo(alimento.quantidade, alimento.gordura)}g
+            </Text>
           </View>
         </View>
       </View>
@@ -49,10 +77,19 @@ export function SelectSubstitute({ alimento }: { alimento: Alimentoref }) {
             style={styles.input}
             value={quantidade}
             onChangeText={setQuantidade}
+            maxLength={5}
+            keyboardType="decimal-pad"
+            onBlur={() => {
+              const gramas = Number(quantidade.replace(",", ".")) || 0;
+              atualizarQuantidade(alimento.id, gramas);
+            }}
           />
           <Text style={styles.unidade}>g</Text>
         </View>
-        <Pressable style={styles.conteiner_botao}>
+        <Pressable
+          style={styles.conteiner_botao}
+          onPress={() => removerAlimento(alimento.id)}
+        >
           <Feather name="trash" size={18} color="#EF4444" />
           <Text style={styles.text_remover}>Remover</Text>
         </Pressable>

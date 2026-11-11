@@ -22,14 +22,16 @@ const API = `${API_URL}/calculo`;
 async function verificarResposta(response: Response) {
   if (!response.ok) {
     const erro = await response.json().catch(() => null);
-    throw new Error(erro?.message ?? "Erro ao processar gastos energÃƒÆ’Ã‚Â©ticos");
+    throw new Error(
+      erro?.message ?? "Erro ao processar gastos energÃƒÆ’Ã‚Â©ticos",
+    );
   }
 
   return response.json();
 }
 
 export async function criarGastoEnergetico(
-  uuidPaciente: string
+  uuidPaciente: string,
 ): Promise<GastoEnergetico> {
   const response = await fetchAutenticado(`${API}/criar/${uuidPaciente}`, {
     method: "POST",
@@ -39,7 +41,7 @@ export async function criarGastoEnergetico(
 }
 
 export async function calcularGastoEnergetico(
-  uuidPaciente: string
+  uuidPaciente: string,
 ): Promise<GastoEnergetico> {
   const response = await fetchAutenticado(`${API}/calcular/${uuidPaciente}`, {
     method: "GET",
@@ -49,7 +51,7 @@ export async function calcularGastoEnergetico(
 }
 
 export async function salvarGastoEnergetico(
-  dados: GastoEnergetico
+  dados: GastoEnergetico,
 ): Promise<GastoEnergetico> {
   const response = await fetchAutenticado(`${API}/salvar`, {
     method: "PATCH",

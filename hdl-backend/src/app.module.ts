@@ -16,8 +16,6 @@ import { RolesGuard } from './auth/roles.guard.js';
 import { AccessModule } from './auth/acess.module.js';
 import { ConsumoModule } from './consumo/consumo.module.js';
 
-
-
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -28,15 +26,21 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ObserveModule.forRoot({
       appKey: 'YOUR_APP_KEY',
       appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'hdl-backend', 
+      serviceId: 'hdl-backend',
     }),
 
     SupabaseModule,
     AccessModule,
-    UsuarioModule, AuthModule, ConsultaModule, AlimentoModule, GastoEnergeticoModule, DietaModule,ConsumoModule,
+    UsuarioModule,
+    AuthModule,
+    ConsultaModule,
+    AlimentoModule,
+    GastoEnergeticoModule,
+    DietaModule,
+    ConsumoModule,
   ],
   controllers: [AppController],
-    providers: [
+  providers: [
     AppService,
     // Autorização global
     { provide: APP_GUARD, useClass: AuthGuard },

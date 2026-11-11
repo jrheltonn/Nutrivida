@@ -14,7 +14,15 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE QUE AGRUPA SUBSTITUTOS RECOMENDADOAS(NUTRICIONISTA)---------------------------------------------------------------------
-export function SearchList({ alimentos }: { alimentos: Alimentoref[] }) {
+export function SearchList({
+  alimentos,
+  substitutos,
+  adicionandoSubstituto,
+}: {
+  alimentos: Alimentoref[];
+  substitutos: Alimentoref[];
+  adicionandoSubstituto: (alimento: Alimentoref) => void;
+}) {
   if (alimentos.length === 0) {
     return null;
   }
@@ -27,7 +35,12 @@ export function SearchList({ alimentos }: { alimentos: Alimentoref[] }) {
           contentContainerStyle={styles.scrollContent}
         >
           {alimentos.map((alimento) => (
-            <SearchItem key={alimento.id} alimentoSub={alimento} />
+            <SearchItem
+              key={alimento.id}
+              alimentoSub={alimento}
+              adicionado={substitutos.some((item) => item.id === alimento.id)}
+              adicionandoSubstituto={adicionandoSubstituto}
+            />
           ))}
         </ScrollView>
       </View>

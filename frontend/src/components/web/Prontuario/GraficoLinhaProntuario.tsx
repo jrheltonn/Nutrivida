@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import { LineChart } from 'react-native-gifted-charts';
-import type { RegistroPeso } from '@/types/paciente';
+import { useState } from "react";
+import { View } from "react-native";
+import { LineChart } from "react-native-gifted-charts";
+import type { RegistroPeso } from "@/types/paciente";
 
 interface Props {
   logs: RegistroPeso[];
@@ -15,10 +15,10 @@ export default function GraficoLinhaProntuario({ logs }: Props) {
   const sorted = [...logs].sort((a, b) => a.data.localeCompare(b.data));
 
   const data = sorted.map((log, index) => {
-    const [, month, day] = log.data.split('-');
+    const [, month, day] = log.data.split("-");
     return {
       value: log.peso,
-      label: index % 5 === 0 ? `${day}/${month}` : '',
+      label: index % 5 === 0 ? `${day}/${month}` : "",
     };
   });
 
@@ -36,7 +36,7 @@ export default function GraficoLinhaProntuario({ logs }: Props) {
         <LineChart
           data={data}
           width={size.width}
-          height={size.height - 25}   
+          height={size.height - 25}
           adjustToWidth
           initialSpacing={5}
           endSpacing={5}
@@ -52,14 +52,13 @@ export default function GraficoLinhaProntuario({ logs }: Props) {
           areaChart
           startOpacity={1}
           endOpacity={1}
-          xAxisLabelTextStyle={{ fontSize: 8, color: '#817d7d' }}
-          yAxisTextStyle={{ fontSize: 8, color: '#817d7d' }}
-          yAxisColor={'#817d7d'}
-          xAxisColor={'#817d7d'}
+          xAxisLabelTextStyle={{ fontSize: 8, color: "#817d7d" }}
+          yAxisTextStyle={{ fontSize: 8, color: "#817d7d" }}
+          yAxisColor={"#817d7d"}
+          xAxisColor={"#817d7d"}
           xAxisIndicesWidth={20}
           startFillColor="#f8f9fa"
           endFillColor="#f8f9fa"
-          
         />
       )}
     </View>

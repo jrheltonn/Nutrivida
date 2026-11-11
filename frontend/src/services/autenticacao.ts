@@ -82,16 +82,13 @@ export async function loginNutricionista(
 export async function loginPaciente(
   credentials: LoginCredentials,
 ): Promise<LoginResponse> {
-  const responsePaciente = await fetch(
-    `${API_URL}/auth/signin/paciente`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
+  const responsePaciente = await fetch(`${API_URL}/auth/signin/paciente`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify(credentials),
+  });
 
   if (!responsePaciente.ok) {
     const errorBody = await responsePaciente.json().catch(() => null);

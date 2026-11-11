@@ -33,7 +33,11 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProviderNutricionista({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [token, setToken] = useState<string | null>(null);
   const [sessao, setSessao] = useState<LoginResponse | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -48,9 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     credentials: LoginCredentials,
     tipo: TipoUsuario = "paciente",
   ) => {
-    const resposta = tipo === "nutricionista"
-      ? await autenticarNutricionista(credentials)
-      : await autenticarPaciente(credentials);
+    const resposta =
+      tipo === "nutricionista"
+        ? await autenticarNutricionista(credentials)
+        : await autenticarPaciente(credentials);
 
     const { acess_token: tokenRecebido } = resposta;
     await salvarToken(tokenRecebido);

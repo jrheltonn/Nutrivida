@@ -19,10 +19,18 @@ type Refeicao = {
   nomeRef: string;
   ativo: boolean;
   setAtivo: () => void;
+  horario: string;
+  setHorario: (horario: string) => void;
 };
 //--------------------------------------------------COMPONENTE NOME DAS REFEIÇÕES NO SCROLL(NUTRICIONISTA)---------------------------------------------------------------------
-export function MealHeader({ nomeRef, imgPath, ativo, setAtivo }: Refeicao) {
-  const [horario, setHorario] = useState("");
+export function MealHeader({
+  nomeRef,
+  imgPath,
+  ativo,
+  setAtivo,
+  horario,
+  setHorario,
+}: Refeicao) {
   return (
     <View style={styles.conteiner}>
       <View style={styles.conteiner_gap}>

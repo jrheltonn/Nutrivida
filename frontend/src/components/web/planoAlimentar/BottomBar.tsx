@@ -22,9 +22,11 @@ type infoObj = {
 export function BottomBar({
   infoPlano,
   infoObj,
+  onSalvar,
 }: {
   infoPlano: infoPlano;
   infoObj: infoObj;
+  onSalvar: () => void;
 }) {
   return (
     <View style={styles.container}>
@@ -35,8 +37,12 @@ export function BottomBar({
             Calorias
           </Text>
           <View style={styles.valorContainer}>
-            <Text style={styles.text_kcal}>{infoPlano.kcalPlano} kcal</Text>
-            <Text style={styles.text_obj}>/ {infoObj.kcalObj} kcal</Text>
+            <Text style={styles.text_kcal}>
+              {infoPlano.kcalPlano.toFixed(1)} kcal
+            </Text>
+            <Text style={styles.text_obj}>
+              / {infoObj.kcalObj.toFixed(1)} kcal
+            </Text>
           </View>
         </View>
         <AntDesign
@@ -50,8 +56,10 @@ export function BottomBar({
             Proteínas
           </Text>
           <View style={styles.valorContainer}>
-            <Text style={styles.text_Plano}>{infoPlano.proPlano} kcal</Text>
-            <Text style={styles.text_obj}>/ {infoObj.proObj} kcal</Text>
+            <Text style={styles.text_Plano}>
+              {infoPlano.proPlano.toFixed(1)} g
+            </Text>
+            <Text style={styles.text_obj}>/ {infoObj.proObj.toFixed(1)} g</Text>
           </View>
         </View>
         <AntDesign
@@ -65,8 +73,12 @@ export function BottomBar({
             Carboidrato
           </Text>
           <View style={styles.valorContainer}>
-            <Text style={styles.text_Plano}>{infoPlano.carbPlano} kcal</Text>
-            <Text style={styles.text_obj}>/ {infoObj.carbObj} kcal</Text>
+            <Text style={styles.text_Plano}>
+              {infoPlano.carbPlano.toFixed(1)} g
+            </Text>
+            <Text style={styles.text_obj}>
+              / {infoObj.carbObj.toFixed(1)} g
+            </Text>
           </View>
         </View>
         <AntDesign
@@ -80,12 +92,14 @@ export function BottomBar({
             Gorduras
           </Text>
           <View style={styles.valorContainer}>
-            <Text style={styles.text_Plano}>{infoPlano.gorPlano} kcal</Text>
-            <Text style={styles.text_obj}>/ {infoObj.gorObj} kcal</Text>
+            <Text style={styles.text_Plano}>
+              {infoPlano.gorPlano.toFixed(1)} g
+            </Text>
+            <Text style={styles.text_obj}>/ {infoObj.gorObj.toFixed(1)} g</Text>
           </View>
         </View>
       </View>
-      <Pressable style={styles.botao}>
+      <Pressable style={styles.botao} onPress={onSalvar}>
         <Feather name="check" size={18} color="white" />
         <Text style={styles.text_botao}>Salvar Plano Alimentar</Text>
       </Pressable>

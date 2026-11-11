@@ -1,264 +1,74 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, Modal, StyleSheet, Pressable } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Textfield } from "../Textfield";
 import { FrequentFoods } from "../FrequentFoods";
+import { buscarAlimentos } from "@/services/alimentos";
+import { SkeletonFoodBank } from "../SkeletonFoodBank";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
-type Alimento = {
+type Alimentoref = {
   id: number;
   nome: string;
   kcal: number;
   proteina: number;
-  carboidrato: number;
+  carb: number;
   gordura: number;
-  usos: number;
 };
 //Indica se o modal está visivel e a função para fechar o pop up
 type Props = {
   visible: boolean;
   onClose: () => void;
+  adicionandoSubstituto: (alimento: Alimentoref) => void;
 };
 //--------------------------------------------------COMPONENTE POP UP SUBSTITUTOS ADICIONADOS MANUALMENTE(NUTRICIONISTA)---------------------------------------------------------------------
-export function AdicionarManualmente({ visible, onClose }: Props) {
+export function AdicionarManualmente({
+  visible,
+  onClose,
+  adicionandoSubstituto,
+}: Props) {
   const [texto, setTexto] = useState(""); //Texto digitado no textFiled
-  const alimentosTeste: Alimento[] = [
-    {
-      id: 0,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carboidrato: 28.1,
-      gordura: 0.2,
-      usos: 1,
-    },
-    {
-      id: 1,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carboidrato: 14,
-      gordura: 0.5,
-      usos: 2,
-    },
-    {
-      id: 2,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carboidrato: 0,
-      gordura: 2.5,
-      usos: 3,
-    },
-    {
-      id: 3,
-      nome: "Banana prata",
-      kcal: 98,
-      proteina: 1.3,
-      carboidrato: 26,
-      gordura: 0.1,
-      usos: 4,
-    },
-    {
-      id: 4,
-      nome: "Ovo cozido",
-      kcal: 155,
-      proteina: 13,
-      carboidrato: 1.1,
-      gordura: 11,
-      usos: 5,
-    },
-    {
-      id: 5,
-      nome: "Batata-doce cozida",
-      kcal: 77,
-      proteina: 0.6,
-      carboidrato: 18.4,
-      gordura: 0.1,
-      usos: 6,
-    },
-    {
-      id: 6,
-      nome: "Brócolis cozido",
-      kcal: 25,
-      proteina: 2.1,
-      carboidrato: 4.4,
-      gordura: 0.5,
-      usos: 7,
-    },
-    {
-      id: 7,
-      nome: "Azeite de oliva extra virgem",
-      kcal: 884,
-      proteina: 0,
-      carboidrato: 0,
-      gordura: 100,
-      usos: 8,
-    },
-    {
-      id: 8,
-      nome: "Aveia em flocos",
-      kcal: 394,
-      proteina: 13.9,
-      carboidrato: 66.6,
-      gordura: 8.5,
-      usos: 9,
-    },
-    {
-      id: 9,
-      nome: "Iogurte natural integral",
-      kcal: 61,
-      proteina: 3.5,
-      carboidrato: 4.7,
-      gordura: 3.3,
-      usos: 10,
-    },
-    {
-      id: 10,
-      nome: "Maçã com casca",
-      kcal: 56,
-      proteina: 0.3,
-      carboidrato: 15.2,
-      gordura: 0,
-      usos: 11,
-    },
-    {
-      id: 11,
-      nome: "Carne bovina patinho grelhado",
-      kcal: 219,
-      proteina: 35.9,
-      carboidrato: 0,
-      gordura: 7.3,
-      usos: 12,
-    },
-    {
-      id: 12,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carboidrato: 28.1,
-      gordura: 0.2,
-      usos: 1,
-    },
-    {
-      id: 13,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carboidrato: 14,
-      gordura: 0.5,
-      usos: 2,
-    },
-    {
-      id: 14,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carboidrato: 0,
-      gordura: 2.5,
-      usos: 3,
-    },
-    {
-      id: 15,
-      nome: "Banana prata",
-      kcal: 98,
-      proteina: 1.3,
-      carboidrato: 26,
-      gordura: 0.1,
-      usos: 4,
-    },
-    {
-      id: 16,
-      nome: "Ovo cozido",
-      kcal: 155,
-      proteina: 13,
-      carboidrato: 1.1,
-      gordura: 11,
-      usos: 5,
-    },
-    {
-      id: 17,
-      nome: "Batata-doce cozida",
-      kcal: 77,
-      proteina: 0.6,
-      carboidrato: 18.4,
-      gordura: 0.1,
-      usos: 6,
-    },
-    {
-      id: 18,
-      nome: "Brócolis cozido",
-      kcal: 25,
-      proteina: 2.1,
-      carboidrato: 4.4,
-      gordura: 0.5,
-      usos: 7,
-    },
-    {
-      id: 19,
-      nome: "Azeite de oliva extra virgem",
-      kcal: 884,
-      proteina: 0,
-      carboidrato: 0,
-      gordura: 100,
-      usos: 8,
-    },
-    {
-      id: 20,
-      nome: "Aveia em flocos",
-      kcal: 394,
-      proteina: 13.9,
-      carboidrato: 66.6,
-      gordura: 8.5,
-      usos: 9,
-    },
-    {
-      id: 21,
-      nome: "Iogurte natural integral",
-      kcal: 61,
-      proteina: 3.5,
-      carboidrato: 4.7,
-      gordura: 3.3,
-      usos: 10,
-    },
-    {
-      id: 22,
-      nome: "Maçã com casca",
-      kcal: 56,
-      proteina: 0.3,
-      carboidrato: 15.2,
-      gordura: 0,
-      usos: 11,
-    },
-    {
-      id: 23,
-      nome: "Carne bovina patinho grelhado",
-      kcal: 219,
-      proteina: 35.9,
-      carboidrato: 0,
-      gordura: 7.3,
-      usos: 12,
-    },
-    {
-      id: 24,
-      nome: "Maçã com casca",
-      kcal: 56,
-      proteina: 0.3,
-      carboidrato: 15.2,
-      gordura: 0,
-      usos: 11,
-    },
-    {
-      id: 25,
-      nome: "Carne bovina patinho grelhado",
-      kcal: 219,
-      proteina: 35.9,
-      carboidrato: 0,
-      gordura: 7.3,
-      usos: 12,
-    },
-  ];
+  const [carregando, setCarregando] = useState(true); //Para saber se esta carregando o bd
+  const [alimentos, setAlimentos] = useState<Alimentoref[]>([]);
+  useEffect(() => {
+    async function carregarAlimentos() {
+      try {
+        //Ativa o carregamento - skeleton aparece
+        setCarregando(true);
+        //Pega os alimentos do bd usando o service
+        const dados = await buscarAlimentos();
+        //Espera 2 seg para mostrar o bd carregado
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        //Formata a lista de alimentos(bd) do jeito que a gente quer
+        const alimentosFormatados = dados.map((alimento) => ({
+          id: alimento.id_alimento,
+          nome: alimento.descricao,
+          kcal: alimento.energia_kcal,
+          proteina: alimento.proteina_g,
+          carb: alimento.carboidratos_g,
+          gordura: alimento.lipidios_g,
+        }));
+        //Guarda a lista de alimentos formatados
+        setAlimentos(alimentosFormatados);
+      } catch (erro) {
+        console.error("Erro ao carregar alimentos:", erro);
+      } finally {
+        //Termina o carregamento
+        setCarregando(false);
+      }
+    }
+    carregarAlimentos();
+  }, []);
+  //Filtrando os alimentos pela barra de pesquisa
+  const alimentosFiltrados = alimentos.filter((alimento) =>
+    alimento.nome.split(",")[0].toLowerCase().includes(texto.toLowerCase()),
+  );
+  //Adiciona o alimento aos substitutos e fecha o pop up
+  function selecionarAlimento(alimento: Alimentoref) {
+    adicionandoSubstituto(alimento);
+    onClose();
+  }
   return (
     <Modal
       visible={visible}
@@ -270,7 +80,14 @@ export function AdicionarManualmente({ visible, onClose }: Props) {
         <View style={styles.modalContainer}>
           <Text style={styles.text}>Adicionar alimentos manualmente</Text>
           <Textfield texto={texto} setTexto={setTexto} />
-          <FrequentFoods alimentos={alimentosTeste} />
+          {carregando ? (
+            <SkeletonFoodBank />
+          ) : (
+            <FrequentFoods
+              alimentos={alimentosFiltrados}
+              adicionarAlimento={selecionarAlimento}
+            />
+          )}
           <Pressable style={styles.botao_cancelar} onPress={onClose}>
             <Text style={styles.text_botao_cancel}>Cancelar</Text>
           </Pressable>

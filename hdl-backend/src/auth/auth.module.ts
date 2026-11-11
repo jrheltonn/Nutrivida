@@ -8,15 +8,15 @@ import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { SupabaseService } from '../supabase/supabase.service.js';
 import { SupabaseModule } from '../supabase/supabase.module.js';
 
-
 @Module({
   imports: [
     SupabaseModule,
     JwtModule.register({
-    global: true,
-    secret:  jwtConstants.secret,
-    signOptions: { expiresIn: '7d' }, // tempo de expiração do token
-  })], 
+      global: true,
+      secret: jwtConstants.secret,
+      signOptions: { expiresIn: '7d' }, // tempo de expiração do token
+    }),
+  ],
   controllers: [AuthController],
   providers: [AuthService, CRUDUsuario, UsuarioBuilder],
   exports: [AuthService],

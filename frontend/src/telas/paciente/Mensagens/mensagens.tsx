@@ -19,8 +19,10 @@ export default function MensagensPaciente() {
         console.log("Resposta do backend:", texto);
       })
       .catch((error) => {
-        if(error.name === "AbortError" && error instanceof Error) {
-          console.error("Erro: A requisição demorou mais de 5 segundos e foi abortada.");
+        if (error.name === "AbortError" && error instanceof Error) {
+          console.error(
+            "Erro: A requisição demorou mais de 5 segundos e foi abortada.",
+          );
         } else {
           console.error("Erro ao fazer a requisição:", error);
         }

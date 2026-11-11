@@ -13,8 +13,15 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------COMPONENTE ITEM DA PESQUISA DE SUBSTITUIÇÃO(NUTRICIONISTA)---------------------------------------------------------------------
-export function SearchItem({ alimentoSub }: { alimentoSub: Alimentoref }) {
-  const [adicionado, setAdicionado] = useState(false);
+export function SearchItem({
+  alimentoSub,
+  adicionandoSubstituto,
+  adicionado,
+}: {
+  alimentoSub: Alimentoref;
+  adicionado: boolean;
+  adicionandoSubstituto: (alimento: Alimentoref) => void;
+}) {
   return (
     <View style={styles.container}>
       <Text style={styles.text_alimento}>{alimentoSub.nome}</Text>
@@ -35,7 +42,10 @@ export function SearchItem({ alimentoSub }: { alimentoSub: Alimentoref }) {
       </View>
       <Pressable
         style={[styles.botao, adicionado && styles.botao_adicionado]}
-        onPress={() => setAdicionado(!adicionado)}
+        onPress={() => {
+          if (adicionado) return;
+          adicionandoSubstituto(alimentoSub);
+        }}
       >
         {adicionado ? (
           <Entypo name="check" size={16} color="white" />

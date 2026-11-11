@@ -7,12 +7,13 @@ import {
   ScrollView,
   Pressable,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { SubstituteHeader } from "./SubstituteHeader";
 import { FoodSelect } from "./FoodSelect";
 import { AllBottoms } from "./AllBottoms";
 import { SearchList } from "./SearchList";
 import { SelectList } from "./SelectList";
+import { buscarAlimentos } from "@/services/alimentos";
 import Entypo from "@expo/vector-icons/Entypo";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -24,88 +25,128 @@ type Alimentoref = {
   carb: number;
   gordura: number;
 };
+type Substituto = Alimentoref & {
+  quantidade: number;
+};
 //Indica se o modal está visivel,função para fechar o pop up e qual alimento estamos nos referindo
 type Props = {
   alimento: Alimentoref | null;
   visible: boolean;
   onClose: () => void;
+  onSalvar: (substitutos: Substituto[]) => void;
+  substitutosIniciais: Substituto[];
+};
+//Tipo para ver qual check box está conectada
+type FiltrosMacros = {
+  carb: boolean;
+  proteina: boolean;
+  gordura: boolean;
 };
 //--------------------------------------------------COMPONENTE POP UP SUBSTITUTOS(NUTRICIONISTA)---------------------------------------------------------------------
-export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
-  const alimentosTeste: Alimentoref[] = [
-    {
-      id: 0,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carb: 28.1,
-      gordura: 0.2,
-    },
-    {
-      id: 1,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carb: 14,
-      gordura: 0.5,
-    },
-    {
-      id: 2,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carb: 0,
-      gordura: 2.5,
-    },
-    {
-      id: 3,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carb: 28.1,
-      gordura: 0.2,
-    },
-    {
-      id: 4,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carb: 14,
-      gordura: 0.5,
-    },
-    {
-      id: 5,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carb: 0,
-      gordura: 2.5,
-    },
-    {
-      id: 6,
-      nome: "Arroz branco cozido",
-      kcal: 128,
-      proteina: 2.5,
-      carb: 28.1,
-      gordura: 0.2,
-    },
-    {
-      id: 7,
-      nome: "Feijão preto cozido",
-      kcal: 77,
-      proteina: 4.5,
-      carb: 14,
-      gordura: 0.5,
-    },
-    {
-      id: 8,
-      nome: "Peito de frango grelhado",
-      kcal: 159,
-      proteina: 32,
-      carb: 0,
-      gordura: 2.5,
-    },
-  ];
+export function FoodSubstituteModal({
+  alimento,
+  visible,
+  onClose,
+  onSalvar,
+  substitutosIniciais,
+}: Props) {
+  const [alimentoBanco, setAlimentoBanco] = useState<Alimentoref[]>([]);
+  const [filtros, setFiltros] = useState<FiltrosMacros>({
+    carb: false,
+    proteina: false,
+    gordura: false,
+  });
+  const [buscaRealizada, setBuscaRealizada] = useState(false); //Se clicou no botão de busca
+  useEffect(() => {
+    async function carregarAlimentos() {
+      try {
+        //Pega os alimentos do bd usando o service
+        const dados = await buscarAlimentos();
+        //Formata a lista de alimentos(bd) do jeito que a gente quer
+        const alimentosFormatados = dados.map((alimento) => ({
+          id: alimento.id_alimento,
+          nome: alimento.descricao,
+          kcal: alimento.energia_kcal,
+          proteina: alimento.proteina_g,
+          carb: alimento.carboidratos_g,
+          gordura: alimento.lipidios_g,
+        }));
+        //Guarda a lista de alimentos formatados
+        setAlimentoBanco(alimentosFormatados);
+      } catch (erro) {
+        console.error("Erro ao carregar alimentos:", erro);
+      }
+    }
+    carregarAlimentos();
+  }, []);
+  //Função para comparação das macros para ver se ta dentro da margem
+  function nutrientesSemelhantes(
+    alimento: Alimentoref,
+    original: Alimentoref,
+    filtros: FiltrosMacros,
+  ) {
+    //Margem de comparação entre os nutrientes(20%)
+    const tolerancia = 0.2;
+    function semelhante(valor: number, referencia: number) {
+      const margem = Math.max(referencia * tolerancia, 0.5);
+      return Math.abs(valor - referencia) <= margem;
+    }
+    if (filtros.carb && !semelhante(alimento.carb, original.carb)) return false;
+    if (filtros.proteina && !semelhante(alimento.proteina, original.proteina))
+      return false;
+    if (filtros.gordura && !semelhante(alimento.gordura, original.gordura))
+      return false;
+    return true;
+  }
+  //Hook do React utilizado para memorizar o resultado de um cálculo entre renderizações
+  const alimentosFiltrados = useMemo(() => {
+    //Se a busca não foi realiazada, então não aparece
+    if (!alimento || !buscaRealizada) return [];
+    //Verifica se algum filtro está ativo
+    const algumFiltro = filtros.carb || filtros.proteina || filtros.gordura;
+    //Se nenhum macro foi selecionado, então não aparece
+    if (!algumFiltro) return [];
+    //Faz um filter em todos os alimentos do BD, vendo se não é o mesmo alimento que ta sendo pesquisado e chamando a função
+    return alimentoBanco.filter(
+      (item) =>
+        item.id !== alimento.id &&
+        nutrientesSemelhantes(item, alimento, filtros),
+    );
+  }, [alimentoBanco, alimento, filtros, buscaRealizada]); //Dependencias do useMemo
+
+  //Lista que guarda os alimentos Substitutos
+  const [substitutos, setSubstitutos] = useState<Substituto[]>([]);
+
+  useEffect(() => {
+    if (visible) {
+      setSubstitutos([...substitutosIniciais]);
+    }
+  }, [visible, alimento?.id, substitutosIniciais]);
+
+  //Adicionando alimentos a lista de substitutos
+  function adicionarSubstituto(alimento: Alimentoref) {
+    //Pega o substitutos atuais
+    setSubstitutos((atual) => {
+      //Verifica se o alimento que ta tentando adicionar já está na lista
+      if (atual.some((item) => item.id === alimento.id)) {
+        return atual;
+      }
+      //Se ele não tiver, faz um spreed do que já tem na lista e adiciona o alimento
+      return [...atual, { ...alimento, quantidade: 0 }];
+    });
+  }
+
+  //Função de remover o alimento da refeição
+  function removerSubstituto(id: number) {
+    setSubstitutos((atual) => atual.filter((alimento) => alimento.id !== id));
+  }
+
+  //Função para atualizar a quantidade do substituto
+  function atualizarQuantidadeSubstituto(id: number, quantidade: number) {
+    setSubstitutos((atual) =>
+      atual.map((item) => (item.id === id ? { ...item, quantidade } : item)),
+    );
+  }
   return (
     <Modal
       visible={visible}
@@ -122,14 +163,34 @@ export function FoodSubstituteModal({ alimento, visible, onClose }: Props) {
             contentContainerStyle={styles.scrollContent}
           >
             <FoodSelect alimento={alimento} />
-            <AllBottoms />
-            <SearchList alimentos={alimentosTeste} />
-            <SelectList alimentos={alimentosTeste} />
+            <AllBottoms
+              adicionandoSubstituto={adicionarSubstituto}
+              onBuscar={(filtrosSelecionados) => {
+                setFiltros(filtrosSelecionados);
+                setBuscaRealizada(true);
+              }}
+            />
+            <SearchList
+              alimentos={alimentosFiltrados}
+              adicionandoSubstituto={adicionarSubstituto}
+              substitutos={substitutos}
+            />
+            <SelectList
+              alimentos={substitutos}
+              removerAlimento={removerSubstituto}
+              atualizarQuantidade={atualizarQuantidadeSubstituto}
+            />
             <View style={styles.container_botao}>
               <Pressable style={styles.botao_cancelar} onPress={onClose}>
                 <Text style={styles.text_botao_cancel}>Cancelar</Text>
               </Pressable>
-              <Pressable style={styles.botao_adiciona}>
+              <Pressable
+                style={styles.botao_adiciona}
+                onPress={() => {
+                  onSalvar(substitutos);
+                  onClose();
+                }}
+              >
                 <Entypo name="check" size={16} color="white" />
                 <Text style={styles.text_botao}>Salvar substitutos</Text>
               </Pressable>

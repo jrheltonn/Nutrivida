@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import ModalNovaConsulta from '../../../components/web/Modal/ModalNovaConsulta';
-import ModalDetalhesConsulta, { Consulta } from '../../../components/web/Modal/ModalDetalhesConsulta';
-import { webPointer } from '../../../utils/plataforma';
-import GradeCalendario, { ConsultaApi } from './GradeCalendario';
-import { fetchAutenticado, obterToken } from '../../../services/autenticacao';
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import ModalNovaConsulta from "../../../components/web/Modal/ModalNovaConsulta";
+import ModalDetalhesConsulta, {
+  Consulta,
+} from "../../../components/web/Modal/ModalDetalhesConsulta";
+import { webPointer } from "../../../utils/plataforma";
+import GradeCalendario, { ConsultaApi } from "./GradeCalendario";
+import { fetchAutenticado, obterToken } from "../../../services/autenticacao";
 import { API_URL } from "@/config/api";
 
 const API_CONSULTAS = `${API_URL}/consulta`;
@@ -16,24 +18,31 @@ interface DadosNovaConsulta {
 }
 
 function obterIdNutricionista(token: string): string {
-  const segmento = token.split('.')[1];
-  if (!segmento) throw new Error('Token de autenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o invÃƒÆ’Ã‚Â¡lido.');
+  const segmento = token.split(".")[1];
+  if (!segmento) throw new Error("Token de autenticação inválido.");
 
-  const base64 = segmento.replace(/-/g, '+').replace(/_/g, '/');
-  const payload = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { id?: string };
-  if (!payload.id) throw new Error('NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel identificar o nutricionista no token.');
+  const base64 = segmento.replace(/-/g, "+").replace(/_/g, "/");
+  const payload = JSON.parse(
+    atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")),
+  ) as { id?: string };
+  if (!payload.id)
+    throw new Error("Não foi possível identificar o nutricionista no token.");
 
   return payload.id;
 }
 
-async function mensagemErro(response: Response, fallback: string): Promise<string> {
+async function mensagemErro(
+  response: Response,
+  fallback: string,
+): Promise<string> {
   const body = await response.json().catch(() => null);
   return body?.message ?? fallback;
 }
 
 export default function TelaAgendaSemanal() {
   const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);
-  const [consultaSelecionada, setConsultaSelecionada] = useState<Consulta | null>(null);
+  const [consultaSelecionada, setConsultaSelecionada] =
+    useState<Consulta | null>(null);
   const [consultas, setConsultas] = useState<ConsultaApi[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -44,21 +53,35 @@ export default function TelaAgendaSemanal() {
     const carregarConsultas = async () => {
       try {
         const token = await obterToken();
-        if (!token) throw new Error('Faça login novamente para ver suas consultas.');
+        if (!token)
+          throw new Error("Faça login novamente para ver suas consultas.");
 
         const nutricionistaId = obterIdNutricionista(token);
         const response = await fetchAutenticado(API_CONSULTAS);
-        if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possivel carregar as consultas.'));
+        if (!response.ok)
+          throw new Error(
+            await mensagemErro(
+              response,
+              "Não foi possivel carregar as consultas.",
+            ),
+          );
 
-        const dados = await response.json() as ConsultaApi[];
-        if (!Array.isArray(dados)) throw new Error('A API retornou uma lista de consultas inválida.');
+        const dados = (await response.json()) as ConsultaApi[];
+        if (!Array.isArray(dados))
+          throw new Error("A API retornou uma lista de consultas inválida.");
         const consultasDoNutricionista = dados.filter(
-          (consulta) => consulta.nutricionista.toLowerCase() === nutricionistaId.toLowerCase(),
+          (consulta) =>
+            consulta.nutricionista.toLowerCase() ===
+            nutricionistaId.toLowerCase(),
         );
         if (telaAtiva) setConsultas(consultasDoNutricionista);
       } catch (erroCarregamento) {
         if (telaAtiva) {
-          setErro(erroCarregamento instanceof Error ? erroCarregamento.message : 'Erro ao carregar consultas.');
+          setErro(
+            erroCarregamento instanceof Error
+              ? erroCarregamento.message
+              : "Erro ao carregar consultas.",
+          );
         }
       } finally {
         if (telaAtiva) setCarregando(false);
@@ -66,28 +89,34 @@ export default function TelaAgendaSemanal() {
     };
 
     carregarConsultas();
-    return () => { telaAtiva = false; };
+    return () => {
+      telaAtiva = false;
+    };
   }, []);
 
   const salvarConsulta = async (dados: DadosNovaConsulta) => {
     const token = await obterToken();
-    if (!token) throw new Error('Faça login novamente para agendar uma consulta.');
+    if (!token)
+      throw new Error("Faça login novamente para agendar uma consulta.");
 
     const nutricionistaId = obterIdNutricionista(token);
     const response = await fetchAutenticado(API_CONSULTAS, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         paciente: dados.paciente,
         nutricionista: nutricionistaId,
         data: dados.data,
-        status: 'Confirmado',
+        status: "Confirmado",
       }),
     });
 
-    if (!response.ok) throw new Error(await mensagemErro(response, 'Não foi possível salvar a consulta.'));
+    if (!response.ok)
+      throw new Error(
+        await mensagemErro(response, "Não foi possível salvar a consulta."),
+      );
 
-    const consultaCriada = await response.json() as ConsultaApi;
+    const consultaCriada = (await response.json()) as ConsultaApi;
     setConsultas((consultasAtuais) => [...consultasAtuais, consultaCriada]);
     setErro(null);
   };
@@ -100,9 +129,9 @@ export default function TelaAgendaSemanal() {
             <Text style={styles.pageTitle}>Agenda Semanal</Text>
             <Text style={styles.pageSubtitle}>Consultas da semana</Text>
           </View>
-          
-          <TouchableOpacity 
-            style={[styles.button, webPointer]} 
+
+          <TouchableOpacity
+            style={[styles.button, webPointer]}
             onPress={() => setModalNovaVisible(true)}
           >
             <Feather name="plus" size={16} color="white" />
@@ -110,78 +139,82 @@ export default function TelaAgendaSemanal() {
           </TouchableOpacity>
         </View>
 
-        {carregando ? <Text style={styles.feedback}>Carregando consultas...</Text> : null}
+        {carregando ? (
+          <Text style={styles.feedback}>Carregando consultas...</Text>
+        ) : null}
         {erro ? <Text style={styles.error}>{erro}</Text> : null}
 
         <GradeCalendario
           consultas={consultas}
-          onAoSelecionarConsulta={(consulta: Consulta) => setConsultaSelecionada(consulta)} 
+          onAoSelecionarConsulta={(consulta: Consulta) =>
+            setConsultaSelecionada(consulta)
+          }
         />
       </View>
 
       {/* Modal para criar nova consulta */}
-      <ModalNovaConsulta 
-        visible={isModalNovaVisible} 
-        onClose={() => setModalNovaVisible(false)} 
+      <ModalNovaConsulta
+        visible={isModalNovaVisible}
+        onClose={() => setModalNovaVisible(false)}
         onSalvar={salvarConsulta}
       />
 
       {/* Modal para ver os detalhes da consulta existente */}
-      <ModalDetalhesConsulta 
-        visible={!!consultaSelecionada} 
-        consulta={consultaSelecionada} 
-        onClose={() => setConsultaSelecionada(null)} 
+      <ModalDetalhesConsulta
+        visible={!!consultaSelecionada}
+        consulta={consultaSelecionada}
+        onClose={() => setConsultaSelecionada(null)}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    width: '100%', 
-    backgroundColor: '#f9fafb' 
+  container: {
+    flex: 1,
+    width: "100%",
+    backgroundColor: "#f9fafb",
   },
-  mainContent: { 
-    flex: 1, 
-    padding: 30 
+  mainContent: {
+    flex: 1,
+    padding: 30,
   },
-  header: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    alignItems: 'flex-start', 
-    marginBottom: 30 
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 30,
   },
-  pageTitle: { 
-    fontSize: 24, 
-    fontWeight: 'bold', 
-    color: '#1f2937' 
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#1f2937",
   },
-  pageSubtitle: { 
-    fontSize: 14, 
-    color: '#9ca3af', 
-    marginTop: 4 
+  pageSubtitle: {
+    fontSize: 14,
+    color: "#9ca3af",
+    marginTop: 4,
   },
   feedback: {
-    color: '#6b7280',
+    color: "#6b7280",
     marginBottom: 12,
   },
   error: {
-    color: '#b91c1c',
+    color: "#b91c1c",
     marginBottom: 12,
   },
-  button: { 
-    backgroundColor: '#10b981', 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    paddingHorizontal: 16, 
-    paddingVertical: 10, 
-    borderRadius: 6, 
-    gap: 8 
+  button: {
+    backgroundColor: "#10b981",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 6,
+    gap: 8,
   },
-  buttonText: { 
-    color: 'white', 
-    fontWeight: '600', 
-    fontSize: 14 
+  buttonText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 14,
   },
 });
