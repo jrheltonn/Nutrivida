@@ -1,0 +1,61 @@
+.consulta-datepicker-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.consulta-datepicker-input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f9fafb;
+  color: #1f2937;
+  font: inherit;
+}
+
+.consulta-datepicker-input:focus {
+  border-color: #10b981;
+  outline: 2px solid #a7f3d0;
+}
+
+.consulta-datepicker-calendar {
+  font-family: inherit;
+  font-size: 12px;
+  border-color: #e5e7eb;
+  border-radius: 8px;
+}
+
+.consulta-datepicker-calendar .react-datepicker__header {
+  padding: 4px 0;
+}
+
+.consulta-datepicker-calendar .react-datepicker__current-month {
+  font-size: 12px;
+}
+
+.consulta-datepicker-calendar .react-datepicker__day-name {
+  font-weight: 700;
+  color: #10b981;
+}
+
+.consulta-datepicker-calendar .react-datepicker__day-name,
+.consulta-datepicker-calendar .react-datepicker__day {
+  width: 1.35rem;
+  line-height: 1.35rem;
+  margin: 0.05rem;
+}
+
+.consulta-datepicker-calendar .react-datepicker__navigation {
+  width: 24px;
+  height: 24px;
+}
+
+.react-datepicker-popper {
+  z-index: 10000 !important;
+}
+
+.consulta-datepicker-calendar .react-datepicker__day--selected,
+.consulta-datepicker-calendar .react-datepicker__day--keyboard-selected {
+  background: #10b981;
+}

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ReactDatePicker, { registerLocale, type DatePickerProps } from 'react-datepicker';
+import { ptBR } from 'date-fns/locale/pt-BR';
 import { 
   Modal, 
   View, 
@@ -10,6 +12,12 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../../../utils/plataforma';
+import 'react-datepicker/dist/react-datepicker.css';
+import './ModalNovaConsulta.css';
+
+registerLocale('pt-BR', ptBR);
+
+const DatePickerCompativel = ReactDatePicker as unknown as React.ComponentType<DatePickerProps>;
 
 interface ModalNovaConsultaProps {
   visible: boolean;
@@ -19,29 +27,26 @@ interface ModalNovaConsultaProps {
 
 export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalNovaConsultaProps) {
   const [nome, setNome] = useState('');
-  const [data, setData] = useState('');
-  const [horario, setHorario] = useState('09:00');
+  const [data, setData] = useState<Date | null>(null);
+  const [horario, setHorario] = useState<Date | null>(() => {
+    const horarioInicial = new Date();
+    horarioInicial.setHours(9, 0, 0, 0);
+    return horarioInicial;
+  });
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   const handleSalvar = async () => {
-    const partesData = data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    const partesHorario = horario.match(/^(\d{2}):(\d{2})$/);
-    if (!nome.trim() || !partesData || !partesHorario) {
-      setErro('Preencha o nome, a data (DD/MM/AAAA) e o horário (HH:MM).');
+    if (!nome.trim() || !data || !horario) {
+      setErro('Preencha o nome, a data e o horário da consulta.');
       return;
     }
 
-    const dia = Number(partesData[1]);
-    const mes = Number(partesData[2]);
-    const ano = Number(partesData[3]);
-    const hora = Number(partesHorario[1]);
-    const minuto = Number(partesHorario[2]);
-    const dataConsulta = new Date(ano, mes - 1, dia, hora, minuto);
-    if (
-      dataConsulta.getFullYear() !== ano || dataConsulta.getMonth() !== mes - 1 ||
-      dataConsulta.getDate() !== dia || hora > 23 || minuto > 59
-    ) {
+    const dataConsulta = new Date(data);
+    const hora = horario.getHours();
+    const minuto = horario.getMinutes();
+    dataConsulta.setHours(hora, minuto, 0, 0);
+    if (hora > 23 || minuto > 59) {
       setErro('A data ou o horário informado não é válido.');
       return;
     }
@@ -70,6 +75,11 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
             </TouchableOpacity>
           </View>
 
+          <View
+            nativeID="consulta-datepicker-portal"
+            style={styles.datepickerPortal}
+          />
+
           <ScrollView style={styles.formContainer} showsVerticalScrollIndicator={false}>
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Nome Completo do Paciente *</Text>
@@ -84,21 +94,39 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
             <View style={styles.row}>
               <View style={[styles.fieldGroup, { flex: 1, marginRight: 8 }]}>
                 <Text style={styles.label}>Data *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="DD/MM/AAAA"
-                  value={data}
-                  onChangeText={setData}
+                <DatePickerCompativel
+                  selected={data}
+                  onChange={(novaData: Date | null) => setData(novaData)}
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="DD/MM/AAAA"
+                  locale="pt-BR"
+                  calendarStartDay={0}
+                  popperPlacement="top-start"
+                  popperProps={{ strategy: 'fixed' }}
+                  portalId="consulta-datepicker-portal"
+                  className="consulta-datepicker-input"
+                  calendarClassName="consulta-datepicker-calendar"
+                  wrapperClassName="consulta-datepicker-wrapper"
                 />
               </View>
 
               <View style={[styles.fieldGroup, { flex: 1, marginLeft: 8 }]}>
                 <Text style={styles.label}>Horário *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="09:00"
-                  value={horario}
-                  onChangeText={setHorario}
+                <DatePickerCompativel
+                  selected={horario}
+                  onChange={(novoHorario: Date | null) => setHorario(novoHorario)}
+                  showTimeSelect
+                  showTimeSelectOnly
+                  timeIntervals={15}
+                  timeCaption="Horário"
+                  dateFormat="HH:mm"
+                  placeholderText="09:00"
+                  popperPlacement="bottom-start"
+                  popperProps={{ strategy: 'fixed' }}
+                  portalId="consulta-datepicker-portal"
+                  className="consulta-datepicker-input"
+                  calendarClassName="consulta-datepicker-calendar"
+                  wrapperClassName="consulta-datepicker-wrapper"
                 />
               </View>
             </View>
@@ -155,6 +183,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
+  },
+  datepickerPortal: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    zIndex: 10000,
   },
   title: {
     fontSize: 20,
