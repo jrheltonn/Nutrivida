@@ -8,7 +8,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CadastroNutricionistaDto } from "../auth/DTOs/cadastroNutriDto.js";
 import { SupabaseService } from "../supabase/supabase.service.js";
-import { CadastroPacienteDto } from "../auth/DTOs/cadastroPacienteDTO.js";
+import {
+    CadastroPacienteDto,
+    formataDataNascimentoParaBanco,
+} from "../auth/DTOs/cadastroPacienteDTO.js";
 
  
 @Injectable()
@@ -151,9 +154,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         const { error } = await this.supabaseService
             .getClient()
             .from('paciente')
-            // MODO MÍNIMO: só colunas que existem em qualquer versão do banco (uuid, uuid_nutricionista, meta).
-            // data de nascimento, restrições, preferências e medidas NÃO são gravadas por enquanto.
-            .insert({ uuid: dto.uuid, uuid_nutricionista: uuid_nutri, meta: dto.meta });
+            .insert({
+                uuid: dto.uuid,
+                uuid_nutricionista: uuid_nutri,
+                meta: dto.meta,
+                data_nascimento: formataDataNascimentoParaBanco(dto.data_nascimento),
+            });
 
         if (error) {
             console.error('Erro ao criar paciente no banco de dados:', error);
