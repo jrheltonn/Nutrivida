@@ -38,6 +38,27 @@ export class CadastroPacienteDto extends CadastroDto {
 
 }
 
+export function formataDataNascimentoParaBanco(texto: string): string {
+    const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+
+    if (!partes) {
+        throw new Error('Data de nascimento inválida. Use DD/MM/AAAA.');
+    }
+
+    const [, dia, mes, ano] = partes;
+    const data = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia)));
+
+    if (
+        data.getUTCFullYear() !== Number(ano) ||
+        data.getUTCMonth() !== Number(mes) - 1 ||
+        data.getUTCDate() !== Number(dia)
+    ) {
+        throw new Error('Data de nascimento inválida. Use DD/MM/AAAA.');
+    }
+
+    return `${ano}-${mes}-${dia}`;
+}
+
 export function geraSenha(data: CadastroPacienteDto) : string {
     let senha_gerada : string = data.nome.substring(0, 5);
     senha_gerada += data.data_nascimento.substring(0, 2);
@@ -45,4 +66,3 @@ export function geraSenha(data: CadastroPacienteDto) : string {
 
     return senha_gerada;
 }
-

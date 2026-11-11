@@ -20,7 +20,7 @@ export default function HidratacaoInfo({total, meta}: HidratacaoProps) {
 
         <View style={styles.container}>
             <View style={{flexDirection: 'column'}}>
-                <Text style={styles.title}> HidrataÃ§Ã£o </Text>
+                <Text style={styles.title}> Hidratação </Text>
                 <Image 
                     source={require('@/assets/images/garrafa.png')} 
                     style={{width: 90, height: 109}}

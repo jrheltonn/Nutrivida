@@ -5,23 +5,19 @@ import {
   Post,
   Request,
   UnauthorizedException,
-  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { AuthGuard } from './auth.guard.js';
 import { LoginDto } from './DTOs/LoginDto.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
-import { Sessao } from '../usuarios/entities/sessao.entity.js';
 import { CadastroPacienteDto } from './DTOs/cadastroPacienteDTO.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { IsPublic } from './decorators/public.decorator.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {} //  gera uma dependencia, para o controller funcionar ele precisa de uma instancia do service
+  constructor(private readonly authService: AuthService) {}
 
-  sessao_atual: Sessao;
-  // Utiliza o token atual para devolver a sessão sem necessitar de senha
+  // Utiliza o token atual para devolver a sessão sem necessitar de senha.
   @Roles('nutricionista', 'paciente')
   @Get('me')
   async obterSessaoAtual(@Request() req: any) {
@@ -37,25 +33,29 @@ export class AuthController {
   @IsPublic()
   @Post('signin/nutricionista')
   async signin(@Body() body: LoginDto) {
-    return (this.sessao_atual = await this.authService.signin(body));
+    return await this.authService.signin(body);
   }
 
-  @Roles('nutricionista') // apenas nutricionista cadastra paciente
+  @IsPublic()
+  @Post('signin/paciente')
+  async signinPaciente(@Body() body: LoginDto) {
+    return await this.authService.signin(body);
+  }
+
+  // Apenas o nutricionista autenticado pode cadastrar pacientes.
+  @Roles('nutricionista')
   @Post('signup/paciente')
-  async signupPaciente(@Body() body: CadastroPacienteDto) {
-    return await this.authService.signupPaciente(
-      body,
-      this.sessao_atual.user.uuid,
-    );
+  async signupPaciente(@Body() body: CadastroPacienteDto, @Request() req: any) {
+    return await this.authService.signupPaciente(body, req.user.id);
   }
 
   @Roles('nutricionista', 'paciente')
   @Get('protected')
-  async protectedRoute(@Request() request: any) {
-    return request.user;
+  async protectedRoute(@Request() req: any) {
+    return req.user;
   }
 
-  // Troca o refresh_token antigo por um novo par de tokens
+  // Troca o refresh token antigo por um novo par de tokens.
   @IsPublic()
   @Post('refresh')
   async renovarAcesso(@Body('refresh_token') refreshToken: string) {

@@ -12,7 +12,7 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
     return (
 
         <View style={styles.container}>
-            <Text style={styles.title}>PrÃ³xima consulta</Text>
+            <Text style={styles.title}>Próxima consulta</Text>
 
             <View style={{flex: 1, flexDirection: 'row', marginTop: 10}}>
                 <View style={styles.icone}>
