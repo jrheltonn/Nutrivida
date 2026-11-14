@@ -9,6 +9,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { SupabaseService } from '../supabase/supabase.service.js';
 import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
+import { UpdateUsuarioDto } from '../auth/DTOs/updateUsuarioDto.js';
+import { UpdatePacienteDto } from '../auth/DTOs/updatePacienteDto.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
@@ -55,10 +57,26 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
   }
 
-  update(id: string, data: CadastroDto): Promise<Usuario> {
-    // vai ser usado quando o usuario quiser modificar algum dado do seu perfil
-    return new Promise<Usuario>((resolve, reject) => {});
-  }
+  async update(dto: UpdateUsuarioDto): Promise<{}[]> {
+    const { data, error} = await this.supabaseService
+        .getClient()
+        .from('usuario')
+        .update( {  nome: dto.nome, senha_hash: dto.senha,
+                    telefone: dto.telefone, foto: dto.foto
+        })
+        .eq('uuid', dto.uuid)
+        .select()
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data) {
+        throw new NotFoundException();
+    }
+    
+    return data as {}[];
+}
 
   delete(id: string): Promise<void> {
     // unicamente utilizado para remover
@@ -182,6 +200,28 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
     return data as {}[];
   }
+
+  async updatePaciente(dto: UpdatePacienteDto): Promise<{}[]> {
+      const { data, error } = await this.supabaseService
+          .getClient()
+          .from('paciente')
+          .update({meta: dto.meta, data_nascimento: dto.data_nascimento,
+                  preferencias: dto.preferencias, restricoes: dto.restricoes,
+                  primeiro_acesso: dto.primeiro_acesso})
+          .eq('uuid', dto.uuid)
+          .select()
+
+      if (error) {
+          throw error;
+      }
+
+      if (!data) {
+          throw new NotFoundException();
+      }
+
+      return data as {}[]
+  }
+
 
   // Lista somente os pacientes vinculados ao nutricionista autenticado.
   // A relação paciente -> usuario deve estar definida no Supabase.

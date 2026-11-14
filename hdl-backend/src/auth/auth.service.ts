@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './DTOs/LoginDto.js';
@@ -10,6 +10,8 @@ import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
 import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
 import { catchError } from 'rxjs';
+import { UpdateUsuarioDto } from './DTOs/updateUsuarioDto.js';
+import { UpdatePacienteDto } from './DTOs/updatePacienteDto.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -129,6 +131,22 @@ export class AuthService {
       user: utilizadorSessao,
       message: 'Login realizado com sucesso',
     };
+  }
+
+  async primeiroAcessoPaciente(senha: string, usuario: Usuario) {
+      senha = await bcrypt.hash(senha, 10);
+      let updateUsuarioDto: UpdateUsuarioDto = new UpdateUsuarioDto(usuario, senha);
+      let updatePacienteDto: UpdatePacienteDto = new UpdatePacienteDto(usuario.perfilPaciente, true);
+
+      try {
+          await this.crudUsuarioService.update(updateUsuarioDto);
+          await this.crudUsuarioService.updatePaciente(updatePacienteDto);
+      }
+
+      catch (error) {
+          if (error instanceof NotFoundException) console.log(`Usuário não pôde ser encontrado no banco de dados`);
+          else console.log(`Houve um erro ao atualizar usuário: ${error}`)
+      }
   }
 
   async getSession(uuid: string) {
