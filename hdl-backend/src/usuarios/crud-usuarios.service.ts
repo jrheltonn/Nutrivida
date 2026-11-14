@@ -78,11 +78,16 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
 }
 
-  delete(id: string): Promise<void> {
-    // unicamente utilizado para remover
-    return new Promise<void>((resolve, reject) => {
-      // o delete vai pegar um dado id e simplesmente dar um DROP no SQL, em geral bem simples
-    });
+  async delete(id: string): Promise<void> {
+    const {error} = await this.supabaseService
+        .getClient()
+        .from('usuario')
+        .delete()
+        .eq('uuid', id)
+
+    if (error) {
+      throw error;
+    }
   }
 
   async createNutri(dto: CadastroNutricionistaDto): Promise<string> {

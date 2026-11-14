@@ -38,8 +38,22 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(data.senha, 10);
     data.senha = hashedPassword;
 
-    data.uuid = await this.crudUsuarioService.create(data);
-    this.crudUsuarioService.createNutri(data);
+    try {
+      data.uuid = await this.crudUsuarioService.create(data);
+      await this.crudUsuarioService.createNutri(data);
+    }
+
+    catch (error) {
+      this.crudUsuarioService.delete(data.uuid);
+
+      console.log("eita porra");
+
+      return {
+        nome: data.nome,
+        email: data.email,
+        message: 'Erro ao realizar cadastro de nutricionista'
+      };
+    }
 
     return {
       nome: data.nome,
@@ -60,11 +74,21 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(data.senha, 10);
     data.senha = hashedPassword;
 
-    // preciso fazer um metodo ainda pra deletar o usuario caso o createPaciente tenha dado errado
+    try {
+      data.uuid = await this.crudUsuarioService.create(data);
+      await this.crudUsuarioService.createPaciente(data, nutriUuid);
+    }
 
-    data.uuid = await this.crudUsuarioService.create(data);
-    await this.crudUsuarioService.createPaciente(data, nutriUuid);
+    catch (error) {
+      this.crudUsuarioService.delete(data.uuid);
 
+      return {
+        nome: data.nome,
+        email: data.email,
+        message: 'Erro ao realizar o cadastro de paciente',
+      };
+    }
+    
     return {
       nome: data.nome,
       email: data.email,
