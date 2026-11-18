@@ -20,6 +20,14 @@ function getPaginaAtiva(pathname: string): PaginaAtiva {
 export default function NutricionistaLayout() {
   const pathname = usePathname();
   const paginaAtiva = getPaginaAtiva(pathname);
+  const isPublicRoute = [
+    "/nutricionista/cadastro",
+    "/nutricionista/loginweb",
+  ].includes(pathname.toLowerCase());
+
+  if (isPublicRoute) {
+    return <Slot />;
+  }
 
   return (
     <View style={styles.container}>

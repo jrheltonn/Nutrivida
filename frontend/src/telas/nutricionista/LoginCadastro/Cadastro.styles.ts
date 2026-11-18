@@ -177,4 +177,22 @@ export const styles = StyleSheet.create({
     height: "100%",
     justifyContent: "center",
   },
+  backToLogin: {
+    position: "absolute",
+    left: 24,
+    bottom: 24,
+    zIndex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#059669",
+    borderRadius: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  backToLoginText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+  },
 });
