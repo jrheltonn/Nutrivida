@@ -6,6 +6,7 @@ import { styles, selectStyles } from "./Cadastro.styles";
 import axios from "axios";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 //imports:
 //npm install react-select
 
@@ -165,6 +166,16 @@ export default function Cadastro() {
           style={styles.image}
         />
       </View>
+
+      <Pressable
+        style={styles.backToLogin}
+        onPress={() => router.replace("/nutricionista/LoginWeb")}
+        accessibilityRole="button"
+        accessibilityLabel="Voltar para a tela de login"
+      >
+        <Ionicons name="arrow-back-outline" size={18} color="#ffffff" />
+        <Text style={styles.backToLoginText}>Voltar para login</Text>
+      </Pressable>
     </View>
   );
 }
