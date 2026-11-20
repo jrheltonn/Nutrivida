@@ -91,14 +91,6 @@ export default function HomePaciente() {
             <Text style={styles.description}> Que bom ter você por aqui! </Text>
           </View>
 
-          <View style={{ flexDirection: "column" }}>
-            <Text style={styles.title}> OlÃƒÆ’Ã‚Â¡, {pacienteMock.nome}! </Text>
-            <Text style={styles.description}>
-              {" "}
-              Que bom ter vocÃƒÆ’Ã‚Âª por aqui!{" "}
-            </Text>
-          </View>
-
           <View style={{ flexDirection: "column", marginLeft: "auto" }}>
             <Text style={[styles.title, { fontSize: 14 }]}> Hoje </Text>
             <Text style={styles.description}> 05 de set. </Text>

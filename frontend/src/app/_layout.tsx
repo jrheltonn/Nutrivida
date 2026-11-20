@@ -2,10 +2,7 @@
 
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
-import {
-  AuthProviderNutricionista,
-  AuthProviderPaciente,
-} from "@/context/AuthContext";
+import { AuthProvider } from "@/context/AuthContext";
 import {
   Outfit_400Regular,
   Outfit_500Medium,
@@ -44,7 +41,7 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <AuthProviderNutricionista>
+    <AuthProvider>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
@@ -63,6 +60,6 @@ export default function RootLayout() {
           options={{ headerShown: false }}
         />
       </Stack>
-    </AuthProviderNutricionista>
+    </AuthProvider>
   );
 }
