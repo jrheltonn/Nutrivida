@@ -34,11 +34,12 @@ export class DietaController {
     @Body() dto: CreateDietaDto,
     @Req() req: any,
   ): Promise<Dieta> {
+    const nutricionistaId = req.user.id;
     await this.vinculoService.garantirNutricionistaDoPaciente(
       req.user,
       pacienteId,
     );
-    return await this.dietaService.create(dto, pacienteId);
+    return await this.dietaService.create(dto, pacienteId, nutricionistaId);
   }
 
   @Roles('nutricionista', 'paciente')
