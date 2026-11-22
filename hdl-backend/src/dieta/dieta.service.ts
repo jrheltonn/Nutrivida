@@ -15,12 +15,16 @@ export class DietaService {
     this.db = this.supabaseService.getClient();
   }
 
-  async create(dto: CreateDietaDto, pacienteId: string): Promise<Dieta> {
+  async create(
+    dto: CreateDietaDto,
+    pacienteId: string,
+    nutricionistaId: string,
+  ): Promise<Dieta> {
     const { data: dieta, error } = await this.db
       .from('dieta')
       .insert({
         uuid_paciente: pacienteId,
-        uuid_nutricionista: dto.uuid_nutricionista,
+        uuid_nutricionista: nutricionistaId,
         nome: dto.nome,
         descricao: dto.descricao ?? null,
       })
