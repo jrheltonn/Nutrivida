@@ -30,7 +30,7 @@ export function converterPlanoParaApi(
 ) {
   const dias = plano.configuracoes.flatMap((config) =>
     config.dias.map((dia) => ({
-      diaDaSemana: numeroDia[dia],
+      dia_da_semana: numeroDia[dia],
 
       refeicoes: (
         Object.entries(config.refeicoes) as [
@@ -45,7 +45,7 @@ export function converterPlanoParaApi(
             tipo: tipoApi[tipo],
             ...(refeicao.horario ? { horario: refeicao.horario } : {}),
             itens: refeicao.alimentos.map((alimento) => ({
-              alimentoId: alimento.id,
+              alimento_id: alimento.id,
               quantidade: alimento.quantidade,
               unidade: "g",
               substitutos: alimento.substitutos.map((substituto) => ({

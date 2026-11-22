@@ -33,11 +33,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProviderNutricionista({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [sessao, setSessao] = useState<LoginResponse | null>(null);
   const [carregando, setCarregando] = useState(true);

@@ -480,6 +480,7 @@ export const MealBank = forwardRef<
     salvandoRef.current = true;
 
     try {
+      //Salva a dieta no banco de dados
       const resultado = await enviarDietaParaApi(
         planoSemanal,
         "Plano alimentar semanal",
@@ -488,10 +489,32 @@ export const MealBank = forwardRef<
 
       console.log("Dieta salva:", resultado);
 
-      setErro({
-        visible: true,
-        message: "Plano alimentar salvo com sucesso!",
-      });
+      //Cria o pdf e baixa
+      try {
+        if (typeof window === "undefined") {
+          throw new Error(
+            "O download do PDF está disponível apenas na versão web.",
+          );
+        }
+
+        const { baixarPdfPlanoAlimentar } =
+          await import("@/services/pdfPlanoAlimentar");
+
+        await baixarPdfPlanoAlimentar(planoSemanal);
+
+        setErro({
+          visible: true,
+          message: "Plano alimentar salvo e PDF baixado com sucesso!",
+        });
+      } catch (erroPdf) {
+        console.error("Erro ao gerar PDF:", erroPdf);
+
+        setErro({
+          visible: true,
+          message:
+            "A dieta foi salva no banco, mas não foi possível baixar o PDF.",
+        });
+      }
     } catch (error) {
       console.error("Erro ao salvar plano:", error);
 

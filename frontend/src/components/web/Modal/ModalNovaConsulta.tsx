@@ -22,7 +22,12 @@ const DatePickerCompativel = ReactDatePicker as unknown as React.ComponentType<D
 interface ModalNovaConsultaProps {
   visible: boolean;
   onClose: () => void;
-  onSalvar: (dados: { paciente: string; data: string }) => Promise<void>;
+  onSalvar: (dados: {
+    paciente: string;
+    data: string;
+    horarioInicio: string;
+    horarioFim: string;
+  }) => Promise<void>;
 }
 
 export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalNovaConsultaProps) {
@@ -45,16 +50,28 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
     const dataConsulta = new Date(data);
     const hora = horario.getHours();
     const minuto = horario.getMinutes();
-    dataConsulta.setHours(hora, minuto, 0, 0);
     if (hora > 23 || minuto > 59) {
       setErro('A data ou o horário informado não é válido.');
       return;
     }
 
+    const ano = dataConsulta.getFullYear();
+    const mes = String(dataConsulta.getMonth() + 1).padStart(2, '0');
+    const dia = String(dataConsulta.getDate()).padStart(2, '0');
+    const horarioInicio = `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`;
+
+    const termino = hora * 60 + minuto + 60;
+    const horarioFim = `${String(Math.floor(termino / 60) % 24).padStart(2, '0')}:${String(termino % 60).padStart(2, '0')}`;
+
     setSalvando(true);
     setErro(null);
     try {
-      await onSalvar({ paciente: nome.trim(), data: dataConsulta.toISOString() });
+      await onSalvar({
+        paciente: nome.trim(),
+        data: `${ano}-${mes}-${dia}`,
+        horarioInicio,
+        horarioFim,
+      });
       onClose();
     } catch (erroSalvamento) {
       setErro(erroSalvamento instanceof Error ? erroSalvamento.message : 'Não foi possível salvar a consulta.');
