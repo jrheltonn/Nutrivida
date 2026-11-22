@@ -23,21 +23,19 @@ interface AuthContextValue {
   sessao: LoginResponse | null;
   usuario: UsuarioSessao | null;
   tipoUsuario: TipoUsuario | null;
+  primeiroAcesso: boolean;
   carregando: boolean;
   login: (
     credentials: LoginCredentials,
     tipo?: TipoUsuario,
   ) => Promise<LoginResponse>;
   logout: () => Promise<void>;
+  concluirPrimeiroAcesso: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProviderNutricionista({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [sessao, setSessao] = useState<LoginResponse | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -70,20 +68,55 @@ export function AuthProviderNutricionista({
     setSessao(null);
   };
 
+  const temPerfilNutri = Array.isArray(sessao?.user?.perfilNutricionista)
+    ? sessao.user.perfilNutricionista.length > 0
+    : Boolean(sessao?.user?.perfilNutricionista);
+
+  const perfilPac = Array.isArray(sessao?.user?.perfilPaciente)
+    ? sessao.user.perfilPaciente[0]
+    : sessao?.user?.perfilPaciente;
+
+  const primeiroAcesso = Boolean(perfilPac?.primeiro_acesso);
+
+  const concluirPrimeiroAcesso = () => {
+    setSessao((anterior) => {
+      if (!anterior) return null;
+
+      const perfilAtual = anterior.user.perfilPaciente;
+      const perfilAtualizado = Array.isArray(perfilAtual)
+        ? perfilAtual.map((p, index) =>
+            index === 0 ? { ...p, primeiro_acesso: false } : p,
+          )
+        : perfilAtual
+          ? { ...perfilAtual, primeiro_acesso: false }
+          : perfilAtual;
+
+      return {
+        ...anterior,
+        user: {
+          ...anterior.user,
+          perfilPaciente: perfilAtualizado,
+        },
+      };
+    });
+  };
+
   return (
     <AuthContext.Provider
       value={{
         token,
         sessao,
         usuario: sessao?.user ?? null,
-        tipoUsuario: sessao?.user.perfilNutricionista
+        tipoUsuario: temPerfilNutri
           ? "nutricionista"
           : sessao
             ? "paciente"
             : null,
+        primeiroAcesso,
         carregando,
         login,
         logout,
+        concluirPrimeiroAcesso,
       }}
     >
       {children}

@@ -6,6 +6,7 @@ import { styles, selectStyles } from "./Cadastro.styles";
 import axios from "axios";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import { API_URL } from "@/config/api";
 //imports:
 //npm install react-select
 
@@ -15,15 +16,24 @@ export default function Cadastro() {
   const [senhaDigitada, setSenhaDigitada] = useState("");
   const [crnDigitado, setCrnDigitado] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
   const scale = useRef(new Animated.Value(1)).current;
 
   const fazerCadastroNutri = async () => {
+    if(enviando) return;
+    if(!nomeDigitado.trim() || !emailDigitado.trim() || !senhaDigitada.trim()){
+      alert("Não pode deixar campos vazios");
+      return;
+    } 
+
     const crn = crnDigitado.trim().replace(/\s+/g, " ").toUpperCase();
     if (!/^CRN-(1[01]|[1-9])\s\d{4,6}[PS]?$/.test(crn)) {
       alert("Informe um CRN válido. Exemplo: CRN-2 12345.");
       return;
     }
+
+    setEnviando(true)
     try {
       const dadosParaEnviar = {
         nome: nomeDigitado,
@@ -32,20 +42,23 @@ export default function Cadastro() {
         crn: crn,
       };
 
-      const response = await axios.post('http://localhost:3000/auth/signup/nutricionista', dadosParaEnviar);
+      const response = await axios.post(`${API_URL}/auth/signup/nutricionista`, dadosParaEnviar);
       console.log('Cadastro realizado com sucesso:', response.data);
       alert("Nutricionista cadastrado com sucesso!");
 
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         console.error("Erro ao fazer cadastro:", error.response?.data);
-        const message = error.response?.data?.message;
+        const rawMessage = error.response?.data?.message;
+        const message = Array.isArray(rawMessage)
+          ? rawMessage.join("\n")
+          : rawMessage;
         alert(message ?? "Falha ao fazer cadastro.");
       } else {
         console.error("Erro desconhecido ao fazer cadastro:", error);
         alert("Falha desconhecida ao fazer cadastro.");
       }
-    }
+    } finally{ setEnviando(false); }
   };
 
   return (
@@ -137,6 +150,7 @@ export default function Cadastro() {
                   useNativeDriver: true,
                 }).start()
               }
+              disabled={enviando}
             >
               <Animated.View
                 style={{
@@ -150,7 +164,7 @@ export default function Cadastro() {
                   style={styles.button}
                 >
                   <Text style={styles.buttonText}>
-                    Criar conta
+                    {enviando ? "Criando conta..." : "Criar conta"}
                   </Text>
                 </LinearGradient>
               </Animated.View>

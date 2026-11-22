@@ -4,6 +4,16 @@ import { API_URL } from "@/config/api";
 
 const TOKEN_KEY = "nutrivida_access_token";
 
+export interface PerfilPacienteSessao {
+  uuid: string;
+  uuid_nutricionista?: string;
+  meta?: string;
+  data_nascimento?: string;
+  preferencias?: string[] | null;
+  restricoes?: string[] | null;
+  primeiro_acesso?: boolean;
+}
+
 export interface LoginCredentials {
   email: string;
   senha: string;
@@ -16,7 +26,7 @@ export interface UsuarioSessao {
   senha_hash: string;
   telefone?: string;
   foto?: unknown;
-  perfilPaciente?: unknown;
+  perfilPaciente?: PerfilPacienteSessao | PerfilPacienteSessao[] | null;
   perfilResponsavel?: unknown;
   perfilNutricionista?: {
     crn: string;
@@ -117,4 +127,24 @@ export async function fetchAutenticado(
   }
 
   return response;
+}
+
+export async function atualizarSenhaPrimeiroAcesso(
+  novaSenha: string,
+): Promise <void> {
+  const response = await fetchAutenticado(`${API_URL}/auth/primeiro-acesso`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ senha: novaSenha}),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => null);
+    const mensagem = Array.isArray(errorBody?.message)
+      ? errorBody.message.join("\n")
+      : errorBody?.message;
+    throw new Error(mensagem ?? "Não foi possível atualizar a senha.");
+  }
 }

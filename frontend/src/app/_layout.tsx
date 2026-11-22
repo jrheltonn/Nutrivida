@@ -1,11 +1,8 @@
 // npx expo install @expo-google-fonts/outfit expo-font
-
-import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { Stack, useRouter, useSegments } from "expo-router";
 import { useFonts } from "expo-font";
-import {
-  AuthProviderNutricionista,
-  AuthProviderPaciente,
-} from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import {
   Outfit_400Regular,
   Outfit_500Medium,
@@ -19,6 +16,38 @@ import Entypo from "@expo/vector-icons/Entypo";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Octicons from "@expo/vector-icons/Octicons";
+
+function NavegacaoProtegida() {
+  const { tipoUsuario, primeiroAcesso, carregando } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (carregando) return;
+
+    const naAreaPaciente = segments[0] === "paciente";
+    const naTelaPrimeiroAcesso = segments[1] === "primeiroAcesso";
+
+    if (tipoUsuario === "paciente" && primeiroAcesso && naAreaPaciente && !naTelaPrimeiroAcesso) {
+      router.replace("/paciente/primeiroAcesso");
+    } else if (tipoUsuario === "paciente" && !primeiroAcesso && naTelaPrimeiroAcesso) {
+      router.replace("/paciente/home");
+    }
+  }, [tipoUsuario, primeiroAcesso, carregando, segments, router]);
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/primeiroAcesso" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/BuscaDeAlimentos" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/EsqueceuSenha" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente/mensagens" options={{ headerShown: false }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -36,6 +65,7 @@ export default function RootLayout() {
     ...MaterialIcons.font,
     ...Octicons.font,
   });
+
   if (fontError) {
     throw fontError;
   }
@@ -43,26 +73,10 @@ export default function RootLayout() {
   if (!fontsLoaded) {
     return null;
   }
+
   return (
-    <AuthProviderNutricionista>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
-        <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="paciente/BuscaDeAlimentos"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="paciente/EsqueceuSenha"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="paciente/mensagens"
-          options={{ headerShown: false }}
-        />
-      </Stack>
-    </AuthProviderNutricionista>
+    <AuthProvider>
+      <NavegacaoProtegida />
+    </AuthProvider>
   );
 }

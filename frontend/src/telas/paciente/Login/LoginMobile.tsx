@@ -23,41 +23,43 @@ export default function LoginMobile() {
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [scale] = useState(() => new Animated.Value(1));
-  let primeiroAcesso = false;
-
+  const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const [scale] = useState(() => new Animated.Value(1));
 
   const fazerLogin = async () => {
-    if (email === "admin" && senha === "admin") {
-      router.replace("/paciente/home" as any);
+    if (enviando) return;
+
+    if (!email.trim() || !senha.trim()) {
+      setErro("Preencha o e-mail e senha.");
       return;
     }
 
-    // emulando o consumo do booleano de primeiro acesso que vai vir do backend
-    if (email === "novo" && senha === "novo") {
-      primeiroAcesso = true;
-      if (primeiroAcesso == true) {
-        router.replace("/paciente/primeiroAcesso");
-      } else {
-        router.replace("/paciente/home");
-      }
-      return;
-    }
+    setErro("");
+    setEnviando(true);
 
     try {
-      await login({ email, senha });
-      if (primeiroAcesso == true) {
+      const resposta = await login({ email: email.trim(), senha });
+
+      const perfil = Array.isArray(resposta.user.perfilPaciente)
+        ? resposta.user.perfilPaciente[0]
+        : resposta.user.perfilPaciente;
+
+      if (perfil?.primeiro_acesso) {
         router.replace("/paciente/primeiroAcesso");
       } else {
         router.replace("/paciente/home");
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       setErro(
         e instanceof TypeError
           ? "Não foi possível conectar ao servidor."
-          : e.message,
+          : e instanceof Error
+            ? e.message
+            : "Falha ao realizar login.",
       );
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -122,8 +124,22 @@ export default function LoginMobile() {
           </Pressable>
         </View>
 
+        {erro ? (
+          <Text
+            style={{
+              color: "#DC2626",
+              fontSize: 14,
+              marginBottom: 12,
+              textAlign: "center",
+            }}
+          >
+            {erro}
+          </Text>
+        ) : null}
+
         <Pressable
           onPress={fazerLogin}
+          disabled={enviando}
           onPressIn={() =>
             Animated.spring(scale, {
               toValue: 0.98,
@@ -148,7 +164,9 @@ export default function LoginMobile() {
               end={{ x: 1, y: 0 }}
               style={styles.button}
             >
-              <Text style={styles.buttonText}>Entrar</Text>
+              <Text style={styles.buttonText}>
+                {enviando ? "Entrando..." : "Entrar"}
+              </Text>
             </LinearGradient>
           </Animated.View>
         </Pressable>
