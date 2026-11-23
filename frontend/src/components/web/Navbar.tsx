@@ -7,6 +7,7 @@ import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
 import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Os tipos de páginas presentes no projeto
 type PaginaAtiva =
@@ -178,6 +179,17 @@ function Superior({
 }
 //Parte inferior da Navbar
 function Inferior({ ativo, setAtivo, posicaoY }: Props) {
+  const { logout } = useAuth();
+
+  const sair = async () => {
+    mudarPagina("logout", setAtivo, posicaoY);
+    try {
+      await logout();
+    } finally {
+      router.replace("/" as any);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.menu}>
@@ -193,7 +205,7 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
         </Pressable>
         <Pressable
           style={styles.item}
-          onPress={() => mudarPagina("logout", setAtivo, posicaoY)}
+          onPress={sair}
         >
           <MaterialCommunityIcons
             name="logout"
