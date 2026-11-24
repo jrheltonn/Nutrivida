@@ -1,4 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/mobile/Navbarmob";
 import { fonts } from "@/styles/fonts";
@@ -6,8 +12,8 @@ import ResumoDeHoje from "@/components/mobile/home/ResumoInfo";
 import HidratacaoInfo from "@/components/mobile/home/HidratacaoInfo";
 import EvolucaoInfo from "@/components/mobile/home/EvolucaoInfo";
 import ConsultaInfo from "@/components/mobile/home/ConsultaInfo";
-import { fetchAutenticado, obterToken } from "@/services/autenticacao";
-import { useEffect } from "react";
+import { buscarConsumosDoDia, type TipoRefeicao } from "@/services/consumo";
+import { useEffect, useState } from "react";
 import type {
   Hidratacao,
   Paciente,
@@ -16,16 +22,17 @@ import type {
   Refeicao,
   RegistroPeso,
 } from "@/types/paciente";
-import { API_URL } from "@/config/api";
+import { dataLocalISO } from "@/utils/data";
 
 const pacienteMock: Paciente = { nome: "Ana", icone: "" };
-const refeicaoMock: Refeicao[] = [
-  { tipo: "Café da manhã", carbo: 20, proteina: 15, gordura: 13, caloria: 200 },
-  { tipo: "Almoço", carbo: 21, proteina: 22, gordura: 10, caloria: 300 },
-  { tipo: "Lanche", carbo: 22, proteina: 20, gordura: 2, caloria: 150 },
-  { tipo: "Jantar", carbo: 15, proteina: 10, gordura: 5, caloria: 200 },
-  { tipo: "Ceia", carbo: 15, proteina: 10, gordura: 9, caloria: 10 },
+
+const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
+  { tipo: "cafe_da_manha", titulo: "Café da manhã" },
+  { tipo: "almoco", titulo: "Almoço" },
+  { tipo: "lanche", titulo: "Lanche" },
+  { tipo: "jantar", titulo: "Jantar" },
 ];
+
 const planoMock: Plano = {
   carboMeta: 180,
   proteinaMeta: 100,
@@ -52,28 +59,87 @@ const consultaMock: ProximaConsulta = {
   iconeNutri: "",
 };
 
-export default function HomePaciente() {
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeoutid = setTimeout(() => controller.abort(), 5000);
+function numero(valor: number | string | null | undefined): number {
+  const convertido = Number(valor ?? 0);
+  return Number.isFinite(convertido) ? convertido : 0;
+}
 
-    fetchAutenticado(API_URL, { signal: controller.signal })
-      .then((response) => {
-        const texto = response.text();
-        console.log("Resposta do backend:", texto);
-      })
-      .catch((error) => {
-        if (error.name === "AbortError" && error instanceof Error) {
-          console.error(
-            "Erro: A requisição demorou mais de 5 segundos e foi abortada.",
-          );
-        } else {
-          console.error("Erro ao fazer a requisição:", error);
+function resumirRefeicoes(
+  consumos: Awaited<ReturnType<typeof buscarConsumosDoDia>>,
+): Refeicao[] {
+  const totais = new Map<TipoRefeicao, Refeicao>();
+
+  for (const refeicao of REFEICOES_RESUMO) {
+    totais.set(refeicao.tipo, {
+      tipo: refeicao.titulo,
+      carbo: 0,
+      proteina: 0,
+      gordura: 0,
+      caloria: 0,
+    });
+  }
+
+  for (const consumo of consumos) {
+    const total = totais.get(consumo.tipo_refeicao);
+    if (!total) continue;
+
+    for (const item of consumo.item_consumido) {
+      const quantidade = numero(item.quantidade_g) / 100;
+      total.caloria += numero(item.alimento?.energia_kcal) * quantidade;
+      total.proteina += numero(item.alimento?.proteina_g) * quantidade;
+      total.carbo += numero(item.alimento?.carboidratos_g) * quantidade;
+      total.gordura += numero(item.alimento?.lipidios_g) * quantidade;
+    }
+  }
+
+  return REFEICOES_RESUMO.map(
+    (refeicao) => totais.get(refeicao.tipo) ?? {
+      tipo: refeicao.titulo,
+      carbo: 0,
+      proteina: 0,
+      gordura: 0,
+      caloria: 0,
+    },
+  ).map((refeicao) => ({
+    ...refeicao,
+    caloria: Math.round(refeicao.caloria),
+  }));
+}
+
+export default function HomePaciente() {
+  const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
+  const [carregandoRefeicoes, setCarregandoRefeicoes] = useState(true);
+  const [erroRefeicoes, setErroRefeicoes] = useState<string | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarRefeicoes() {
+      try {
+        const consumos = await buscarConsumosDoDia(dataLocalISO());
+        if (ativo) {
+          setRefeicoes(resumirRefeicoes(consumos));
+          setErroRefeicoes(null);
         }
-      })
-      .finally(() => {
-        clearTimeout(timeoutid);
-      });
+      } catch (error) {
+        if (ativo) {
+          setErroRefeicoes(
+            error instanceof Error
+              ? error.message
+              : "Erro ao carregar as refeições",
+          );
+        }
+      } finally {
+        if (ativo) {
+          setCarregandoRefeicoes(false);
+        }
+      }
+    }
+
+    void carregarRefeicoes();
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   return (
@@ -98,7 +164,11 @@ export default function HomePaciente() {
           </View>
         </View>
 
-        <ResumoDeHoje refeicao={refeicaoMock} plano={planoMock} />
+        {carregandoRefeicoes && (
+          <ActivityIndicator color="#2D6A4F" style={styles.loading} />
+        )}
+        {erroRefeicoes && <Text style={styles.erro}>{erroRefeicoes}</Text>}
+        <ResumoDeHoje refeicao={refeicoes} plano={planoMock} />
 
         <HidratacaoInfo total={hidratacaoMock} meta={planoMock} />
 
@@ -144,6 +214,17 @@ const styles = StyleSheet.create({
     color: "#686363",
     fontSize: 11,
     textAlign: "left",
+  },
+
+  loading: {
+    marginVertical: 8,
+  },
+
+  erro: {
+    marginHorizontal: 20,
+    marginVertical: 8,
+    color: "#B91C1C",
+    fontSize: 12,
   },
 
   fotoId: {
