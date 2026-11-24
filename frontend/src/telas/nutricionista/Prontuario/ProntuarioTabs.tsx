@@ -15,7 +15,7 @@ import { NavProntuario } from "@/components/web/Prontuario/NavProntuario";
 import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
 import type { RegistroPeso } from "@/types/paciente";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
@@ -24,7 +24,6 @@ import { PlanoAlimentarAcoes } from "@/components/web/Prontuario/PlanoAlimentarA
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
   { peso: 78, data: "2026-05-01" },
-  { peso: 70, data: "2026-06-01" },
   { peso: 75, data: "2026-07-01" },
   { peso: 69.5, data: "2026-08-01" },
   { peso: 62.8, data: "2026-09-01" },
@@ -45,6 +44,21 @@ export function Prontuario() {
     peso: string;
     id: string;
   }>();
+  function criarNovaDieta() {
+    if (!id) {
+      console.error("Paciente não identificado.");
+      return;
+    }
+    router.push({
+      pathname: "/nutricionista/planoAlimentar",
+      params: {
+        pacienteId: id,
+        nome: nome ?? "",
+        objetivo: objetivo ?? "",
+        modo: "novo",
+      },
+    });
+  }
 
   return (
     <ScrollView
@@ -68,15 +82,8 @@ export function Prontuario() {
             <DiarioDeDieta />
             <PlanoAlimentarAcoes
               possuiPlano={false}
-              onCriarDieta={() =>
-                Alert.alert("Nova dieta", "Navegação ainda não configurada.")
-              }
-              onAdaptarPlano={() =>
-                Alert.alert(
-                  "Adaptar dieta",
-                  "Carregamento ainda não configurado.",
-                )
-              }
+              onCriarDieta={criarNovaDieta}
+              onAdaptarPlano={() => {}}
             />
           </View>
         )}

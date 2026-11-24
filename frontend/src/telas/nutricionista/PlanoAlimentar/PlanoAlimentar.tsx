@@ -7,6 +7,7 @@ import {
 } from "@/components/web/planoAlimentar/MealBank";
 import { PageHeader } from "@/components/web/planoAlimentar/PageHeader";
 import React, { useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { View, StyleSheet } from "react-native";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -21,6 +22,12 @@ type Alimentoref = {
 };
 //--------------------------------------------------PÁGINA CONSTRUTOR DE REFEIÇÕES(NUTRICIONISTA)---------------------------------------------------------------------
 export function PlanoAlimentar() {
+  const { pacienteId, nome, objetivo, modo } = useLocalSearchParams<{
+    pacienteId: string;
+    nome: string;
+    objetivo: string;
+    modo: "novo" | "adaptar";
+  }>();
   //Ref permite acessar alguma coisa diretamente
   //Essa ref terá acesso a essa função de adicionar
   const mealBankRef = useRef<MealBankRef>(null);
@@ -48,10 +55,19 @@ export function PlanoAlimentar() {
   };
   return (
     <>
-      <PageHeader nome="Mariana de Souza Oliveira" objetivo="Hipertrofia" />
+      <PageHeader
+        nome={nome ?? "Paciente"}
+        objetivo={objetivo ?? "Não informado"}
+      />
       <View style={styles.meu_container}>
         <FoodBank adicionarAlimento={adicionarAlimento} />
-        <MealBank ref={mealBankRef} onTotalDiario={setTotalDiario} />
+        <MealBank
+          key={`${pacienteId}-${modo}`}
+          ref={mealBankRef}
+          pacienteId={pacienteId}
+          modo={modo ?? "novo"}
+          onTotalDiario={setTotalDiario}
+        />
       </View>
       <BottomBar
         infoObj={objetivoTeste}
