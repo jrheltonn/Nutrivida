@@ -15,11 +15,12 @@ import { NavProntuario } from "@/components/web/Prontuario/NavProntuario";
 import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
 import type { RegistroPeso } from "@/types/paciente";
-import { useLocalSearchParams, router } from "expo-router";
-import { useState } from "react";
+import { useLocalSearchParams, router, useFocusEffect } from "expo-router";
+import { useState, useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
 import { PlanoAlimentarAcoes } from "@/components/web/Prontuario/PlanoAlimentarAcoes";
+import { buscarDietasPaciente, type DietaPaciente } from "@/services/dietas";
 
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
@@ -44,6 +45,47 @@ export function Prontuario() {
     peso: string;
     id: string;
   }>();
+
+  const [ultimoPlano, setUltimoPlano] = useState<DietaPaciente | null>(null);
+  const [carregandoPlano, setCarregandoPlano] = useState(true);
+  const [erroConsultaPlano, setErroConsultaPlano] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+
+      async function carregarUltimoPlano() {
+        setCarregandoPlano(true);
+        setErroConsultaPlano(false);
+        setUltimoPlano(null);
+        if (!id) {
+          setErroConsultaPlano(true);
+          setCarregandoPlano(false);
+          return;
+        }
+        try {
+          const dietas = await buscarDietasPaciente(id);
+          if (!ativo) return;
+          // O back já retorna da mais recente
+          setUltimoPlano(dietas[0] ?? null);
+        } catch (error) {
+          if (!ativo) return;
+          console.error("Erro ao buscar dieta:", error);
+          setErroConsultaPlano(true);
+          setUltimoPlano(null);
+        } finally {
+          if (ativo) {
+            setCarregandoPlano(false);
+          }
+        }
+      }
+      carregarUltimoPlano();
+      return () => {
+        ativo = false;
+      };
+    }, [id]),
+  );
+
   function criarNovaDieta() {
     if (!id) {
       console.error("Paciente não identificado.");
@@ -81,9 +123,23 @@ export function Prontuario() {
             <EvolucaoDoPeso pesos={pesoMock} />
             <DiarioDeDieta />
             <PlanoAlimentarAcoes
-              possuiPlano={false}
+              possuiPlano={ultimoPlano !== null}
+              carregando={carregandoPlano}
+              erroConsulta={erroConsultaPlano}
               onCriarDieta={criarNovaDieta}
-              onAdaptarPlano={() => {}}
+              onAdaptarPlano={() => {
+                if (!ultimoPlano || !id) return;
+
+                router.push({
+                  pathname: "/nutricionista/planoAlimentar",
+                  params: {
+                    pacienteId: id,
+                    nome: nome ?? "",
+                    objetivo: objetivo ?? "",
+                    modo: "adaptar",
+                  },
+                });
+              }}
             />
           </View>
         )}

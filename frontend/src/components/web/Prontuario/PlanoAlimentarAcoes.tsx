@@ -8,11 +8,13 @@ interface PlanoAlimentarAcoesProps {
   carregando?: boolean;
   onCriarDieta: () => void;
   onAdaptarPlano: () => void;
+  erroConsulta?: boolean;
 }
 // Botões da dieta do paciente no prontruario
 export function PlanoAlimentarAcoes({
   possuiPlano,
   carregando = false,
+  erroConsulta = false,
   onCriarDieta,
   onAdaptarPlano,
 }: PlanoAlimentarAcoesProps) {
@@ -47,7 +49,7 @@ export function PlanoAlimentarAcoes({
           </Pressable>
           <Pressable
             onPress={onAdaptarPlano}
-            disabled={!possuiPlano || carregando}
+            disabled={!possuiPlano || carregando || erroConsulta}
             style={[
               styles.botaoSecundario,
               (!possuiPlano || carregando) && styles.botaoDesabilitado,
@@ -72,17 +74,25 @@ export function PlanoAlimentarAcoes({
 
       <View style={styles.informacoes}>
         <Feather
-          name={possuiPlano ? "check-circle" : "info"}
+          name={
+            erroConsulta
+              ? "alert-circle"
+              : possuiPlano
+                ? "check-circle"
+                : "info"
+          }
           size={17}
-          color={possuiPlano ? "#059669" : "#6B7280"}
+          color={erroConsulta ? "#DC2626" : possuiPlano ? "#059669" : "#6B7280"}
         />
 
         <Text style={styles.textoInformativo}>
           {carregando
             ? "Verificando o último plano..."
-            : possuiPlano
-              ? "Último plano disponível para adaptação."
-              : "Nenhum plano cadastrado. Crie a primeira prescrição alimentar deste paciente."}
+            : erroConsulta
+              ? "Não foi possível consultar os planos do paciente."
+              : possuiPlano
+                ? "Último plano disponível para adaptação."
+                : "Nenhum plano cadastrado. Crie a primeira prescrição alimentar deste paciente."}
         </Text>
       </View>
     </View>
