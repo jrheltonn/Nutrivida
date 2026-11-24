@@ -7,6 +7,7 @@ import type {
   TipoRefeicao,
 } from "@/types/planoAlimentar";
 import { fetchAutenticado } from "@/services/autenticacao";
+import { buscarAlimentos } from "@/services/alimentos";
 
 type Props = {
   pacienteId: string;
@@ -40,6 +41,9 @@ type DietaAPI = {
   nome?: string;
   dias?: DiaAPI[];
 };
+type AlimentoAPI = Awaited<ReturnType<typeof buscarAlimentos>>[number];
+
+type MapaAlimentos = Map<number, AlimentoAPI>;
 
 const NUMERO_PARA_DIA: Record<number, DiaDaSemana> = {
   1: "Segunda",
@@ -80,7 +84,10 @@ async function getDietas(pacienteId: string): Promise<DietaAPI[]> {
 }
 
 /** Converte os dias retornados pelo banco para PlanoSemanal, agrupando dias iguais. */
-function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
+function converterDietas(
+  dietas: DietaAPI[],
+  mapaAlimentos: MapaAlimentos,
+): PlanoSemanal[] {
   return dietas.flatMap((dieta) => {
     const grupos = new Map<string, PlanoSemanal>();
     for (const dia of dieta.dias ?? []) {
@@ -96,11 +103,15 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
             // O findAll atual não devolve os nomes dos alimentos.
-            nome: `Alimento #${item.alimento_id}`,
+            nome:
+              mapaAlimentos.get(Number(item.alimento_id))?.descricao ??
+              `Alimento #${item.alimento_id}`,
             quantidade: Number(item.quantidade),
             substitutos: (item.substitutos ?? []).map((substituto) => ({
               id: Number(substituto.alimento_id),
-              nome: `Alimento #${substituto.alimento_id}`,
+              nome:
+                mapaAlimentos.get(Number(substituto.alimento_id))?.descricao ??
+                `Alimento #${substituto.alimento_id}`,
               quantidade: Number(substituto.quantidade),
             })),
           })),
@@ -135,36 +146,64 @@ export function ModalCombinacoes({
   onDesselecionarCombinacao,
 }: Props) {
   const [dietas, setDietas] = useState<DietaAPI[]>([]);
+  const [mapaAlimentos, setMapaAlimentos] = useState<MapaAlimentos>(
+    () => new Map(),
+  );
   const [ativo, setAtivo] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     let montado = true;
-    setCarregando(true);
-    setErro(null);
-    getDietas(pacienteId)
-      .then((dados) => {
-        if (montado) setDietas(dados);
-      })
-      .catch((falha) => {
-        console.error("Erro ao buscar dietas:", falha);
-        if (montado)
-          setErro(
-            falha instanceof Error ? falha.message : "Erro ao buscar dietas.",
-          );
-      })
-      .finally(() => {
-        if (montado) setCarregando(false);
-      });
+
+    async function carregarDados() {
+      setCarregando(true);
+      setErro(null);
+
+      try {
+        const [dietasEncontradas, alimentosEncontrados] = await Promise.all([
+          getDietas(pacienteId),
+          buscarAlimentos(),
+        ]);
+        if (!montado) return;
+        const mapa = new Map<number, AlimentoAPI>();
+
+        alimentosEncontrados.forEach((alimento) => {
+          mapa.set(Number(alimento.id_alimento), alimento);
+        });
+
+        setDietas(dietasEncontradas);
+        setMapaAlimentos(mapa);
+      } catch (falha) {
+        if (!montado) return;
+        console.error("Erro ao carregar dietas e alimentos:", falha);
+        setErro(
+          falha instanceof Error ? falha.message : "Erro ao carregar os dados.",
+        );
+      } finally {
+        if (montado) {
+          setCarregando(false);
+        }
+      }
+    }
+    if (pacienteId) {
+      carregarDados();
+    } else {
+      setCarregando(false);
+      setDietas([]);
+      setMapaAlimentos(new Map());
+    }
     return () => {
       montado = false;
     };
   }, [pacienteId]);
 
   const combinacoes = useMemo(
-    () => [...(planoSemanal?.configuracoes ?? []), ...converterDietas(dietas)],
-    [planoSemanal, dietas],
+    () => [
+      ...(planoSemanal?.configuracoes ?? []),
+      ...converterDietas(dietas, mapaAlimentos),
+    ],
+    [planoSemanal, dietas, mapaAlimentos],
   );
 
   return (
