@@ -12,11 +12,12 @@ import ResumoDeHoje from "@/components/mobile/home/ResumoInfo";
 import HidratacaoInfo from "@/components/mobile/home/HidratacaoInfo";
 import EvolucaoInfo from "@/components/mobile/home/EvolucaoInfo";
 import ConsultaInfo from "@/components/mobile/home/ConsultaInfo";
+import { useAuth } from "@/context/AuthContext";
 import { buscarConsumosDoDia, type TipoRefeicao } from "@/services/consumo";
 import { useEffect, useState } from "react";
+
 import type {
   Hidratacao,
-  Paciente,
   Plano,
   ProximaConsulta,
   Refeicao,
@@ -24,14 +25,14 @@ import type {
 } from "@/types/paciente";
 import { dataLocalISO } from "@/utils/data";
 
-const pacienteMock: Paciente = { nome: "Ana", icone: "" };
-
 const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
   { tipo: "cafe_da_manha", titulo: "Café da manhã" },
   { tipo: "almoco", titulo: "Almoço" },
   { tipo: "lanche", titulo: "Lanche" },
   { tipo: "jantar", titulo: "Jantar" },
 ];
+
+
 
 const planoMock: Plano = {
   carboMeta: 180,
@@ -107,10 +108,17 @@ function resumirRefeicoes(
 }
 
 export default function HomePaciente() {
+  const { usuario } = useAuth();
+  const nomePaciente = usuario?.nome?.trim() || "Paciente";
   const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
   const [carregandoRefeicoes, setCarregandoRefeicoes] = useState(true);
   const [erroRefeicoes, setErroRefeicoes] = useState<string | null>(null);
-
+  const [dataReferencia] = useState(() => new Date());
+  const dataFormatada = dataReferencia.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+  });
+  const diaSemana = new Date().toLocaleDateString("pt-BR", { weekday: "long", });
   useEffect(() => {
     let ativo = true;
 
@@ -148,19 +156,19 @@ export default function HomePaciente() {
         <View style={styles.header}>
           <View style={styles.fotoId}>
             <Text style={[styles.title, { color: "#1b4332", fontSize: 23 }]}>
-              {pacienteMock.nome[0]}
+              {nomePaciente[0]}
             </Text>
           </View>
 
           <View style={{ flexDirection: "column" }}>
-            <Text style={styles.title}> Olá, {pacienteMock.nome}! </Text>
+            <Text style={styles.title}> Olá, {nomePaciente}! </Text>
             <Text style={styles.description}> Que bom ter você por aqui! </Text>
           </View>
 
           <View style={{ flexDirection: "column", marginLeft: "auto" }}>
             <Text style={[styles.title, { fontSize: 14 }]}> Hoje </Text>
-            <Text style={styles.description}> 05 de set. </Text>
-            <Text style={styles.description}> Sexta-feira </Text>
+            <Text style={styles.description}>{dataFormatada} </Text>
+            <Text style={styles.description}> {diaSemana} </Text>
           </View>
         </View>
 
