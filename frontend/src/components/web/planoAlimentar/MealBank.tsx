@@ -22,6 +22,7 @@ import { Erro } from "./popUpDeErro/erro";
 import { Escolha } from "./popUpDeErro/escolha";
 import { ModalCombinacoes } from "./ModalCombinacoes";
 import { salvarDieta as enviarDietaParaApi } from "@/services/dietas";
+import { router } from "expo-router";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
 type Alimentoref = {
@@ -62,8 +63,10 @@ type infoPlano = {
 };
 // Lista vazia com referência estável
 const LISTA_VAZIA: Substituto[] = [];
-
-const CHAVE_RASCUNHO = "rascunho_plano_alimentar_teste";
+// Nome dado ao que foi colocado no localStorage
+function chaveRascunho(pacienteId: string, modo: "novo" | "adaptar") {
+  return `rascunho_plano_${pacienteId}_${modo}`;
+}
 function criarPlanoVazio(): ConfiguracaoDieta {
   return {
     paciente_id: 1,
@@ -71,21 +74,22 @@ function criarPlanoVazio(): ConfiguracaoDieta {
   };
 }
 
-function carregarRascunho(): ConfiguracaoDieta {
-  const planoVazio: ConfiguracaoDieta = {
-    paciente_id: 1,
-    configuracoes: [],
-  };
-  // Evita acessar localStorage fora do navegador
+function carregarRascunho(
+  pacienteId: string,
+  modo: "novo" | "adaptar",
+): ConfiguracaoDieta {
+  const planoVazio = criarPlanoVazio();
+
   if (typeof window === "undefined") {
     return planoVazio;
   }
+
   try {
+    const chave = chaveRascunho(pacienteId, modo);
     // Procura o rascunho armazenado
-    const rascunhoSalvo = localStorage.getItem(CHAVE_RASCUNHO);
+    const rascunhoSalvo = localStorage.getItem(chave);
     // Se não existir, retorna um plano vazio
     if (!rascunhoSalvo) return planoVazio;
-    // Converte a string em objeto
     const dados = JSON.parse(rascunhoSalvo);
     // Verifica se o formato básico está correto
     if (!Array.isArray(dados?.configuracoes)) {
@@ -319,11 +323,8 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
     }
     // Armazena todas as combinações de dietas
     const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>(() => {
-      if (modo === "novo") {
-        return criarPlanoVazio();
-      }
-
-      return carregarRascunho();
+      if (!pacienteId) return criarPlanoVazio();
+      return carregarRascunho(pacienteId, modo);
     });
 
     // Aplica a dieta atual aos dias selecionados
@@ -521,7 +522,10 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
         );
 
         console.log("Dieta salva:", resultado);
-
+        // O banco confirmou o salvamento, logo podemos apagar o armazenamento local
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(chaveRascunho(pacienteId, modo));
+        }
         //Cria o pdf e baixa
         try {
           if (typeof window === "undefined") {
@@ -534,11 +538,8 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
             await import("@/services/pdfPlanoAlimentar");
 
           await baixarPdfPlanoAlimentar(planoSemanal);
-
-          setErro({
-            visible: true,
-            message: "Plano alimentar salvo e PDF baixado com sucesso!",
-          });
+          // Retorna ao prontuário
+          router.back();
         } catch (erroPdf) {
           console.error("Erro ao gerar PDF:", erroPdf);
 
@@ -547,6 +548,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
             message:
               "A dieta foi salva no banco, mas não foi possível baixar o PDF.",
           });
+          return;
         }
       } catch (error) {
         console.error("Erro ao salvar plano:", error);
@@ -562,18 +564,25 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
         salvandoRef.current = false;
       }
     }
-    useEffect(() => {
-      if (typeof window === "undefined") return;
 
-      // Dietas novas não utilizam o rascunho antigo.
-      if (modo === "novo") return;
+    useEffect(() => {
+      if (typeof window === "undefined" || !pacienteId) return;
+
+      const chave = chaveRascunho(pacienteId, modo);
 
       try {
-        localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(planoSemanal));
+        // Se não existem combinações, remove o rascunho.
+        if (planoSemanal.configuracoes.length === 0) {
+          localStorage.removeItem(chave);
+          return;
+        }
+
+        // Caso contrário, salva automaticamente.
+        localStorage.setItem(chave, JSON.stringify(planoSemanal));
       } catch (error) {
         console.error("Erro ao salvar rascunho:", error);
       }
-    }, [planoSemanal, modo]);
+    }, [planoSemanal, pacienteId, modo]);
 
     // função para carregar a combinação selecionada
     function carregarCombinacao(config: PlanoSemanal) {
