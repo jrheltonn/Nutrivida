@@ -18,7 +18,7 @@ export class CadastroController {
   constructor(
     private readonly authService: AuthService,
     private readonly crudUsuario: CRUDUsuario,
-  ) {}
+  ) { }
 
   @IsPublic()
   @Post('nutricionista')
@@ -36,6 +36,13 @@ export class CadastroController {
   @Get('meus-pacientes')
   async meusPacientes(@Req() req: { user: UsuarioAutenticado }) {
     return this.crudUsuario.listarMeusPacientes(req.user.id);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Get('me/metas')
+  async minhasMetas(@Req() req: { user: UsuarioAutenticado }) {
+    return this.crudUsuario.buscarMetasPaciente(req.user.id);
   }
 
   /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder

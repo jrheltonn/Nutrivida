@@ -24,6 +24,7 @@ import type {
   RegistroPeso,
 } from "@/types/paciente";
 import { dataLocalISO } from "@/utils/data";
+import { buscarMinhasMetas } from "@/services/paciente";
 
 const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
   { tipo: "cafe_da_manha", titulo: "Café da manhã" },
@@ -34,13 +35,7 @@ const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
 
 
 
-const planoMock: Plano = {
-  carboMeta: 180,
-  proteinaMeta: 100,
-  gorduraMeta: 65,
-  caloriaMeta: 1800,
-  hidratacaoMeta: 2.5,
-};
+
 const hidratacaoMock: Hidratacao = { hidratacao: 1.8 };
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
@@ -108,6 +103,30 @@ function resumirRefeicoes(
 }
 
 export default function HomePaciente() {
+
+  const [plano, setPlano] = useState<Plano>({
+    carboMeta: 0,
+    proteinaMeta: 0,
+    gorduraMeta: 0,
+    caloriaMeta: 0,
+    hidratacaoMeta: 0,
+  });
+
+  useEffect(() => {
+    let ativo = true;
+    async function carregarPlano() {
+      try {
+        const metas = await buscarMinhasMetas();
+        if (ativo) setPlano(metas);
+      } catch (error) {
+        console.error("Erro ao carregar metas:", error);
+      }
+    }
+    void carregarPlano();
+    return () => { ativo = false; };
+  }, []);
+
+
   const { usuario } = useAuth();
   const nomePaciente = usuario?.nome?.trim() || "Paciente";
   const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
@@ -121,6 +140,9 @@ export default function HomePaciente() {
   const diaSemana = new Date().toLocaleDateString("pt-BR", { weekday: "long", });
   useEffect(() => {
     let ativo = true;
+
+
+
 
     async function carregarRefeicoes() {
       try {
@@ -150,6 +172,7 @@ export default function HomePaciente() {
     };
   }, []);
 
+  
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView>
@@ -176,9 +199,9 @@ export default function HomePaciente() {
           <ActivityIndicator color="#2D6A4F" style={styles.loading} />
         )}
         {erroRefeicoes && <Text style={styles.erro}>{erroRefeicoes}</Text>}
-        <ResumoDeHoje refeicao={refeicoes} plano={planoMock} />
+        <ResumoDeHoje refeicao={refeicoes} plano={plano} />
 
-        <HidratacaoInfo total={hidratacaoMock} meta={planoMock} />
+        <HidratacaoInfo total={hidratacaoMock} meta={plano} />
 
         <View
           style={{
