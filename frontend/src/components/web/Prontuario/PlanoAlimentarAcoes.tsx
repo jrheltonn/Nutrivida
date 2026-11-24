@@ -18,34 +18,18 @@ export function PlanoAlimentarAcoes({
 }: PlanoAlimentarAcoesProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={styles.linhaPrincipal}>
         <View style={styles.tituloContainer}>
-          <Feather name="clipboard" size={22} color="#059669" />
+          <View style={styles.iconeContainer}>
+            <Feather name="clipboard" size={22} color="#059669" />
+          </View>
 
-          <View style={styles.textos}>
+          <View>
             <Text style={styles.titulo}>Plano Alimentar</Text>
             <Text style={styles.descricao}>
-              Gerencie a prescrição alimentar deste paciente.
+              Crie ou adapte a prescrição do paciente.
             </Text>
           </View>
-        </View>
-      </View>
-
-      <View style={styles.conteudo}>
-        <View style={styles.informacoes}>
-          <Feather
-            name={possuiPlano ? "check-circle" : "info"}
-            size={18}
-            color={possuiPlano ? "#059669" : "#6B7280"}
-          />
-
-          <Text style={styles.textoInformativo}>
-            {carregando
-              ? "Verificando o último plano..."
-              : possuiPlano
-                ? "Último plano disponível para adaptação."
-                : "Este paciente ainda não possui plano alimentar."}
-          </Text>
         </View>
 
         <View style={styles.botoes}>
@@ -59,9 +43,8 @@ export function PlanoAlimentarAcoes({
           >
             <Feather name="plus" size={19} color="#FFFFFF" />
 
-            <Text style={styles.textoPrimario}>Criar dieta do zero</Text>
+            <Text style={styles.textoPrimario}>Nova dieta</Text>
           </Pressable>
-
           <Pressable
             onPress={onAdaptarPlano}
             disabled={!possuiPlano || carregando}
@@ -75,7 +58,6 @@ export function PlanoAlimentarAcoes({
               size={18}
               color={!possuiPlano || carregando ? "#9CA3AF" : "#059669"}
             />
-
             <Text
               style={[
                 styles.textoSecundario,
@@ -87,22 +69,27 @@ export function PlanoAlimentarAcoes({
           </Pressable>
         </View>
       </View>
+
+      <View style={styles.informacoes}>
+        <Feather
+          name={possuiPlano ? "check-circle" : "info"}
+          size={17}
+          color={possuiPlano ? "#059669" : "#6B7280"}
+        />
+
+        <Text style={styles.textoInformativo}>
+          {carregando
+            ? "Verificando o último plano..."
+            : possuiPlano
+              ? "Último plano disponível para adaptação."
+              : "Nenhum plano cadastrado. Crie a primeira prescrição alimentar deste paciente."}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: "95%",
-    alignSelf: "center",
-    marginTop: 30,
-    padding: 22,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    gap: 20,
-  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -132,22 +119,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 16,
   },
-  informacoes: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1,
-  },
   textoInformativo: {
     fontSize: 14,
     fontFamily: fonts.regular,
     color: "#6B7280",
-  },
-  botoes: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 12,
   },
   botaoPrimario: {
     height: 44,
@@ -186,5 +161,45 @@ const styles = StyleSheet.create({
   },
   textoDesabilitado: {
     color: "#9CA3AF",
+  },
+  container: {
+    width: "95%",
+    alignSelf: "center",
+    marginTop: 25,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    gap: 18,
+  },
+  linhaPrincipal: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 20,
+  },
+  iconeContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: "#ECFDF5",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  informacoes: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    paddingTop: 14,
+  },
+  botoes: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 12,
   },
 });

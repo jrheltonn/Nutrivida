@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
   Pressable,
   TextInput,
+  Alert,
 } from "react-native";
 import { styles } from "./ProntuarioTabs.styles";
 import { HeaderProntuario } from "@/components/web/Prontuario/HeaderProntuario";
@@ -18,6 +19,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
+import { PlanoAlimentarAcoes } from "@/components/web/Prontuario/PlanoAlimentarAcoes";
 
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
@@ -64,6 +66,18 @@ export function Prontuario() {
           <View>
             <EvolucaoDoPeso pesos={pesoMock} />
             <DiarioDeDieta />
+            <PlanoAlimentarAcoes
+              possuiPlano={false}
+              onCriarDieta={() =>
+                Alert.alert("Nova dieta", "Navegação ainda não configurada.")
+              }
+              onAdaptarPlano={() =>
+                Alert.alert(
+                  "Adaptar dieta",
+                  "Carregamento ainda não configurado.",
+                )
+              }
+            />
           </View>
         )}
 
