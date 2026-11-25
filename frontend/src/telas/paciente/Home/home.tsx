@@ -25,6 +25,7 @@ import type {
 } from "@/types/paciente";
 import { dataLocalISO } from "@/utils/data";
 import { buscarMinhasMedicoes, buscarMinhasMetas } from "@/services/paciente";
+import { buscarProximaConsulta } from "@/services/consulta";
 
 const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
   { tipo: "cafe_da_manha", titulo: "Café da manhã" },
@@ -113,7 +114,7 @@ export default function HomePaciente() {
   });
 
   const [pesos, setPesos] = useState<RegistroPeso[]>([]);
-
+  const [consulta, setConsulta] = useState<ProximaConsulta | null>(null);
   const { usuario } = useAuth();
   const nomePaciente = usuario?.nome?.trim() || "Paciente";
   const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
@@ -123,6 +124,8 @@ export default function HomePaciente() {
   useEffect(() => {
     let ativo = true;
 
+
+
     async function carregarPlano() {
       try {
         const metas = await buscarMinhasMetas();
@@ -131,6 +134,15 @@ export default function HomePaciente() {
         console.error("Erro ao carregar metas:", error);
       }
     }
+
+    async function carregarConsulta() {
+    try {
+      const dados = await buscarProximaConsulta();
+      if (ativo) setConsulta(dados);
+    } catch (error) {
+      console.error("Erro ao carregar consulta:", error);
+    }
+  }
 
     async function carregarPesos() {
       try {
@@ -165,6 +177,7 @@ export default function HomePaciente() {
       carregarPlano(),
       carregarPesos(),
       carregarRefeicoes(),
+      carregarConsulta,
     ]);
 
     return () => {
@@ -216,7 +229,7 @@ export default function HomePaciente() {
           }}
         >
           <EvolucaoInfo pesos={pesos} />
-          <ConsultaInfo consulta={consultaMock} />
+          <ConsultaInfo consulta={consulta} /> 
         </View>
       </ScrollView>
 
