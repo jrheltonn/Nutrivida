@@ -230,4 +230,23 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
     return data ?? [];
   }
+
+  
+  async listarMedicoesPaciente(uuidPaciente: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('medicao_corporal')
+      .select('data_medicao, peso_kg')
+      .eq('uuid_paciente', uuidPaciente)
+      .order('data_medicao', { ascending: true });
+
+    if (error) throw error;
+
+    return (data ?? [])
+      .filter((m) => m.peso_kg != null)
+      .map((m) => ({
+        data: m.data_medicao,     
+        peso: Number(m.peso_kg),
+      }));
+  }
 }

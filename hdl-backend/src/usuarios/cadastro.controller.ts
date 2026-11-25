@@ -45,6 +45,13 @@ export class CadastroController {
     return this.crudUsuario.buscarMetasPaciente(req.user.id);
   }
 
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Get('me/medicoes')
+  async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
+    return this.crudUsuario.listarMedicoesPaciente(req.user.id);
+  }
+
   /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder
     // isso eh essencial pois permite que o nest administre a injecao de dependencia corretamente
 

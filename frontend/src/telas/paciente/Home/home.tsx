@@ -24,7 +24,7 @@ import type {
   RegistroPeso,
 } from "@/types/paciente";
 import { dataLocalISO } from "@/utils/data";
-import { buscarMinhasMetas } from "@/services/paciente";
+import { buscarMinhasMedicoes, buscarMinhasMetas } from "@/services/paciente";
 
 const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
   { tipo: "cafe_da_manha", titulo: "Café da manhã" },
@@ -112,8 +112,17 @@ export default function HomePaciente() {
     hidratacaoMeta: 0,
   });
 
+  const [pesos, setPesos] = useState<RegistroPeso[]>([]);
+
+  const { usuario } = useAuth();
+  const nomePaciente = usuario?.nome?.trim() || "Paciente";
+  const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
+  const [carregandoRefeicoes, setCarregandoRefeicoes] = useState(true);
+  const [erroRefeicoes, setErroRefeicoes] = useState<string | null>(null);
+
   useEffect(() => {
     let ativo = true;
+
     async function carregarPlano() {
       try {
         const metas = await buscarMinhasMetas();
@@ -122,27 +131,15 @@ export default function HomePaciente() {
         console.error("Erro ao carregar metas:", error);
       }
     }
-    void carregarPlano();
-    return () => { ativo = false; };
-  }, []);
 
-
-  const { usuario } = useAuth();
-  const nomePaciente = usuario?.nome?.trim() || "Paciente";
-  const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
-  const [carregandoRefeicoes, setCarregandoRefeicoes] = useState(true);
-  const [erroRefeicoes, setErroRefeicoes] = useState<string | null>(null);
-  const [dataReferencia] = useState(() => new Date());
-  const dataFormatada = dataReferencia.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-  });
-  const diaSemana = new Date().toLocaleDateString("pt-BR", { weekday: "long", });
-  useEffect(() => {
-    let ativo = true;
-
-
-
+    async function carregarPesos() {
+      try {
+        const dados = await buscarMinhasMedicoes();
+        if (ativo) setPesos(dados);
+      } catch (error) {
+        console.error("Erro ao carregar evolução:", error);
+      }
+    }
 
     async function carregarRefeicoes() {
       try {
@@ -154,9 +151,7 @@ export default function HomePaciente() {
       } catch (error) {
         if (ativo) {
           setErroRefeicoes(
-            error instanceof Error
-              ? error.message
-              : "Erro ao carregar as refeições",
+            error instanceof Error ? error.message : "Erro ao carregar as refeições",
           );
         }
       } finally {
@@ -166,13 +161,23 @@ export default function HomePaciente() {
       }
     }
 
-    void carregarRefeicoes();
+    void Promise.all([
+      carregarPlano(),
+      carregarPesos(),
+      carregarRefeicoes(),
+    ]);
+
     return () => {
       ativo = false;
     };
   }, []);
 
-  
+  const [dataReferencia] = useState(() => new Date());
+  const dataFormatada = dataReferencia.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+  });
+  const diaSemana = new Date().toLocaleDateString("pt-BR", { weekday: "long", });
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView>
@@ -210,7 +215,7 @@ export default function HomePaciente() {
             marginHorizontal: 10,
           }}
         >
-          <EvolucaoInfo pesos={pesoMock} />
+          <EvolucaoInfo pesos={pesos} />
           <ConsultaInfo consulta={consultaMock} />
         </View>
       </ScrollView>
