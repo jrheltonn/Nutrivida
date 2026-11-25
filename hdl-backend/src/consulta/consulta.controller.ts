@@ -47,6 +47,12 @@ export class ConsultaController {
     }
   }
 
+  @Roles('paciente')
+  @Get('proxima')
+  proximaConsulta(@Req() req: any){
+    const user: UsuarioAutenticado = req.user;
+    return this.consultaService.findProximaConsulta(user.id)
+  }
   @Roles('nutricionista', 'paciente')
   @Post()
   async create(@Body() dto: CreateConsultaDto, @Req() req: any) {
@@ -158,4 +164,5 @@ export class ConsultaController {
     this.garantirParticipante(req.user, consulta);
     return this.consultaService.remove(id);
   }
+  
 }
