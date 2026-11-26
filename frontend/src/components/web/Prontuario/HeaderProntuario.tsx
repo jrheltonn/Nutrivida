@@ -38,12 +38,12 @@ export function HeaderProntuario({
       <View style={{ flexDirection: "column" }}>
         <Text style={styles.title}>{nomePct}</Text>
         <Text style={styles.description}>
-          {idadePct} anos · ID: #{idPct}
+          {idadePct} anos 
         </Text>
       </View>
 
       <View
-        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 15 }}
+        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 12 }}
       >
         <Pressable
           style={styles.botaoEditar}
@@ -52,6 +52,23 @@ export function HeaderProntuario({
           <Ionicons name="create-outline" size={20} color="333" />
           <Text style={[styles.description, { color: "#000000ff" }]}>
             Editar ficha
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.botaoEditar}
+          onPress={() => {
+            router.push({
+              pathname: "/nutricionista/gastosEnergeticos",
+              params: {
+                uuidPaciente: idPct,
+              },
+            });
+          }}
+        >
+          <Ionicons name="flash-outline" size={20} color="333" />
+          <Text style={[styles.description, { color: "#000000ff" }]}>
+            Calcular gasto energético
           </Text>
         </Pressable>
 
@@ -133,7 +150,6 @@ export const styles = StyleSheet.create({
     alignItems: "flex-end",
     padding: 8,
     height: 40,
-    width: 135,
     borderWidth: 1,
     borderColor: "#c6c6c6",
     borderRadius: 12,

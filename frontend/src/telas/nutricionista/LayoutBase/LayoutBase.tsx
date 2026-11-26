@@ -481,7 +481,7 @@ export function LayoutBase() {
                                   ? String(paciente.idade)
                                   : "",
                               peso: String(90),
-                              id: paciente.idPct,
+                              uuidPaciente: paciente.idPct,
                             },
                           })
                         }

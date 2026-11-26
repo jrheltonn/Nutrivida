@@ -38,12 +38,12 @@ export function Prontuario() {
   const [activeTab, setActiveTab] = useState<Tab>("Diário e Evolução");
   const [value, onChangeText] = useState("");
 
-  const { nome, objetivo, idade, peso, id } = useLocalSearchParams<{
+  const { nome, objetivo, idade, peso, uuidPaciente } = useLocalSearchParams<{
     nome: string;
     objetivo: string;
     idade: string;
     peso: string;
-    id: string;
+    uuidPaciente: string;
   }>();
 
   const [ultimoPlano, setUltimoPlano] = useState<DietaPaciente | null>(null);
@@ -58,13 +58,13 @@ export function Prontuario() {
         setCarregandoPlano(true);
         setErroConsultaPlano(false);
         setUltimoPlano(null);
-        if (!id) {
+        if (!uuidPaciente) {
           setErroConsultaPlano(true);
           setCarregandoPlano(false);
           return;
         }
         try {
-          const dietas = await buscarDietasPaciente(id);
+          const dietas = await buscarDietasPaciente(uuidPaciente);
           if (!ativo) return;
           // O back já retorna da mais recente
           setUltimoPlano(dietas[0] ?? null);
@@ -83,18 +83,18 @@ export function Prontuario() {
       return () => {
         ativo = false;
       };
-    }, [id]),
+    }, [uuidPaciente]),
   );
 
   function criarNovaDieta() {
-    if (!id) {
+    if (!uuidPaciente) {
       console.error("Paciente não identificado.");
       return;
     }
     router.push({
       pathname: "/nutricionista/planoAlimentar",
       params: {
-        pacienteId: id,
+        pacienteId:uuidPaciente,
         nome: nome ?? "",
         objetivo: objetivo ?? "",
         modo: "novo",
@@ -111,7 +111,7 @@ export function Prontuario() {
       <HeaderProntuario
         nomePct={nome}
         idadePct={idade}
-        idPct={id}
+        idPct={uuidPaciente}
         objetivoPct={objetivo}
       />
 
@@ -128,12 +128,12 @@ export function Prontuario() {
               erroConsulta={erroConsultaPlano}
               onCriarDieta={criarNovaDieta}
               onAdaptarPlano={() => {
-                if (!ultimoPlano || !id) return;
+                if (!ultimoPlano || !uuidPaciente) return;
 
                 router.push({
                   pathname: "/nutricionista/planoAlimentar",
                   params: {
-                    pacienteId: id,
+                    pacienteId: uuidPaciente,
                     nome: nome ?? "",
                     objetivo: objetivo ?? "",
                     modo: "adaptar",
