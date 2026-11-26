@@ -1,0 +1,60 @@
+import { Test } from '@nestjs/testing';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { ForbiddenException } from '@nestjs/common';
+import { ConsultaController } from './consulta.controller.js';
+import { ConsultaService } from './consulta.service.js';
+import { VinculoService } from '../auth/vinculo.service.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+
+const UUID_PACIENTE = '11111111-1111-1111-1111-111111111111';
+const UUID_NUTRI = '22222222-2222-2222-2222-222222222222';
+const UUID_OUTRO = '33333333-3333-3333-3333-333333333333';
+
+const consultaServiceMock = {
+  findProximaConsulta: vi.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  listarConsultasDeHoje: vi.fn(),
+  findByNutricionistaNoDia: vi.fn(),
+  findPacientesDoMedico: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+};
+
+const vinculoServiceMock = {
+  nutricionistaAtendePaciente: vi.fn(),
+};
+
+describe('ConsultaController', () => {
+  let controller: ConsultaController;
+
+  const userPaciente = { id: UUID_PACIENTE, roles: ['paciente'] };
+  const userNutri = { id: UUID_NUTRI, roles: ['nutricionista'] };
+  const userIntruso = { id: UUID_OUTRO, roles: ['paciente'] };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+
+    const module = await Test.createTestingModule({
+      controllers: [ConsultaController],
+      providers: [
+        { provide: ConsultaService, useValue: consultaServiceMock },
+        { provide: VinculoService, useValue: vinculoServiceMock },
+      ],
+    })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
+
+    controller = module.get<ConsultaController>(ConsultaController);
+  });
+
+  it('consegue criar uma instancia de consulta controller', () => {
+    expect(controller).toBeDefined();
+  });
+
+});
