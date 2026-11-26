@@ -40,6 +40,8 @@ export class GastoEnergeticoController {
     return this.gastoEnergeticoService.calcular(uuidPaciente);
   }
 
+  
+
   @Patch('salvar')
   async salvar(@Body() resumo: GastoEnergeticoUpdateDto, @Req() req: any) {
     await this.vinculoService.garantirNutricionistaDoPaciente(

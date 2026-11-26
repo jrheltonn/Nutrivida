@@ -8,48 +8,54 @@ interface PesoProps {
     pesos: RegistroPeso[];
 }
 
-export default function EvolucaoInfo({pesos}: PesoProps) {
-    const maisRecente = pesos.reduce(
-        (latest, log) => (log.data > latest.data ? log : latest),
-        pesos[0]
-    )
-
+export default function EvolucaoInfo({ pesos }: PesoProps) {
+  if (pesos.length === 0) {
     return (
-
-        <View style={styles.container}>
-            <View style={{flexDirection: 'row'}}>
-                <Text style={styles.title}> Sua evolução </Text>
-                <Text style={[styles.description, {marginLeft: 'auto'}]}> ver mais {'>'} </Text>
-            </View>
-
-            <View style={{flexDirection: 'row'}}>
-                <View style={styles.icone}>
-                    <Image 
-                        source={require('@/assets/images/balanca.png')} 
-                        style={{width: 20, height: 20, }}
-                    />
-                </View>
-
-                <View style={{flex: 1, flexDirection: 'column', marginRight: 'auto'}}>
-                    <Text style={{fontSize: 12, marginTop: 10, fontFamily: fonts.regular, fontWeight: 'bold', color: '#817d7dff'}}> Peso atual </Text>
-                    
-                    <Text style={[styles.title, {marginLeft: 3}]}>{maisRecente.peso} kg</Text>
-                    
-                    <View style={{flexDirection: 'row', marginTop: 3}}>
-                        <Ionicons name="arrow-down" size={15} color="#4b9256" style={{marginRight: 5}}/>                    
-                        <Text style={[styles.title, {color: '#4b9256', fontSize: 11}]}>2,4 kg</Text>
-                    </View>
-                    
-                    <Text style={[styles.description,{alignSelf: 'baseline'}]}>nos últimos 30 dias</Text>
-
-                </View>
-            </View>
-
-            <GraficoLinha logs={pesos}/>
-
-        </View>
-
+      <View style={styles.container}>
+        <Text style={styles.title}>Sua evolução</Text>
+        <Text style={styles.description}>Sem medições registradas</Text>
+      </View>
     );
+  }
+
+  const ordenados = [...pesos].sort((a, b) => a.data.localeCompare(b.data));
+  const maisRecente = ordenados[ordenados.length - 1];
+
+  const limite30Dias = new Date();
+  limite30Dias.setDate(limite30Dias.getDate() - 30);
+  const limiteISO = limite30Dias.toISOString().slice(0, 10);
+
+  // primeiro registro dentro da janela de 30 dias (ou o mais antigo disponível)
+  const referencia =
+    ordenados.find((p) => p.data >= limiteISO) ?? ordenados[0];
+
+  const delta = maisRecente.peso - referencia.peso;
+  const deltaTexto = `${delta > 0 ? "+" : ""}${delta.toFixed(1)} kg`;
+
+  return (
+    <View style={styles.container}>
+      {/* ... */}
+      <Text style={[styles.title, { marginLeft: 3 }]}>{maisRecente.peso} kg</Text>
+
+      <View style={{ flexDirection: "row", marginTop: 3 }}>
+        <Ionicons
+          name={delta <= 0 ? "arrow-down" : "arrow-up"}
+          size={15}
+          color={delta <= 0 ? "#4b9256" : "#B91C1C"}
+          style={{ marginRight: 5 }}
+        />
+        <Text style={[styles.title, { color: delta <= 0 ? "#4b9256" : "#B91C1C", fontSize: 11 }]}>
+          {deltaTexto}
+        </Text>
+      </View>
+
+      <Text style={[styles.description, { alignSelf: "baseline" }]}>
+        nos últimos 30 dias
+      </Text>
+
+      <GraficoLinha logs={ordenados} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

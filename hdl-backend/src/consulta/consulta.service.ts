@@ -25,6 +25,67 @@ export interface ConsultaHoje extends Consulta {
 
 @Injectable()
 export class ConsultaService {
+
+
+
+  async findProximaConsulta(uuidPaciente: string) {
+    const hoje = new Date().toISOString().slice(0, 10);
+    const {data: consultas,error} = await this.supabase
+    .from('consulta')
+    .select('id_consulta, data_consulta, horario_inicio, uuid_nutricionista')
+    .eq('uuid_paciente', uuidPaciente)
+    .gte('data_consulta', hoje)
+    .order('data_consulta', { ascending: true })
+    .order('horario_inicio', { ascending: true })
+    .limit(1);
+
+  if (error) {
+    throw new InternalServerErrorException(
+      `Erro ao buscar próxima consulta: ${error.message}`,
+    );
+  }
+  const consulta = consultas?.[0];
+  if (!consulta) return null;
+
+  const { data: usuario, error: erroUsuario } = await this.supabase
+    .from('usuario')
+    .select('nome, foto')
+    .eq('uuid', consulta.uuid_nutricionista)
+    .maybeSingle();
+
+  if (erroUsuario) {
+    throw new InternalServerErrorException(
+      `Erro ao buscar nutricionista: ${erroUsuario.message}`,
+    );
+  }
+
+  const { data: nutri, error: erroNutri } = await this.supabase
+    .from('nutricionista')
+    .select('crn')
+    .eq('uuid', consulta.uuid_nutricionista)
+    .maybeSingle();
+
+  if (erroNutri) {
+    throw new InternalServerErrorException(
+      `Erro ao buscar CRN: ${erroNutri.message}`,
+    );
+  }
+  const [ano, mes, dia] = String(consulta.data_consulta).split('-');
+  const meses = ['Jan.', 'Fev.', 'Mar.', 'Abr.', 'Mai.', 'Jun.', 'Jul.', 'Ago.', 'Set.', 'Out.', 'Nov.', 'Dez.'];
+  return {
+    nomeNutri: usuario?.nome ?? 'Nutricionista',
+    crn: nutri?.crn ?? '',
+    iconeNutri: usuario?.foto ?? '',
+    horario: String(consulta.horario_inicio).slice(0, 5), // "HH:MM"
+    dia,
+    mes: meses[Number(mes) - 1] ?? mes,
+    ano,
+  };
+    
+  }
+
+
+
   constructor(private readonly supabaseService: SupabaseService) {}
 
   private get supabase() {
