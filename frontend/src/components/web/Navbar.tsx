@@ -1,21 +1,14 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, Pressable, Image, StyleSheet, Animated } from "react-native";
+import { View, Pressable, StyleSheet, Animated } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
 import { router } from "expo-router";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Os tipos de páginas presentes no projeto
-type PaginaAtiva =
-  | "dashboard"
-  | "calendar"
-  | "dieta"
-  | "mensagem"
-  | "config"
-  | "logout";
+type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
 //Propriedades que a parte superior e inferior da navBar recebe. A página que ta ativa(ativo), a função que muda a variavel ativo(setAtivo) e a posição do elemento animado(posicaoY)
 type Props = {
   ativo: PaginaAtiva;
@@ -26,10 +19,8 @@ type Props = {
 const posicoes: Record<PaginaAtiva, number> = {
   dashboard: 0,
   calendar: 68,
-  dieta: 136,
-  mensagem: 204,
-  config: 592,
-  logout: 660,
+  config: 602,
+  logout: 671,
 };
 //--------------------------------------------------FUNÇÃO PARA MUDAR DE PÁGINA--------------------------------------------------------------------------------
 function mudarPagina(
@@ -137,40 +128,6 @@ function Superior({
               color={ativo === "calendar" ? "#10b981" : "#6b7280"}
             />
           </Pressable>
-          <Pressable
-            disabled={!pacienteSelecionado}
-            style={styles.item}
-            onPress={() => {
-              mudarPagina("dieta", setAtivo, posicaoY);
-              router.push("/nutricionista/planoAlimentar");
-            }}
-          >
-            <Image
-              source={require("../../../assets/images/fork-and-knife.png")}
-              style={{
-                width: 24,
-                height: 24,
-                tintColor: !pacienteSelecionado
-                  ? "#CBD5E1"
-                  : ativo === "dieta"
-                    ? "#10b981"
-                    : "#6b7280",
-              }}
-            />
-          </Pressable>
-          <Pressable
-            style={styles.item}
-            onPress={() => {
-              mudarPagina("mensagem", setAtivo, posicaoY);
-              //router.push("/nutricionista/mensagens");
-            }}
-          >
-            <Feather
-              name="message-circle"
-              size={24}
-              color={ativo === "mensagem" ? "#10b981" : "#6b7280"}
-            />
-          </Pressable>
         </View>
       </View>
     </>
@@ -209,11 +166,10 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
 const styles = StyleSheet.create({
   //Barra completa vertical
   navbar: {
-    position: "relative",
     width: 100,
     height: "100%",
     alignItems: "center",
-    gap: 300,
+    justifyContent: "space-between",
     backgroundColor: "#F8FAFC",
     borderRightWidth: 2,
     borderRightColor: "#E5E7EB",
@@ -252,7 +208,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 10,
   },
-  
+
   menu: {
     position: "relative",
     gap: 28,
