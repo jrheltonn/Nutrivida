@@ -118,4 +118,20 @@ describe('ConsultaController', () => {
     });
   });
 
+  describe('update (PATCH consulta/:id)', () => {
+    const consulta = {
+      id_consulta: 1,
+      uuid_paciente: UUID_PACIENTE,
+      uuid_nutricionista: UUID_NUTRI,
+    };
+
+    it('permite participante e bloqueia intruso no update', async () => {
+      consultaServiceMock.findOne.mockResolvedValue(consulta);
+      consultaServiceMock.update.mockResolvedValue(consulta);
+
+      expect(await controller.update('1', {} as any, { user: userNutri })).toEqual(consulta);
+      await expect(controller.update('1', {} as any, { user: userIntruso })).rejects.toThrow(ForbiddenException);
+    });
+  });
+
 });
