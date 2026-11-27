@@ -134,4 +134,20 @@ describe('ConsultaController', () => {
     });
   });
 
+  describe('remove (DELETE consulta/:id)', () => {
+    const consulta = {
+      id_consulta: 1,
+      uuid_paciente: UUID_PACIENTE,
+      uuid_nutricionista: UUID_NUTRI,
+    };
+
+    it('permite participante e bloqueia intruso no delete', async () => {
+      consultaServiceMock.findOne.mockResolvedValue(consulta);
+      consultaServiceMock.remove.mockResolvedValue({ deleted: true });
+
+      expect(await controller.remove('1', { user: userNutri })).toEqual({ deleted: true });
+      await expect(controller.remove('1', { user: userIntruso })).rejects.toThrow(ForbiddenException);
+    });
+  });
+
 });
