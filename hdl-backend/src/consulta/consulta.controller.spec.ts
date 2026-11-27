@@ -71,4 +71,18 @@ describe('ConsultaController', () => {
     });
   });
 
+  describe('minhasConsultasDeHoje (GET consulta/minhas/hoje)', () => {
+    it('deve listar as consultas de hoje do nutricionista autenticado', async () => {
+      const hoje = [{ id_consulta: 1, nome_paciente: 'Godofredo' }];
+      consultaServiceMock.listarConsultasDeHoje.mockResolvedValue(hoje);
+
+      const result = await controller.minhasConsultasDeHoje({ user: userNutri });
+
+      expect(consultaServiceMock.listarConsultasDeHoje).toHaveBeenCalledWith(
+        UUID_NUTRI,
+      );
+      expect(result).toEqual(hoje);
+    });
+  });
+
 });
