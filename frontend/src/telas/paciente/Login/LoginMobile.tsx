@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginMobile.styles";
 import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { Ionicons } from "@expo/vector-icons";
 
 //imports usados:
 //npx expo install expo-checkbox
@@ -23,6 +24,7 @@ export default function LoginMobile() {
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [scale] = useState(() => new Animated.Value(1));
   let primeiroAcesso = false;
 
@@ -95,14 +97,29 @@ export default function LoginMobile() {
             autoCapitalize="none"
           />
 
-          <TextInput
-            style={styles.input}
-            placeholder="Senha"
-            placeholderTextColor="#B3B3B3"
-            secureTextEntry
-            value={senha}
-            onChangeText={setSenha}
-          />
+          <View style={styles.senhaContainer}>
+            <TextInput
+              style={[styles.input, styles.senhaInput]}
+              placeholder="Senha"
+              placeholderTextColor="#B3B3B3"
+              secureTextEntry={!mostrarSenha}
+              value={senha}
+              onChangeText={setSenha}
+            />
+
+            <Pressable
+              onPress={() => setMostrarSenha((valorAtual) => !valorAtual)}
+              style={styles.olhoBotao}
+              accessibilityRole="button"
+              accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+            >
+              <Ionicons
+                name={mostrarSenha ? "eye-off-outline" : "eye-outline"}
+                size={22}
+                color="#8C8C8C"
+              />
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.optionsRow}>

@@ -12,7 +12,25 @@ import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
-  constructor(private readonly supabaseService: SupabaseService) {}
+  async buscarMetasPaciente(uuid: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .select('meta_calorias, meta_carboidrato, meta_proteina, meta_gordura, meta_hidratacao')
+      .eq('uuid', uuid)
+      .single();
+
+    if (error) throw error;
+
+    return {
+      caloriaMeta: Number(data.meta_calorias ?? 0),
+      carboMeta: Number(data.meta_carboidrato ?? 0),
+      proteinaMeta: Number(data.meta_proteina ?? 0),
+      gorduraMeta: Number(data.meta_gordura ?? 0),
+      hidratacaoMeta: Number(data.meta_hidratacao ?? 0),
+    };
+  }
+  constructor(private readonly supabaseService: SupabaseService) { }
 
   async create(dto: CadastroDto): Promise<string> {
     // vai ser usado apenas para criar o registro do novo usuario no banco de dados
@@ -57,7 +75,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
   update(id: string, data: CadastroDto): Promise<Usuario> {
     // vai ser usado quando o usuario quiser modificar algum dado do seu perfil
-    return new Promise<Usuario>((resolve, reject) => {});
+    return new Promise<Usuario>((resolve, reject) => { });
   }
 
   delete(id: string): Promise<void> {
@@ -211,5 +229,24 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     }
 
     return data ?? [];
+  }
+
+  
+  async listarMedicoesPaciente(uuidPaciente: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('medicao_corporal')
+      .select('data_medicao, peso_kg')
+      .eq('uuid_paciente', uuidPaciente)
+      .order('data_medicao', { ascending: true });
+
+    if (error) throw error;
+
+    return (data ?? [])
+      .filter((m) => m.peso_kg != null)
+      .map((m) => ({
+        data: m.data_medicao,     
+        peso: Number(m.peso_kg),
+      }));
   }
 }

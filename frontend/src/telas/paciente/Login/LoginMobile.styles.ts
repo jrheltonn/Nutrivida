@@ -117,4 +117,22 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fonts.semibold,
   },
+
+  senhaContainer: {
+    width: "100%",
+    position: "relative",
+    justifyContent: "center",
+  },
+
+  senhaInput: {
+    paddingRight: 44,
+  },
+
+  olhoBotao: {
+    position: "absolute",
+    right: 12,
+    height: "100%",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
 });
