@@ -8,8 +8,11 @@ import {
 import {
   loginNutricionista as autenticarNutricionista,
   loginPaciente as autenticarPaciente,
+  obterRefreshToken,
+  obterSessaoAtual,
   obterToken,
   removerToken,
+  salvarRefreshToken,
   salvarToken,
   type LoginCredentials,
   type LoginResponse,
@@ -41,9 +44,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    obterToken()
-      .then(setToken)
-      .finally(() => setCarregando(false));
+    async function restaurarSessao() {
+      try {
+        const accessToken = await obterToken();
+        const refreshToken = await obterRefreshToken();
+
+        // Guia anônima ou usuário deslogado
+        if (!accessToken && !refreshToken) {
+          return;
+        }
+
+        // Valida no back-end (e renova via refresh token se o access token venceu)
+        const usuarioAtual = await obterSessaoAtual();
+        const tokenValido = await obterToken();
+        const refreshAtual = await obterRefreshToken();
+
+        setToken(tokenValido);
+        setSessao({
+          acess_token: tokenValido ?? "",
+          refresh_token: refreshAtual ?? "",
+          user: usuarioAtual,
+          message: "Sessão restaurada",
+        });
+      } catch {
+        // Token forjado, revogado ou refresh token expirado
+        await removerToken();
+        setToken(null);
+        setSessao(null);
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    restaurarSessao();
   }, []);
 
   const login = async (
@@ -55,8 +88,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ? await autenticarNutricionista(credentials)
         : await autenticarPaciente(credentials);
 
-    const { acess_token: tokenRecebido } = resposta;
+    const { acess_token: tokenRecebido, refresh_token: refreshRecebido } =
+      resposta;
+
     await salvarToken(tokenRecebido);
+    if (refreshRecebido) {
+      await salvarRefreshToken(refreshRecebido);
+    }
+
     setToken(tokenRecebido);
     setSessao(resposta);
     return resposta;
