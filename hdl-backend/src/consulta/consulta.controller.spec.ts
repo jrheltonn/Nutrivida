@@ -85,4 +85,18 @@ describe('ConsultaController', () => {
     });
   });
 
+  describe('findAll (GET consulta)', () => {
+    it('deve retornar apenas as consultas em que o usuario participa', async () => {
+      const lista = [
+        { id_consulta: 1, uuid_paciente: UUID_PACIENTE, uuid_nutricionista: UUID_NUTRI },
+        { id_consulta: 2, uuid_paciente: UUID_OUTRO, uuid_nutricionista: UUID_OUTRO },
+      ];
+      consultaServiceMock.findAll.mockResolvedValue(lista);
+
+      const result = await controller.findAll({ user: userPaciente });
+
+      expect(result).toEqual([lista[0]]);
+    });
+  });
+
 });
