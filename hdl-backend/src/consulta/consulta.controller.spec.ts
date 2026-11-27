@@ -99,4 +99,23 @@ describe('ConsultaController', () => {
     });
   });
 
+  describe('create (POST consulta)', () => {
+    const dto = {
+      uuid_paciente: UUID_PACIENTE,
+      uuid_nutricionista: UUID_NUTRI,
+      data_consulta: '2026-12-01T14:00:00Z',
+    };
+    const consulta = { id_consulta: 1, ...dto };
+
+    it('cria consulta quando ha vinculo e bloqueia sem vinculo', async () => {
+      vinculoServiceMock.nutricionistaAtendePaciente.mockResolvedValueOnce(true);
+      consultaServiceMock.create.mockResolvedValue(consulta);
+
+      expect(await controller.create(dto as any, { user: userNutri })).toEqual(consulta);
+
+      vinculoServiceMock.nutricionistaAtendePaciente.mockResolvedValueOnce(false);
+      await expect(controller.create(dto as any, { user: userNutri })).rejects.toThrow(ForbiddenException);
+    });
+  });
+
 });
