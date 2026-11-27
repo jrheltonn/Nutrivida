@@ -57,4 +57,18 @@ describe('ConsultaController', () => {
     expect(controller).toBeDefined();
   });
 
+  describe('proximaConsulta (GET consulta/proxima)', () => {
+    it('deve buscar a proxima consulta usando o id do usuario logado', async () => {
+      const proxima = { nomeNutri: 'Dra. Ana', horario: '14:00' };
+      consultaServiceMock.findProximaConsulta.mockResolvedValue(proxima);
+
+      const result = await controller.proximaConsulta({ user: userPaciente });
+
+      expect(consultaServiceMock.findProximaConsulta).toHaveBeenCalledWith(
+        UUID_PACIENTE,
+      );
+      expect(result).toEqual(proxima);
+    });
+  });
+
 });
