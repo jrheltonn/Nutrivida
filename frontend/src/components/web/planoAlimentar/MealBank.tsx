@@ -20,7 +20,7 @@ import type {
 } from "@/types/planoAlimentar";
 import { Erro } from "./popUpDeErro/erro";
 import { Escolha } from "./popUpDeErro/escolha";
-import { ModalCombinacoes } from "./ModalCombinacoes";
+import { ModalCombinacoes, type MapaAlimentos } from "./ModalCombinacoes";
 import { salvarDieta as enviarDietaParaApi } from "@/services/dietas";
 import { router } from "expo-router";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -585,7 +585,17 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
     }, [planoSemanal, pacienteId, modo]);
 
     // função para carregar a combinação selecionada
-    function carregarCombinacao(config: PlanoSemanal) {
+    function carregarCombinacao(config: PlanoSemanal, catalogo: MapaAlimentos) {
+      
+      const nutrientes = (id: number) => {
+        const info = catalogo.get(id);
+        return {
+          kcal: Number(info?.energia_kcal) || 0,
+          proteina: Number(info?.proteina_g) || 0,
+          carb: Number(info?.carboidratos_g) || 0,
+          gordura: Number(info?.lipidios_g) || 0,
+        };
+      };
       console.log("COMBINAÇÃO SELECIONADA:", config);
       const novasRefeicoes: Refeicoes = {
         cafe_da_manha: [],
@@ -621,12 +631,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
         novasRefeicoes[tipoRefeicao] = refeicao.alimentos.map((alimento) => ({
           id: alimento.id,
           nome: alimento.nome,
-
-          kcal: 0,
-          proteina: 0,
-          carb: 0,
-          gordura: 0,
-
+          ...nutrientes(alimento.id),
           quantidade: alimento.quantidade,
         }));
 
@@ -638,10 +643,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
               id: substituto.id,
               nome: substituto.nome,
               quantidade: substituto.quantidade,
-              kcal: 0,
-              proteina: 0,
-              carb: 0,
-              gordura: 0,
+              ...nutrientes(substituto.id),
             }));
         });
       });

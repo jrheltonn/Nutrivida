@@ -1,8 +1,30 @@
 import type { ConfiguracaoDieta } from "@/types/planoAlimentar";
 import { converterPlanoParaApi } from "@/utils/converterPlanoParaApi";
 import { fetchAutenticado } from "@/services/autenticacao";
+import { API_URL } from "@/config/api";
 
-const API_URL = "http://localhost:3000";
+export interface ItemDietaApi {
+  id: string;
+  refeicao_id: string;
+  alimento_id: number;
+  quantidade: number;
+}
+
+export interface RefeicaoDietaApi {
+  id: string;
+  dia_dieta_id: string;
+  tipo: string;
+  horario: string | null;
+  local: string | null;
+  itens: ItemDietaApi[];
+}
+
+export interface DiaDietaApi {
+  id: string;
+  dieta_id: string;
+  dia_da_semana: number; // 1 = Segunda ... 7 = Domingo
+  refeicoes: RefeicaoDietaApi[];
+}
 
 export interface DietaPaciente {
   id: string;
@@ -10,6 +32,7 @@ export interface DietaPaciente {
   uuid_paciente: string;
   uuid_nutricionista: string;
   descricao?: string | null;
+  dias: DiaDietaApi[];
 }
 
 export async function salvarDieta(

@@ -13,7 +13,8 @@ type Props = {
   pacienteId: string;
   /** Combinações ainda em edição, mantidas no localStorage pelo MealBank. */
   planoSemanal?: ConfiguracaoDieta;
-  onSelecionarCombinacao: (config: PlanoSemanal) => void;
+  
+  onSelecionarCombinacao: (config: PlanoSemanal, alimentos: MapaAlimentos) => void;
   onDesselecionarCombinacao: () => void;
 };
 
@@ -43,7 +44,7 @@ type DietaAPI = {
 };
 type AlimentoAPI = Awaited<ReturnType<typeof buscarAlimentos>>[number];
 
-type MapaAlimentos = Map<number, AlimentoAPI>;
+export type MapaAlimentos = Map<number, AlimentoAPI>;
 
 const NUMERO_PARA_DIA: Record<number, DiaDaSemana> = {
   1: "Segunda",
@@ -99,7 +100,8 @@ function converterDietas(
         const tipo = TIPOS_API[refeicao.tipo];
         if (!tipo) continue;
         refeicoes[tipo] = {
-          horario: refeicao.horario ?? "",
+          
+          horario: (refeicao.horario ?? "").slice(0, 5),
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
             // O findAll atual não devolve os nomes dos alimentos.
@@ -241,7 +243,7 @@ export function ModalCombinacoes({
                   onDesselecionarCombinacao();
                 } else {
                   setAtivo(config.id);
-                  onSelecionarCombinacao(config);
+                  onSelecionarCombinacao(config, mapaAlimentos);
                 }
               }}
             >
