@@ -1,35 +1,73 @@
 import React, { useState } from "react";
-import { Alert, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Select from "react-select";
 
 import { styles, selectStyles } from "./GastosEnergeticos.styles";
-import { calcularGastoEnergetico, salvarGastoEnergetico, GastoEnergetico, } from "../../../services/gastosEnergeticos";
+import {
+  calcularGastoEnergetico,
+  salvarGastoEnergetico,
+  GastoEnergetico,
+  DadosGastoEnergetico,
+  MetodoCalculo,
+  NivelAtividade,
+} from "../../../services/gastosEnergeticos";
 
-const protocolos = [
-  { value: "HarrisBenedict", label: "Harris & Benedict (1919)" },
+const protocolos: {
+  value: MetodoCalculo;
+  label: string;
+}[] = [
+  { value: "HarrisBenedict", label: "Harris & Benedict (Revisada)" },
   { value: "MifflinStJeor", label: "Mifflin-St Jeor" },
 ];
 
-const niveisAtividade = [
+const niveisAtividade: {
+  value: NivelAtividade;
+  label: string;
+}[] = [
   { value: "Sedentário", label: "Sedentário" },
   { value: "Leve", label: "Levemente ativo" },
   { value: "Moderado", label: "Moderadamente ativo" },
   { value: "Intenso", label: "Muito ativo" },
   { value: "Muito intenso", label: "Extremamente ativo" },
 ];
-
 const tipos = ["Adulto", "Atleta", "Gestante"];
+const sexos = [
+  { value: "F", label: "Feminino" },
+  { value: "M", label: "Masculino" },
+] as const;
 
 export default function GastosEnergeticos() {
-  const { uuidPaciente } =
-    useLocalSearchParams<{ uuidPaciente?: string }>();
+  const { uuidPaciente } = useLocalSearchParams<{ uuidPaciente?: string }>();
+  const router = useRouter();
 
   const [tipoSelecionado, setTipoSelecionado] = useState("Adulto");
   const [incluirInjuria, setIncluirInjuria] = useState(false);
   const [resultado, setResultado] = useState<GastoEnergetico | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [sexoSelecionado, setSexoSelecionado] = useState<"M" | "F" | null>(
+    null,
+  );
+  const [idade, setIdade] = useState("");
+  const [peso, setPeso] = useState("");
+  const [altura, setAltura] = useState("");
+  const [descricao, setDescricao] = useState("");
+
+  const [protocolo, setProtocolo] = useState<MetodoCalculo | null>(null);
+
+  const [nivelAtividade, setNivelAtividade] = useState<NivelAtividade | null>(
+    null,
+  );
+
+  const [salvando, setSalvando] = useState(false);
 
   const handleCalcular = async () => {
     if (!uuidPaciente) {
@@ -37,14 +75,59 @@ export default function GastosEnergeticos() {
       return;
     }
 
+    if (carregando || salvando) return;
+
+    if (tipoSelecionado !== "Adulto" || incluirInjuria) {
+      Alert.alert(
+        "Atenção",
+        "Essa modalidade de cálculo ainda não está disponível.",
+      );
+      return;
+    }
+
+    const pesoKg = Number(peso.replace(",", "."));
+    const alturaMetros = Number(altura.replace(",", "."));
+    const idadeAnos = Number(idade);
+
+    if (
+      !Number.isFinite(pesoKg) ||
+      pesoKg <= 0 ||
+      !Number.isFinite(alturaMetros) ||
+      alturaMetros <= 0 ||
+      !Number.isInteger(idadeAnos) ||
+      idadeAnos < 18 ||
+      !sexoSelecionado ||
+      !protocolo ||
+      !nivelAtividade
+    ) {
+      Alert.alert(
+        "Atenção",
+        "Preencha corretamente todos os campos obrigatórios. O cálculo está disponível para adultos.",
+      );
+      return;
+    }
+
+    const dados: DadosGastoEnergetico = {
+      peso_kg: pesoKg,
+      altura_cm: Number((alturaMetros * 100).toFixed(2)),
+      idade_anos: idadeAnos,
+      sexo_calculo: sexoSelecionado,
+      metodo: protocolo,
+      nivel_atividade: nivelAtividade,
+      observacoes: descricao.trim(),
+    };
+
     try {
       setCarregando(true);
-      const dados = await calcularGastoEnergetico(uuidPaciente);
-      setResultado(dados);
+      setResultado(null);
+
+      const resposta = await calcularGastoEnergetico(uuidPaciente, dados);
+
+      setResultado(resposta);
     } catch (error) {
       Alert.alert(
         "Erro",
-        error instanceof Error ? error.message : "Erro ao calcular"
+        error instanceof Error ? error.message : "Erro ao calcular",
       );
     } finally {
       setCarregando(false);
@@ -52,20 +135,61 @@ export default function GastosEnergeticos() {
   };
 
   const handleSalvar = async () => {
+    if (!uuidPaciente) {
+      Alert.alert("Erro", "Paciente não identificado.");
+      return;
+    }
+
+    if (carregando || salvando) return;
+
     if (!resultado) {
       Alert.alert("Atenção", "Calcule os gastos energéticos primeiro.");
       return;
     }
+    if (resultado.uuid) {
+      Alert.alert("Atenção", "Este cálculo já foi salvo.");
+      return;
+    }
+
+    if (tipoSelecionado !== "Adulto" || incluirInjuria) {
+      Alert.alert(
+        "Atenção",
+        "Essa modalidade de cálculo ainda não está disponível.",
+      );
+      return;
+    }
+
+    const dados: DadosGastoEnergetico = {
+      peso_kg: resultado.peso_kg,
+      altura_cm: resultado.altura_cm,
+      idade_anos: resultado.idade_anos,
+      sexo_calculo: resultado.sexo_calculo,
+      metodo: resultado.metodo,
+      nivel_atividade: resultado.nivel_atividade,
+      observacoes: descricao.trim(),
+    };
 
     try {
-      await salvarGastoEnergetico(resultado);
+      setSalvando(true);
+
+      const registroSalvo = await salvarGastoEnergetico(uuidPaciente, dados);
+
+      setResultado(registroSalvo);
+
       Alert.alert("Sucesso", "Gasto energético salvo.");
     } catch (error) {
       Alert.alert(
         "Erro",
-        error instanceof Error ? error.message : "Erro ao salvar"
+        error instanceof Error ? error.message : "Erro ao salvar",
       );
+    } finally {
+      setSalvando(false);
     }
+  };
+  const handleCancelar = () => {
+    if (carregando || salvando) return;
+
+    router.back();
   };
 
   return (
@@ -83,9 +207,25 @@ export default function GastosEnergeticos() {
           </Text>
         </View>
 
-        <Pressable style={styles.saveButton} onPress={handleSalvar}>
-          <Feather name="save" size={18} color="#FFFFFF" />
-          <Text style={styles.saveButtonText}>Salvar</Text>
+        <Pressable
+          style={[
+            styles.saveButton,
+            (!resultado || resultado.uuid || carregando || salvando) && {
+              opacity: 0.5,
+            },
+          ]}
+          onPress={handleSalvar}
+          disabled={!resultado || !!resultado.uuid || carregando || salvando}
+        >
+          <Feather
+            name={resultado?.uuid ? "check" : "save"}
+            size={18}
+            color="#FFFFFF"
+          />
+
+          <Text style={styles.saveButtonText}>
+            {salvando ? "Salvando..." : resultado?.uuid ? "Salvo" : "Salvar"}
+          </Text>
         </Pressable>
       </View>
 
@@ -107,7 +247,11 @@ export default function GastosEnergeticos() {
             return (
               <Pressable
                 key={tipo}
-                onPress={() => setTipoSelecionado(tipo)}
+                onPress={() => {
+                  setTipoSelecionado(tipo);
+                  setResultado(null);
+                }}
+                disabled={carregando || salvando}
                 style={[
                   styles.typeButton,
                   selecionado && styles.typeButtonSelected,
@@ -139,10 +283,13 @@ export default function GastosEnergeticos() {
 
             <TextInput
               style={[styles.input, styles.descriptionInput]}
+              value={descricao}
+              onChangeText={setDescricao}
               placeholder="Ex: 2º cálculo de gastos energéticos"
               placeholderTextColor="#9CA3AF"
               multiline
               textAlignVertical="top"
+              editable={!carregando && !salvando}
             />
           </View>
 
@@ -156,7 +303,9 @@ export default function GastosEnergeticos() {
                 style={styles.iconInputField}
                 value={
                   resultado
-                    ? new Date(resultado.data_calculo).toLocaleDateString("pt-BR")
+                    ? new Date(resultado.data_calculo).toLocaleDateString(
+                        "pt-BR",
+                      )
                     : ""
                 }
                 placeholder="Data do cálculo"
@@ -180,14 +329,15 @@ export default function GastosEnergeticos() {
               <View style={styles.inputWithSuffix}>
                 <TextInput
                   style={styles.inputSuffixField}
-                  value={
-                    resultado
-                      ? String(resultado.altura_cm / 100)
-                      : ""
-                  }
+                  value={altura}
+                  onChangeText={(valor) => {
+                    setAltura(valor);
+                    setResultado(null);
+                  }}
                   placeholder="Ex: 1.56"
                   placeholderTextColor="#9CA3AF"
-                  editable={false}
+                  keyboardType="decimal-pad"
+                  editable={!carregando && !salvando}
                 />
 
                 <Text style={styles.suffix}>m</Text>
@@ -200,26 +350,83 @@ export default function GastosEnergeticos() {
               <View style={styles.inputWithSuffix}>
                 <TextInput
                   style={styles.inputSuffixField}
-                  value={
-                    resultado
-                      ? String(resultado.peso_kg)
-                      : ""
-                  }
+                  value={peso}
+                  onChangeText={(valor) => {
+                    setPeso(valor);
+                    setResultado(null);
+                  }}
                   placeholder="Ex: 61.0"
                   placeholderTextColor="#9CA3AF"
-                  editable={false}
+                  keyboardType="decimal-pad"
+                  editable={!carregando && !salvando}
                 />
 
                 <Text style={styles.suffix}>kg</Text>
               </View>
             </View>
           </View>
+          <View style={styles.row}>
+            <View style={styles.halfField}>
+              <Text style={styles.label}>Idade</Text>
 
+              <View style={styles.inputWithSuffix}>
+                <TextInput
+                  style={styles.inputSuffixField}
+                  value={idade}
+                  onChangeText={(valor) => {
+                    setIdade(valor);
+                    setResultado(null);
+                  }}
+                  placeholder="Ex: 45"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  editable={!carregando && !salvando}
+                />
+
+                <Text style={styles.suffix}>anos</Text>
+              </View>
+            </View>
+
+            <View style={styles.halfField}>
+              <Text style={styles.label}>Sexo para cálculo</Text>
+
+              <View style={styles.sexoContainer}>
+                {sexos.map((sexo) => {
+                  const selecionado = sexoSelecionado === sexo.value;
+
+                  return (
+                    <Pressable
+                      key={sexo.value}
+                      onPress={() => {
+                        setSexoSelecionado(sexo.value);
+                        setResultado(null);
+                      }}
+                      disabled={carregando || salvando}
+                      style={[
+                        styles.typeButton,
+                        selecionado && styles.typeButtonSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.typeButtonText,
+                          selecionado && styles.typeButtonTextSelected,
+                        ]}
+                      >
+                        {sexo.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
           <View style={styles.infoBox}>
             <Feather name="info" size={17} color="#059669" />
 
             <Text style={styles.infoText}>
-              Os dados são carregados a partir da ficha do paciente.
+              Informe os dados do paciente para realizar o cálculo energético.
             </Text>
           </View>
         </View>
@@ -238,14 +445,20 @@ export default function GastosEnergeticos() {
             <Select
               options={protocolos}
               value={
-                protocolos.find(
-                  (item) => item.value === resultado?.metodo
-                ) ?? null
+                protocolos.find((item) => item.value === protocolo) ?? null
               }
+              onChange={(opcao) => {
+                setProtocolo(opcao?.value ?? null);
+                setResultado(null);
+              }}
               placeholder="Protocolo"
               styles={selectStyles}
               isSearchable={false}
-              isDisabled
+              isDisabled={carregando || salvando}
+              menuPortalTarget={
+                typeof document !== "undefined" ? document.body : undefined
+              }
+              menuPosition="fixed"
             />
           </View>
 
@@ -255,63 +468,38 @@ export default function GastosEnergeticos() {
             <Select
               options={niveisAtividade}
               value={
-                niveisAtividade.find(
-                  (item) => item.value === resultado?.nivel_atividade
-                ) ?? null
+                niveisAtividade.find((item) => item.value === nivelAtividade) ??
+                null
               }
+              onChange={(opcao) => {
+                setNivelAtividade(opcao?.value ?? null);
+                setResultado(null);
+              }}
               placeholder="Nível de atividade"
               styles={selectStyles}
               isSearchable={false}
-              isDisabled
+              isDisabled={carregando || salvando}
+              menuPortalTarget={
+                typeof document !== "undefined" ? document.body : undefined
+              }
+              menuPosition="fixed"
             />
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <View style={styles.activityHeader}>
-          <View style={styles.cardTitleContainer}>
-            <Feather name="heart" size={20} color="#10B981" />
-            <Text style={styles.cardTitle}>Atividades Físicas</Text>
-          </View>
-
-          <Pressable style={styles.addButton}>
-            <Feather name="plus" size={18} color="#059669" />
-            <Text style={styles.addButtonText}>Adicionar Atividade</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.emptyActivity}>
-          <View style={styles.emptyActivityIcon}>
-            <Feather name="activity" size={22} color="#9CA3AF" />
-          </View>
-
-          <View style={styles.emptyActivityContent}>
-            <Text style={styles.emptyActivityTitle}>
-              Nenhuma atividade física adicionada
-            </Text>
-
-            <Text style={styles.emptyActivityDescription}>
-              Adicione exercícios realizados pelo paciente para complementar o
-              cálculo energético.
-            </Text>
           </View>
         </View>
       </View>
 
       <Pressable
         style={styles.checkboxContainer}
-        onPress={() => setIncluirInjuria((anterior) => !anterior)}
+        onPress={() => {
+          setIncluirInjuria((anterior) => !anterior);
+          setResultado(null);
+        }}
+        disabled={carregando || salvando}
       >
         <View
-          style={[
-            styles.checkbox,
-            incluirInjuria && styles.checkboxSelected,
-          ]}
+          style={[styles.checkbox, incluirInjuria && styles.checkboxSelected]}
         >
-          {incluirInjuria && (
-            <Feather name="check" size={14} color="#FFFFFF" />
-          )}
+          {incluirInjuria && <Feather name="check" size={14} color="#FFFFFF" />}
         </View>
 
         <View>
@@ -363,20 +551,33 @@ export default function GastosEnergeticos() {
       </View>
 
       <View style={styles.actions}>
-        <Pressable style={styles.cancelButton}>
+        <Pressable
+          style={[
+            styles.cancelButton,
+            (carregando || salvando) && {
+              opacity: 0.5,
+            },
+          ]}
+          onPress={handleCancelar}
+          disabled={carregando || salvando}
+        >
           <Text style={styles.cancelButtonText}>Cancelar</Text>
         </Pressable>
 
         <Pressable
-          style={styles.calculateButton}
+          style={[
+            styles.calculateButton,
+            (carregando || salvando) && {
+              opacity: 0.5,
+            },
+          ]}
           onPress={handleCalcular}
+          disabled={carregando || salvando}
         >
           <Feather name="zap" size={18} color="#FFFFFF" />
 
           <Text style={styles.calculateButtonText}>
-            {carregando
-              ? "Calculando..."
-              : "Calcular Gastos Energéticos"}
+            {carregando ? "Calculando..." : "Calcular Gastos Energéticos"}
           </Text>
         </Pressable>
       </View>

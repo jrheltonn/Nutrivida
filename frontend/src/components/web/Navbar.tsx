@@ -31,7 +31,7 @@ function mudarPagina(
   setAtivo(ativo);
   //Quadrado com comportamento de mola
   Animated.spring(posicaoY, {
-    toValue: posicoes[ativo],
+    toValue: posicoes[ativo] ?? 0,
     useNativeDriver: true,
     damping: 13,
     stiffness: 100,
@@ -49,12 +49,12 @@ export function Navbar({
   //Detecta a página atual que o nutricionista está
   const [ativo, setAtivo] = useState<PaginaAtiva>(page);
   //Indica a posição em que o quadrado verde claro deve estar
-  const posicaoY = useRef(new Animated.Value(posicoes[page])).current;
+  const posicaoY = useRef(new Animated.Value(posicoes[page] ?? 0)).current;
 
   useEffect(() => {
     setAtivo(page);
     Animated.spring(posicaoY, {
-      toValue: posicoes[page],
+      toValue: posicoes[page] ?? 0,
       useNativeDriver: true,
       damping: 13,
       stiffness: 100,

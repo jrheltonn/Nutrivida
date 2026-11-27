@@ -1,5 +1,5 @@
-import {StyleSheet} from "react-native";
-import {fonts} from "../../../styles/fonts";
+import { StyleSheet } from "react-native";
+import { fonts } from "../../../styles/fonts";
 
 export const selectStyles = {
   control: (base: any, state: any) => ({
@@ -83,8 +83,8 @@ export const selectStyles = {
     backgroundColor: state.isSelected
       ? "#10B981"
       : state.isFocused
-      ? "#ECFDF5"
-      : "#FFFFFF",
+        ? "#ECFDF5"
+        : "#FFFFFF",
 
     color: state.isSelected ? "#FFFFFF" : "#292929",
     fontFamily: fonts.regular,
@@ -534,5 +534,11 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: fonts.semibold,
     color: "#FFFFFF",
+  },
+  sexoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 0,
   },
 });
