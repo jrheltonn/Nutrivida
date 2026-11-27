@@ -14,7 +14,25 @@ import { UpdatePacienteDto } from '../auth/DTOs/updatePacienteDto.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
-  constructor(private readonly supabaseService: SupabaseService) {}
+  async buscarMetasPaciente(uuid: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .select('meta_calorias, meta_carboidrato, meta_proteina, meta_gordura, meta_hidratacao')
+      .eq('uuid', uuid)
+      .single();
+
+    if (error) throw error;
+
+    return {
+      caloriaMeta: Number(data.meta_calorias ?? 0),
+      carboMeta: Number(data.meta_carboidrato ?? 0),
+      proteinaMeta: Number(data.meta_proteina ?? 0),
+      gorduraMeta: Number(data.meta_gordura ?? 0),
+      hidratacaoMeta: Number(data.meta_hidratacao ?? 0),
+    };
+  }
+  constructor(private readonly supabaseService: SupabaseService) { }
 
   async create(dto: CadastroDto): Promise<string> {
     // vai ser usado apenas para criar o registro do novo usuario no banco de dados
@@ -57,27 +75,30 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
   }
 
-  async update(dto: UpdateUsuarioDto): Promise<{}[]> {
-    const { data, error} = await this.supabaseService
-        .getClient()
-        .from('usuario')
-        .update( {  nome: dto.nome, senha_hash: dto.senha,
-                    telefone: dto.telefone, foto: dto.foto
-        })
-        .eq('uuid', dto.uuid)
-        .select()
+ async update(dto: UpdateUsuarioDto): Promise<{}[]> {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('usuario')
+      .update({
+        nome: dto.nome,
+        senha_hash: dto.senha,
+        telefone: dto.telefone,
+        foto: dto.foto,
+      })
+      .eq('uuid', dto.uuid)
+      .select();
 
     if (error) {
-        throw error;
+      throw error;
     }
 
     if (!data) {
-        throw new NotFoundException();
+      throw new NotFoundException();
     }
-    
-    return data as {}[];
-}
 
+    return data as {}[];
+  }
+  
   async delete(id: string): Promise<void> {
     const {error} = await this.supabaseService
         .getClient()
@@ -256,5 +277,24 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     }
 
     return data ?? [];
+  }
+
+  
+  async listarMedicoesPaciente(uuidPaciente: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('medicao_corporal')
+      .select('data_medicao, peso_kg')
+      .eq('uuid_paciente', uuidPaciente)
+      .order('data_medicao', { ascending: true });
+
+    if (error) throw error;
+
+    return (data ?? [])
+      .filter((m) => m.peso_kg != null)
+      .map((m) => ({
+        data: m.data_medicao,     
+        peso: Number(m.peso_kg),
+      }));
   }
 }

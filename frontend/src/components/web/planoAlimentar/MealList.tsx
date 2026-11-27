@@ -11,10 +11,9 @@ type Alimentoref = {
   proteina: number;
   carb: number;
   gordura: number;
-};
-type Substituto = Alimentoref & {
   quantidade: number;
 };
+type Substituto = Alimentoref;
 //-----------------------------------COMPONENTE TABELA DE ALIMENTOS SELECIONADOS PARA AQUELA REFEIÇÃO---------------------------------------------------------------------
 export function MealList({
   alimentos,

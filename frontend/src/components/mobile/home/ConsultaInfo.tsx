@@ -4,39 +4,57 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ProximaConsulta } from "@/types/paciente";
 
 interface ConsultaProps {
-    consulta: ProximaConsulta;
+    consulta: ProximaConsulta | null;
 }
 
-export default function ConsultaInfo({consulta}: ConsultaProps) {
+export default function ConsultaInfo({ consulta }: ConsultaProps) {
 
+    if (consulta === null) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.title}>Próxima consulta</Text>
+
+                <View style={styles.emptyContent}>
+                    <View style={styles.icone}>
+                        <Image
+                            source={require("@/assets/images/calendario.png")}
+                            style={{ width: 20, height: 20 }}
+                        />
+                    </View>
+                    <Text style={styles.emptyText}>Nenhuma consulta agendada</Text>
+                    <Text style={styles.description}>Quando houver, ela aparecerá aqui.</Text>
+                </View>
+            </View>
+        );
+    }
     return (
 
         <View style={styles.container}>
             <Text style={styles.title}>Próxima consulta</Text>
 
-            <View style={{flex: 1, flexDirection: 'row', marginTop: 10}}>
+            <View style={{ flex: 1, flexDirection: 'row', marginTop: 10 }}>
                 <View style={styles.icone}>
-                    <Image 
-                        source={require('@/assets/images/calendario.png')} 
-                        style={{width: 20, height: 20, }}
+                    <Image
+                        source={require('@/assets/images/calendario.png')}
+                        style={{ width: 20, height: 20, }}
                     />
                 </View>
-                
-                <View style={{flex: 1, flexDirection: 'column'}}>
-                    <Text style={[styles.title, {fontSize: 11}]}>{consulta.dia} de {consulta.mes} de {consulta.ano}</Text>
+
+                <View style={{ flex: 1, flexDirection: 'column' }}>
+                    <Text style={[styles.title, { fontSize: 11 }]}>{consulta.dia} de {consulta.mes} de {consulta.ano}</Text>
                     <Text style={styles.description}>{consulta.horario}</Text>
                 </View>
             </View>
 
-            <View style={{flex: 1, flexDirection: 'row', marginTop: 0}}>
+            <View style={{ flex: 1, flexDirection: 'row', marginTop: 0 }}>
                 <View style={styles.fotoNutri}>
-                    <Image 
-                        source={require('@/assets/images/fotoNutri.png')} 
-                        style={{width: '100%', height: '100%', }}
+                    <Image
+                        source={require('@/assets/images/fotoNutri.png')}
+                        style={{ width: '100%', height: '100%', }}
                     />
-                </View>    
-                <View style={{flex: 1, flexDirection: 'column'}}>
-                    <Text style={[styles.title, {fontSize: 11}]}>Dra. {consulta.nomeNutri}</Text>
+                </View>
+                <View style={{ flex: 1, flexDirection: 'column' }}>
+                    <Text style={[styles.title, { fontSize: 11 }]}>Dra. {consulta.nomeNutri}</Text>
                     <Text style={styles.description}>Nutricionista</Text>
                     <Text style={styles.description}>CRN: {consulta.crn}</Text>
 
@@ -46,12 +64,12 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
             <Pressable
                 style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
                 onPress={() => {
-                    
+
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Ver detalhes da consulta"
             >
-                <Text style={[styles.title, {margin: 'auto', fontSize: 12}]}>Ver detalhes {'>'}</Text>
+                <Text style={[styles.title, { margin: 'auto', fontSize: 12 }]}>Ver detalhes {'>'}</Text>
             </Pressable>
 
         </View>
@@ -60,6 +78,21 @@ export default function ConsultaInfo({consulta}: ConsultaProps) {
 }
 
 const styles = StyleSheet.create({
+
+
+    emptyContent: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 6,
+    },
+    emptyText: {
+        color: "#1b4332",
+        fontSize: 12,
+        fontWeight: "700",
+        fontFamily: fonts.regular,
+        textAlign: "center",
+    },
     container: {
         width: '47%',
         height: 190,
@@ -73,7 +106,7 @@ const styles = StyleSheet.create({
         marginHorizontal: 'auto',
         marginBottom: 10,
     },
-    
+
     title: {
         color: '#1b4332',
         fontSize: 14,
