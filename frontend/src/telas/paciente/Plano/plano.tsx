@@ -1,4 +1,10 @@
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/mobile/Navbarmob";
 import React, { useEffect, useMemo, useState } from "react";
@@ -6,7 +12,7 @@ import PlanoDia from "@/components/mobile/planoAlimentar/PlanoDia";
 import { useAuth } from "@/context/AuthContext";
 import { buscarDietasPaciente, type DietaPaciente } from "@/services/dietas";
 import { buscarAlimentos, type AlimentoBanco } from "@/services/alimentos";
-
+import DocumentosPaciente from "@/components/mobile/planoAlimentar/DocumentosPaciente";
 
 const DIAS = [
   "Segunda-feira",
@@ -37,12 +43,13 @@ export default function PlanoPaciente() {
     Promise.all([buscarDietasPaciente(uuidPaciente), buscarAlimentos()])
       .then(([dietas, listaAlimentos]) => {
         if (cancelado) return;
-        
+
         setDieta(dietas[0] ?? null);
         setAlimentos(listaAlimentos);
       })
       .catch((e) => {
-        if (!cancelado) setErro(e instanceof Error ? e.message : "Erro ao carregar o plano.");
+        if (!cancelado)
+          setErro(e instanceof Error ? e.message : "Erro ao carregar o plano.");
       })
       .finally(() => {
         if (!cancelado) setCarregando(false);
@@ -63,7 +70,9 @@ export default function PlanoPaciente() {
       <ScrollView style={styles.content}>
         <View style={styles.linha}>
           <Text style={styles.title}>Plano Alimentar</Text>
-          <Text style={styles.description}>Organização semanal das refeições</Text>
+          <Text style={styles.description}>
+            Organização semanal das refeições
+          </Text>
         </View>
 
         {carregando ? (
@@ -75,8 +84,6 @@ export default function PlanoPaciente() {
             Seu nutricionista ainda não cadastrou um plano alimentar.
           </Text>
         ) : (
-
-          
           <View style={styles.containerDias}>
             {DIAS.map((nome, i) => (
               <PlanoDia
@@ -88,8 +95,7 @@ export default function PlanoPaciente() {
             ))}
           </View>
         )}
-
-
+        {uuidPaciente && <DocumentosPaciente uuidPaciente={uuidPaciente} />}
       </ScrollView>
       <Navbar activeTab="Plano" />
     </SafeAreaView>
@@ -127,13 +133,12 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 20,
     paddingHorizontal: 5,
-    gap: 10
+    gap: 10,
   },
 
   linha: {
     borderBottomWidth: 1.8,
     borderBottomColor: "#c7c7c7ff",
-    paddingBottom: 20
-  }
-
+    paddingBottom: 20,
+  },
 });

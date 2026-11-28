@@ -17,7 +17,6 @@ import { DocumentosService } from './documentos.service.js';
 import { VinculoService } from '../auth/vinculo.service.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 
-@Roles('nutricionista')
 @Controller('documentos')
 export class DocumentosController {
   constructor(
@@ -25,6 +24,7 @@ export class DocumentosController {
     private readonly vinculoService: VinculoService,
   ) {}
 
+  @Roles('nutricionista')
   @Post(':uuidPaciente')
   @UseInterceptors(
     FileInterceptor('arquivo', {
@@ -50,20 +50,18 @@ export class DocumentosController {
 
     return this.documentosService.upload(uuidPaciente, arquivo);
   }
+  @Roles('nutricionista', 'paciente')
   @Get(':uuidPaciente')
   async listar(
     @Param('uuidPaciente', ParseUUIDPipe)
     uuidPaciente: string,
-
     @Req() req: any,
   ) {
-    await this.vinculoService.garantirNutricionistaDoPaciente(
-      req.user,
-      uuidPaciente,
-    );
-
+    await this.vinculoService.garantirAcessoAoPaciente(req.user, uuidPaciente);
     return this.documentosService.listar(uuidPaciente);
   }
+
+  @Roles('nutricionista', 'paciente')
   @Get(':uuidPaciente/:uuidDocumento/download')
   async download(
     @Param('uuidPaciente', ParseUUIDPipe)
@@ -72,13 +70,12 @@ export class DocumentosController {
     uuidDocumento: string,
     @Req() req: any,
   ) {
-    await this.vinculoService.garantirNutricionistaDoPaciente(
-      req.user,
-      uuidPaciente,
-    );
+    await this.vinculoService.garantirAcessoAoPaciente(req.user, uuidPaciente);
 
     return this.documentosService.download(uuidPaciente, uuidDocumento);
   }
+
+  @Roles('nutricionista')
   @Delete(':uuidPaciente/:uuidDocumento')
   async excluir(
     @Param('uuidPaciente', ParseUUIDPipe)
