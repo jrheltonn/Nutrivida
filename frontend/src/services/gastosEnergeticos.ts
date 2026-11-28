@@ -23,7 +23,7 @@ async function verificarResposta(response: Response) {
   if (!response.ok) {
     const erro = await response.json().catch(() => null);
     throw new Error(
-      erro?.message ?? "Erro ao processar gastos energÃƒÆ’Ã‚Â©ticos",
+      erro?.message ?? "Erro ao processar gastos energéticos",
     );
   }
 
@@ -51,7 +51,7 @@ export async function calcularGastoEnergetico(
 }
 
 export async function salvarGastoEnergetico(
-  dados: GastoEnergetico,
+  dados: Omit<GastoEnergetico, "nivel_atividade">,
 ): Promise<GastoEnergetico> {
   const response = await fetchAutenticado(`${API}/salvar`, {
     method: "PATCH",

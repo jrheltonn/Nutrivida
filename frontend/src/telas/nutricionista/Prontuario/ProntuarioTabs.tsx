@@ -19,6 +19,7 @@ import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
 import MetasNutricionais from "@/components/web/Prontuario/MetasNutricionais";
+import GastosEnergeticos from "./GastosEnergeticos";
 
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
@@ -29,7 +30,7 @@ const pesoMock: RegistroPeso[] = [
   { peso: 62.8, data: "2026-09-01" },
 ];
 
-type Tab = "Diário e Evolução" | "Metas Nutricionais" | "Anotações Privadas" | "Documentos";
+type Tab = "Diário e Evolução" | "Gastos Energéticos" | "Metas Nutricionais" | "Anotações Privadas" | "Documentos";
 
 export function Prontuario() {
   const { width } = useWindowDimensions();
@@ -67,6 +68,8 @@ export function Prontuario() {
             <DiarioDeDieta />
           </View>
         )}
+
+        {activeTab === "Gastos Energéticos" && <GastosEnergeticos uuidPaciente={id} />}
 
         {activeTab === "Metas Nutricionais" && (
           <MetasNutricionais uuidPaciente={id} nomePaciente={nome} />
