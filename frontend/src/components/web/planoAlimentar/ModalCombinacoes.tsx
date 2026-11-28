@@ -21,8 +21,24 @@ type Props = {
 type ItemAPI = {
   alimento_id: number;
   quantidade: number;
-  // Somente será preenchido se a API passar a devolver substitutos.
-  substitutos?: Array<{ alimento_id: number; quantidade: number }>;
+  alimento?: {
+    descricao: string;
+    energia_kcal: number | null;
+    proteina_g: number | null;
+    carboidratos_g: number | null;
+    lipidios_g: number | null;
+  } | null;
+  substitutos?: {
+    alimento_id: number;
+    quantidade: number;
+    alimento?: {
+      descricao: string;
+      energia_kcal: number | null;
+      proteina_g: number | null;
+      carboidratos_g: number | null;
+      lipidios_g: number | null;
+    } | null;
+  }[];
 };
 
 type RefeicaoAPI = {
@@ -96,13 +112,22 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
           horario: refeicao.horario ?? "",
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
-            // O findAll atual não devolve os nomes dos alimentos.
-            nome: `Alimento #${item.alimento_id}`,
+            nome: item.alimento?.descricao ?? `Alimento #${item.alimento_id}`,
             quantidade: Number(item.quantidade),
+            kcal: Number(item.alimento?.energia_kcal ?? 0),
+            proteina: Number(item.alimento?.proteina_g ?? 0),
+            carb: Number(item.alimento?.carboidratos_g ?? 0),
+            gordura: Number(item.alimento?.lipidios_g ?? 0),
             substitutos: (item.substitutos ?? []).map((substituto) => ({
               id: Number(substituto.alimento_id),
-              nome: `Alimento #${substituto.alimento_id}`,
+              nome:
+                substituto.alimento?.descricao ??
+                `Alimento #${substituto.alimento_id}`,
               quantidade: Number(substituto.quantidade),
+              kcal: Number(substituto.alimento?.energia_kcal ?? 0),
+              proteina: Number(substituto.alimento?.proteina_g ?? 0),
+              carb: Number(substituto.alimento?.carboidratos_g ?? 0),
+              gordura: Number(substituto.alimento?.lipidios_g ?? 0),
             })),
           })),
         };
