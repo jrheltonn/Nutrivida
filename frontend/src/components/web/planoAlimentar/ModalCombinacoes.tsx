@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet } from "react-native";
 import type {
   ConfiguracaoDieta,
@@ -11,10 +11,14 @@ import { buscarAlimentos } from "@/services/alimentos";
 
 type Props = {
   pacienteId: string;
-  /** Combinações ainda em edição, mantidas no localStorage pelo MealBank. */
+  modo: "novo" | "adaptar";
   planoSemanal?: ConfiguracaoDieta;
-  
-  onSelecionarCombinacao: (config: PlanoSemanal, alimentos: MapaAlimentos) => void;
+
+  onCarregarPlanoAnterior: (configuracoes: PlanoSemanal[]) => void;
+  onSelecionarCombinacao: (
+    config: PlanoSemanal,
+    alimentos: MapaAlimentos,
+  ) => void;
   onDesselecionarCombinacao: () => void;
 };
 
@@ -100,7 +104,6 @@ function converterDietas(
         const tipo = TIPOS_API[refeicao.tipo];
         if (!tipo) continue;
         refeicoes[tipo] = {
-          
           horario: (refeicao.horario ?? "").slice(0, 5),
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
@@ -143,11 +146,12 @@ function converterDietas(
 
 export function ModalCombinacoes({
   pacienteId,
+  modo,
   planoSemanal,
+  onCarregarPlanoAnterior,
   onSelecionarCombinacao,
   onDesselecionarCombinacao,
 }: Props) {
-  const [dietas, setDietas] = useState<DietaAPI[]>([]);
   const [mapaAlimentos, setMapaAlimentos] = useState<MapaAlimentos>(
     () => new Map(),
   );
@@ -157,14 +161,13 @@ export function ModalCombinacoes({
 
   useEffect(() => {
     let montado = true;
-
     async function carregarDados() {
       setCarregando(true);
       setErro(null);
 
       try {
         const [dietasEncontradas, alimentosEncontrados] = await Promise.all([
-          getDietas(pacienteId),
+          modo === "adaptar" ? getDietas(pacienteId) : Promise.resolve([]),
           buscarAlimentos(),
         ]);
         if (!montado) return;
@@ -173,12 +176,19 @@ export function ModalCombinacoes({
         alimentosEncontrados.forEach((alimento) => {
           mapa.set(Number(alimento.id_alimento), alimento);
         });
-
-        setDietas(dietasEncontradas);
         setMapaAlimentos(mapa);
+        // Carrega somente a última dieta do paciente
+        const ultimaDieta = dietasEncontradas[0];
+        const configuracoesAnteriores =
+          modo === "adaptar" && ultimaDieta
+            ? converterDietas([ultimaDieta], mapa)
+            : [];
+
+        // Envia as combinações para o MealBank
+        onCarregarPlanoAnterior(configuracoesAnteriores);
       } catch (falha) {
         if (!montado) return;
-        console.error("Erro ao carregar dietas e alimentos:", falha);
+        console.error("Erro ao carregar dados:", falha);
         setErro(
           falha instanceof Error ? falha.message : "Erro ao carregar os dados.",
         );
@@ -192,21 +202,14 @@ export function ModalCombinacoes({
       carregarDados();
     } else {
       setCarregando(false);
-      setDietas([]);
       setMapaAlimentos(new Map());
     }
     return () => {
       montado = false;
     };
-  }, [pacienteId]);
+  }, [pacienteId, modo, onCarregarPlanoAnterior]);
 
-  const combinacoes = useMemo(
-    () => [
-      ...(planoSemanal?.configuracoes ?? []),
-      ...converterDietas(dietas, mapaAlimentos),
-    ],
-    [planoSemanal, dietas, mapaAlimentos],
-  );
+  const combinacoes = planoSemanal?.configuracoes ?? [];
 
   return (
     <View style={styles.container}>

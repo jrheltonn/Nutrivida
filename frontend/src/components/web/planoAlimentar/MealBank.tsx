@@ -6,6 +6,7 @@ import React, {
   useImperativeHandle,
   useEffect,
   useRef,
+  useCallback,
 } from "react";
 import { SectionHeaderRF } from "./SectionHeaderRF";
 import { MealHeader } from "./MealHeader";
@@ -327,9 +328,47 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
       if (!pacienteId) return criarPlanoVazio();
       return carregarRascunho(pacienteId, modo);
     });
+    const [planoCarregado, setPlanoCarregado] = useState(modo === "novo");
+
+    const carregarPlanoAnterior = useCallback(
+      (configuracoes: PlanoSemanal[]) => {
+        if (modo === "adaptar") {
+          setPlanoSemanal((atual) => {
+            // Identifica os dias já presentes no rascunho
+            const diasOcupados = new Set(
+              atual.configuracoes.flatMap((config) => config.dias),
+            );
+
+            // Importa somente os dias que ainda não estão presentes no rascunho
+            const configuracoesRestantes = configuracoes
+              .map((config) => ({
+                ...config,
+                dias: config.dias.filter((dia) => !diasOcupados.has(dia)),
+              }))
+              .filter((config) => config.dias.length > 0);
+            return {
+              ...atual,
+              configuracoes: [
+                ...atual.configuracoes,
+                ...configuracoesRestantes,
+              ],
+            };
+          });
+        }
+        setPlanoCarregado(true);
+      },
+      [modo],
+    );
 
     // Aplica a dieta atual aos dias selecionados
     function aplicarAosDiasSelecionados() {
+      if (!planoCarregado) {
+        setErro({
+          visible: true,
+          message: "A dieta anterior ainda não foi carregada.",
+        });
+        return;
+      }
       //Se nenhum dia foi selecionado, ele não salva nada, só um aviso
       if (diasAtivos.length === 0) {
         setErro({
@@ -469,6 +508,13 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
     const salvandoRef = useRef(false);
     //Função para criar o JSON
     async function salvarDieta() {
+      if (!planoCarregado) {
+        setErro({
+          visible: true,
+          message: "A dieta anterior ainda não foi carregada.",
+        });
+        return;
+      }
       //Se vc não salvou nenhuma configuração, então não transforma em JSON
       if (planoSemanal.configuracoes.length === 0) {
         setErro({
@@ -499,6 +545,25 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
         setErro({
           visible: true,
           message: `Dias sem dieta cadastrada: ${diasFaltantes.join(", ")}`,
+        });
+        return;
+      }
+      const diasCadastrados = planoSemanal.configuracoes.flatMap(
+        (config) => config.dias,
+      );
+      const diasDuplicados = [
+        ...new Set(
+          diasCadastrados.filter(
+            (dia, indice) => diasCadastrados.indexOf(dia) !== indice,
+          ),
+        ),
+      ];
+      if (diasDuplicados.length > 0) {
+        setErro({
+          visible: true,
+          message:
+            `Existem dias com dietas duplicadas: ` +
+            `${diasDuplicados.join(", ")}.`,
         });
         return;
       }
@@ -859,7 +924,9 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
         </View>
         <ModalCombinacoes
           pacienteId={pacienteId ?? ""}
+          modo={modo}
           planoSemanal={planoSemanal}
+          onCarregarPlanoAnterior={carregarPlanoAnterior}
           onSelecionarCombinacao={carregarCombinacao}
           onDesselecionarCombinacao={limparFormulario}
         />

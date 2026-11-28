@@ -28,6 +28,10 @@ export function converterPlanoParaApi(
   plano: ConfiguracaoDieta,
   nomeDieta: string,
 ) {
+  const diasCadastrados = plano.configuracoes.flatMap((config) => config.dias);
+  if (new Set(diasCadastrados).size !== diasCadastrados.length) {
+    throw new Error("Não é possível salvar uma dieta com dias duplicados.");
+  }
   const dias = plano.configuracoes.flatMap((config) =>
     config.dias.map((dia) => ({
       dia_da_semana: numeroDia[dia],
