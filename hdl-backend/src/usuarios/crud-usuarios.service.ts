@@ -1,14 +1,15 @@
 // esta classe implementa CRUDInterface, com objetivo de fazer operacoes de usuarios no banco de dados
 
-import { CRUDInterface } from '../database/crud.interface.js';
-import { Usuario } from './entities/usuario.entity.js';
-import { CadastroDto } from '../auth/DTOs/cadastroDto.js';
-import { LoginDto } from '../auth/DTOs/LoginDto.js';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { CadastroDto } from '../auth/DTOs/cadastroDto.js';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
-import { SupabaseService } from '../supabase/supabase.service.js';
 import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
+import { LoginDto } from '../auth/DTOs/LoginDto.js';
+import { CRUDInterface } from '../database/crud.interface.js';
+import { SupabaseService } from '../supabase/supabase.service.js';
+import type { UpdateMetasPacienteDto } from './dto/update-metas-paciente.dto.js';
+import { Usuario } from './entities/usuario.entity.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
@@ -248,5 +249,75 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         data: m.data_medicao,     
         peso: Number(m.peso_kg),
       }));
+  }
+
+  async validarVinculoPacienteNutricionista( uuidPaciente: string, uuidNutricionista: string ): Promise<void> {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .select('uuid, uuid_nutricionista')
+      .eq('uuid', uuidPaciente)
+      .maybeSingle(); // com isso o supabase retorna null
+
+    if (error) {
+      console.error('Erro ao verificar vínculo do paciente:', error);
+      throw error;
+    }
+
+    if (!data) {
+      throw new NotFoundException('Paciente não encontrado.');
+    }
+
+    if (data.uuid_nutricionista !== uuidNutricionista) {
+      throw new ForbiddenException(
+        'Você não tem permissão para alterar dados deste paciente.',
+      );
+    }
+  }
+
+  async atualizarMetasPaciente( uuidPaciente: string, uuidNutricionista: string, dto: UpdateMetasPacienteDto ) {
+    // 1. Garante que o paciente existe e pertence ao nutricionista
+    await this.validarVinculoPacienteNutricionista(
+      uuidPaciente,
+      uuidNutricionista,
+    );
+
+    // 2. Mapeia apenas os campos enviados no DTO
+    // (Ajuste os nomes das propriedades do `dto` caso tenham outro nome no seu arquivo)
+    const dadosAtualizacao: Record<string, number> = {};
+
+    if (dto.caloriaMeta !== undefined) {
+      dadosAtualizacao.meta_calorias = dto.caloriaMeta;
+    }
+    if (dto.carboMeta !== undefined) {
+      dadosAtualizacao.meta_carboidrato = dto.carboMeta;
+    }
+    if (dto.proteinaMeta !== undefined) {
+      dadosAtualizacao.meta_proteina = dto.proteinaMeta;
+    }
+    if (dto.gorduraMeta !== undefined) {
+      dadosAtualizacao.meta_gordura = dto.gorduraMeta;
+    }
+    if (dto.hidratacaoMeta !== undefined) {
+      dadosAtualizacao.meta_hidratacao = dto.hidratacaoMeta;
+    }
+
+    // 3. Executa o update apenas se houver algum campo enviado
+    if (Object.keys(dadosAtualizacao).length > 0) {
+      const { error } = await this.supabaseService
+        .getClient()
+        .from('paciente')
+        .update(dadosAtualizacao)
+        .eq('uuid', uuidPaciente)
+        .eq('uuid_nutricionista', uuidNutricionista);
+
+      if (error) {
+        console.error('Erro ao atualizar metas do paciente:', error);
+        throw error;
+      }
+    }
+
+    // 4. Retorna o objeto atualizado padronizado
+    return this.buscarMetasPaciente(uuidPaciente);
   }
 }
