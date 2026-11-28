@@ -420,7 +420,7 @@ export function LayoutBase() {
                           router.push({
                             pathname: "/nutricionista/planoAlimentar",
                             params: {
-                              uuidPaciente: paciente.idPct,
+                              pacienteId: paciente.idPct,
                               nome: paciente.nome,
                               objetivo: paciente.objetivo,
                             },
