@@ -28,6 +28,8 @@ function obterSegundaFeira(data: Date): Date {
 
 export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: GradeCalendarioProps) {
   const [segundaFeira, setSegundaFeira] = useState(() => obterSegundaFeira(new Date()));
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
 
   const dias = nomesDias.map((nome, coluna) => {
     const data = new Date(segundaFeira);
@@ -111,9 +113,11 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
             style={[styles.todayButton, webPointer]}
             onPress={() => setSegundaFeira(obterSegundaFeira(new Date()))}
             accessibilityRole="button"
-            accessibilityLabel="Ir para a semana atual"
+            accessibilityLabel={`Ir para hoje, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}`}
           >
-            <Text style={styles.todayButtonText}>Hoje</Text>
+            <Text style={styles.todayButtonText}>
+              Hoje · {hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.navigationButton, webPointer]}
@@ -136,12 +140,17 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
 
       <View style={styles.daysHeader}>
         <View style={styles.timeLabelSpace}><Text style={styles.gmtText}>GMT-3</Text></View>
-        {dias.map(({ nome, data }) => (
-          <View key={nome} style={styles.dayColumnHeader}>
-            <Text style={styles.dayName}>{nome}</Text>
-            <Text style={styles.dayDate}>{data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</Text>
+        {dias.map(({ nome, data }) => {
+          const ehHoje = data.getTime() === hoje.getTime();
+          return (
+          <View key={nome} style={[styles.dayColumnHeader, ehHoje && styles.todayColumnHeader]}>
+            <Text style={[styles.dayName, ehHoje && styles.todayText]}>{nome}</Text>
+            <Text style={[styles.dayDate, ehHoje && styles.todayText]}>
+              {data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+            </Text>
           </View>
-        ))}
+          );
+        })}
       </View>
 
       <ScrollView style={styles.calendarScroll} showsVerticalScrollIndicator={false}>
@@ -181,8 +190,10 @@ const styles = StyleSheet.create({
   navigationButton: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#d1d5db', backgroundColor: 'white' },
   daysHeader: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#f3f4f6', paddingVertical: 15 },
   dayColumnHeader: { flex: 1, alignItems: 'center', borderLeftWidth: 1, borderLeftColor: '#f9fafb' },
+  todayColumnHeader: { backgroundColor: '#ecfdf5', borderRadius: 6 },
   dayName: { fontWeight: '600', color: '#1f2937', fontSize: 14 },
   dayDate: { fontSize: 12, color: '#9ca3af', marginTop: 2 },
+  todayText: { color: '#059669' },
   gmtText: { fontSize: 12, color: '#9ca3af', fontWeight: '600' },
   calendarScroll: { flex: 1 },
   gridBody: { position: 'relative', height: 800 },
