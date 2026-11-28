@@ -112,7 +112,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: jwtConstants.secret,
-      expiresIn: '7d',
+      expiresIn: '600s',
     });
 
     // Gera o Refresh Token com a chave de refresh e validade de 7 dias
@@ -139,7 +139,7 @@ export class AuthService {
 
     this.usuarioBuilder.iniciar(userData);
     await this.usuarioBuilder.buildNutricionista();
-    // await this.usuarioBuilder.buildPaciente();
+    await this.usuarioBuilder.buildPaciente();
 
     const utilizadorSessao = this.usuarioBuilder.getUsuario();
     utilizadorSessao.senha_hash = ''; // Remove a senha
@@ -158,7 +158,10 @@ export class AuthService {
       delete payload.exp;
 
       // Gera novos tokens
-      const novoAccessToken = await this.jwtService.signAsync(payload);
+      const novoAccessToken = await this.jwtService.signAsync(payload, {
+        secret: jwtConstants.secret,
+        expiresIn: '600s',
+      });
       const novoRefreshToken = await this.jwtService.signAsync(payload, {
         secret: jwtConstants.refreshSecret,
         expiresIn: '7d',

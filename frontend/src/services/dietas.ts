@@ -1,8 +1,7 @@
 import type { ConfiguracaoDieta } from "@/types/planoAlimentar";
 import { converterPlanoParaApi } from "@/utils/converterPlanoParaApi";
 import { fetchAutenticado } from "@/services/autenticacao";
-
-const API_URL = "http://localhost:3000";
+import { API_URL } from "@/config/api";
 
 export async function salvarDieta(
   plano: ConfiguracaoDieta,

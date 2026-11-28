@@ -7,7 +7,7 @@ import {
 } from "@/components/web/planoAlimentar/MealBank";
 import { PageHeader } from "@/components/web/planoAlimentar/PageHeader";
 import React, { useRef, useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -20,7 +20,13 @@ type Alimentoref = {
   gordura: number;
 };
 //--------------------------------------------------PÁGINA CONSTRUTOR DE REFEIÇÕES(NUTRICIONISTA)---------------------------------------------------------------------
-export function PlanoAlimentar() {
+type Props = {
+  pacienteId: string;
+  nome: string;
+  objetivo: string;
+};
+
+export function PlanoAlimentar({ pacienteId, nome, objetivo }: Props) {
   //Ref permite acessar alguma coisa diretamente
   //Essa ref terá acesso a essa função de adicionar
   const mealBankRef = useRef<MealBankRef>(null);
@@ -46,12 +52,18 @@ export function PlanoAlimentar() {
     carbObj: 200,
     gorObj: 60,
   };
+
   return (
     <>
-      <PageHeader nome="Mariana de Souza Oliveira" objetivo="Hipertrofia" />
+      <PageHeader nome={nome} objetivo={objetivo} />
       <View style={styles.meu_container}>
         <FoodBank adicionarAlimento={adicionarAlimento} />
-        <MealBank ref={mealBankRef} onTotalDiario={setTotalDiario} />
+        <MealBank
+          key={pacienteId}
+          ref={mealBankRef}
+          pacienteId={pacienteId}
+          onTotalDiario={setTotalDiario}
+        />
       </View>
       <BottomBar
         infoObj={objetivoTeste}
