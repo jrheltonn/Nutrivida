@@ -22,6 +22,8 @@ export class UpdateMetasPacienteDto {
     @Min(0)
     gorduraMeta?: number
 
-    
+    @Optional()
+    @IsNumber()
+    @Min(0)
     hidratacaoMeta?: number
 }
