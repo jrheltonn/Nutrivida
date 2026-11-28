@@ -20,40 +20,19 @@ import { Ionicons } from "@expo/vector-icons";
 //npx expo install expo-linear-gradient
 
 export default function LoginMobile() {
-  const { login } = useAuth();
+  const { login, erroAutenticacao } = useAuth();
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [scale] = useState(() => new Animated.Value(1));
-  let primeiroAcesso = false;
-
   const [erro, setErro] = useState("");
 
   const fazerLogin = async () => {
-    if (email === "admin" && senha === "admin") {
-      router.replace("/paciente/home" as any);
-      return;
-    }
-
-    // emulando o consumo do booleano de primeiro acesso que vai vir do backend
-    if (email === "novo" && senha === "novo") {
-      primeiroAcesso = true;
-      if (primeiroAcesso == true) {
-        router.replace("/paciente/primeiroAcesso");
-      } else {
-        router.replace("/paciente/home");
-      }
-      return;
-    }
-
+    setErro("");
     try {
       await login({ email, senha });
-      if (primeiroAcesso == true) {
-        router.replace("/paciente/primeiroAcesso");
-      } else {
-        router.replace("/paciente/home");
-      }
+      router.replace("/paciente/home");
     } catch (e: any) {
       setErro(
         e instanceof TypeError
@@ -169,6 +148,11 @@ export default function LoginMobile() {
             </LinearGradient>
           </Animated.View>
         </Pressable>
+        {(erro || erroAutenticacao) && (
+          <Text accessibilityRole="alert" style={{ color: "#b91c1c" }}>
+            {erro || erroAutenticacao}
+          </Text>
+        )}
       </ScrollView>
     </View>
   );
