@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from "react-native";
 
-type Tab = "Diário e Evolução" | "Anotações Privadas" | "Documentos";
+type Tab = "Diário e Evolução" | "Gastos Energéticos" | "Metas Nutricionais" | "Anotações Privadas" | "Documentos";
 
 type NavProntuarioProps = {
     activeTab: Tab;
@@ -13,6 +13,8 @@ export function NavProntuario({
 }: NavProntuarioProps) {
     const tabs: Tab[] = [
         "Diário e Evolução",
+        "Gastos Energéticos",
+        "Metas Nutricionais",
         "Anotações Privadas",
         "Documentos"
     ];
