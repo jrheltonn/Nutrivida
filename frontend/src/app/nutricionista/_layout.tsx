@@ -1,18 +1,13 @@
-import { Slot, usePathname } from "expo-router";
+import { Slot, router, usePathname } from "expo-router";
+import React, { useEffect } from "react";
 import { View, StyleSheet } from "react-native";
 import { Navbar } from "@/components/web/Navbar";
+import { useAuth } from "@/context/AuthContext";
 
-type PaginaAtiva =
-  | "dashboard"
-  | "calendar"
-  | "dieta"
-  | "mensagem"
-  | "config"
-  | "logout";
+type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
 
 function getPaginaAtiva(pathname: string): PaginaAtiva {
   if (pathname.includes("/nutricionista/gradeCalendario")) return "calendar";
-  if (pathname.includes("/nutricionista/planoAlimentar")) return "dieta";
   if (pathname.includes("/nutricionista/layoutbase")) return "dashboard";
   return "dashboard";
 }
@@ -20,13 +15,25 @@ function getPaginaAtiva(pathname: string): PaginaAtiva {
 export default function NutricionistaLayout() {
   const pathname = usePathname();
   const paginaAtiva = getPaginaAtiva(pathname);
+  const { carregando, token, perfis } = useAuth();
   const isPublicRoute = [
     "/nutricionista/cadastro",
     "/nutricionista/loginweb",
   ].includes(pathname.toLowerCase());
+  const autenticado = Boolean(token && perfis.includes("nutricionista"));
+
+  useEffect(() => {
+    if (!carregando && !isPublicRoute && !autenticado) {
+      router.replace("/nutricionista/LoginWeb");
+    }
+  }, [autenticado, carregando, isPublicRoute]);
 
   if (isPublicRoute) {
     return <Slot />;
+  }
+
+  if (carregando || !autenticado) {
+    return null;
   }
 
   return (

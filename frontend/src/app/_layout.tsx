@@ -42,23 +42,10 @@ export default function RootLayout() {
   }
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
-        <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="paciente/BuscaDeAlimentos"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="paciente/EsqueceuSenha"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="paciente/mensagens"
-          options={{ headerShown: false }}
-        />
+      <Stack>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="nutricionista" options={{ headerShown: false }} />
+        <Stack.Screen name="paciente" options={{ headerShown: false }} />
       </Stack>
     </AuthProvider>
   );

@@ -3,14 +3,17 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
   loginNutricionista as autenticarNutricionista,
   loginPaciente as autenticarPaciente,
   obterToken,
+  registrarExpiracaoSessao,
   removerToken,
   salvarToken,
+  validarSessao,
   type LoginCredentials,
   type LoginResponse,
   type UsuarioSessao,
@@ -23,7 +26,9 @@ interface AuthContextValue {
   sessao: LoginResponse | null;
   usuario: UsuarioSessao | null;
   tipoUsuario: TipoUsuario | null;
+  perfis: TipoUsuario[];
   carregando: boolean;
+  erroAutenticacao: string | null;
   login: (
     credentials: LoginCredentials,
     tipo?: TipoUsuario,
@@ -36,34 +41,111 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [sessao, setSessao] = useState<LoginResponse | null>(null);
+  const [usuario, setUsuario] = useState<UsuarioSessao | null>(null);
+  const [perfis, setPerfis] = useState<TipoUsuario[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [erroAutenticacao, setErroAutenticacao] = useState<string | null>(null);
+  const authRevision = useRef(0);
 
   useEffect(() => {
-    obterToken()
-      .then(setToken)
-      .finally(() => setCarregando(false));
+    let ativo = true;
+    const revision = authRevision.current;
+
+    async function restaurarSessao() {
+      try {
+        const tokenSalvo = await obterToken();
+        if (!ativo || !tokenSalvo) return;
+
+        const usuarioValidado = await validarSessao(tokenSalvo);
+        if (!ativo || revision !== authRevision.current) return;
+        if (!usuarioValidado) {
+          if ((await obterToken()) === tokenSalvo) {
+            await removerToken();
+          }
+          return;
+        }
+
+        const perfisValidados = [
+          usuarioValidado.perfilPaciente ? "paciente" : null,
+          usuarioValidado.perfilNutricionista ? "nutricionista" : null,
+        ].filter((perfil): perfil is TipoUsuario => perfil !== null);
+        if (perfisValidados.length === 0) {
+          await removerToken();
+          return;
+        }
+
+        setToken(tokenSalvo);
+        setUsuario(usuarioValidado);
+        setPerfis(perfisValidados);
+      } catch (error) {
+        if (ativo && revision === authRevision.current) {
+          setErroAutenticacao(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível validar a sessão.",
+          );
+        }
+      } finally {
+        if (ativo) setCarregando(false);
+      }
+    }
+
+    void restaurarSessao();
+    return () => {
+      ativo = false;
+    };
   }, []);
+
+  useEffect(
+    () =>
+      registrarExpiracaoSessao(() => {
+        authRevision.current += 1;
+        setToken(null);
+        setSessao(null);
+        setUsuario(null);
+        setPerfis([]);
+        setErroAutenticacao("Sessão expirada. Faça login novamente.");
+      }),
+    [],
+  );
 
   const login = async (
     credentials: LoginCredentials,
     tipo: TipoUsuario = "paciente",
   ) => {
+    authRevision.current += 1;
+    setErroAutenticacao(null);
     const resposta =
       tipo === "nutricionista"
         ? await autenticarNutricionista(credentials)
         : await autenticarPaciente(credentials);
 
+    const perfisRecebidos = [
+      resposta.user.perfilPaciente ? "paciente" : null,
+      resposta.user.perfilNutricionista ? "nutricionista" : null,
+    ].filter((perfil): perfil is TipoUsuario => perfil !== null);
+
+    if (!perfisRecebidos.includes(tipo)) {
+      throw new Error("Esta conta não tem acesso a este tipo de perfil.");
+    }
+
     const { acess_token: tokenRecebido } = resposta;
     await salvarToken(tokenRecebido);
     setToken(tokenRecebido);
     setSessao(resposta);
+    setUsuario(resposta.user);
+    setPerfis(perfisRecebidos);
     return resposta;
   };
 
   const logout = async () => {
-    await removerToken();
+    authRevision.current += 1;
     setToken(null);
     setSessao(null);
+    setUsuario(null);
+    setPerfis([]);
+    setErroAutenticacao(null);
+    await removerToken();
   };
 
   return (
@@ -71,13 +153,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         token,
         sessao,
-        usuario: sessao?.user ?? null,
-        tipoUsuario: sessao?.user.perfilNutricionista
+        usuario,
+        tipoUsuario: perfis.includes("nutricionista")
           ? "nutricionista"
-          : sessao
+          : perfis.includes("paciente")
             ? "paciente"
             : null,
+        perfis,
         carregando,
+        erroAutenticacao,
         login,
         logout,
       }}

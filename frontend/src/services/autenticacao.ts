@@ -3,6 +3,18 @@ import { Platform } from "react-native";
 import { API_URL } from "@/config/api";
 
 const TOKEN_KEY = "nutrivida_access_token";
+let aoExpirarSessao: (() => void) | null = null;
+
+export function registrarExpiracaoSessao(
+  callback: () => void,
+): () => void {
+  aoExpirarSessao = callback;
+  return () => {
+    if (aoExpirarSessao === callback) {
+      aoExpirarSessao = null;
+    }
+  };
+}
 
 export interface LoginCredentials {
   email: string;
@@ -29,6 +41,40 @@ export interface LoginResponse {
   refresh_token: string;
   user: UsuarioSessao;
   message: string;
+}
+
+export async function validarSessao(
+  token: string,
+): Promise<UsuarioSessao | null> {
+  const response = await fetch(`${API_URL}/auth/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Não foi possível validar a sessão (HTTP ${response.status}).`,
+    );
+  }
+
+  const usuario: unknown = await response.json();
+  if (
+    typeof usuario !== "object" ||
+    usuario === null ||
+    !("uuid" in usuario) ||
+    typeof usuario.uuid !== "string" ||
+    !("email" in usuario) ||
+    typeof usuario.email !== "string"
+  ) {
+    throw new Error("Resposta inválida ao validar a sessão.");
+  }
+
+  return usuario as UsuarioSessao;
 }
 
 export async function salvarToken(token: string): Promise<void> {
@@ -107,12 +153,18 @@ export async function fetchAutenticado(
 
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    throw new Error("Sessão não encontrada. Faça login novamente.");
   }
 
   const response = await fetch(url, { ...options, headers });
 
-  if (response.status === 401) {
-    await removerToken();
+  if (response.status === 401 || response.status === 403) {
+    try {
+      await removerToken();
+    } finally {
+      aoExpirarSessao?.();
+    }
     throw new Error("Não autorizado. Faça login novamente.");
   }
 
