@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Select from "react-select";
 import { API_URL } from "@/config/api";
-import { obterToken } from "@/services/autenticacao";
+import { fetchAutenticado } from "@/services/autenticacao";
 import { styles, selectStyles } from "./CadastroPaciente.styles";
 
 const restricoes = [
@@ -145,13 +145,10 @@ export default function CadastroPaciente() {
 
     setEnviando(true);
     try {
-      const token = await obterToken();
-
-      const resp = await fetch(`${API_URL}/auth/signup/paciente`, {
+      const resp = await fetchAutenticado(`${API_URL}/auth/signup/paciente`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           nome: nome.trim(),

@@ -63,6 +63,7 @@ type infoPlano = {
 // Lista vazia com referência estável
 const LISTA_VAZIA: Substituto[] = [];
 
+const CHAVE_RASCUNHO = "rascunho_plano_alimentar";
 function carregarRascunho(pacienteId: string): ConfiguracaoDieta {
   const planoVazio: ConfiguracaoDieta = {
     paciente_id: 1,
@@ -75,7 +76,7 @@ function carregarRascunho(pacienteId: string): ConfiguracaoDieta {
   try {
     // Procura o rascunho armazenado
     const rascunhoSalvo = localStorage.getItem(
-      `rascunho_plano_alimentar_${pacienteId}`,
+      `${CHAVE_RASCUNHO}_${pacienteId}`,
     );
     // Se não existir, retorna um plano vazio
     if (!rascunhoSalvo) return planoVazio;
@@ -96,8 +97,11 @@ function carregarRascunho(pacienteId: string): ConfiguracaoDieta {
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
 export const MealBank = forwardRef<
   MealBankRef,
-  { onTotalDiario: (total: infoPlano) => void; pacienteId: string }
->(({ onTotalDiario, pacienteId }, ref) => {
+  {
+    pacienteId: string;
+    onTotalDiario: (total: infoPlano) => void;
+  }
+>(({ pacienteId, onTotalDiario }, ref) => {
   //Alimento que vou substituir
   const [alimentoSelecionado, setAlimentoSelecionado] =
     useState<Alimentoref | null>(null);
@@ -302,8 +306,9 @@ export const MealBank = forwardRef<
     setRefeicaoSubstituicao(null);
   }
   // Armazena todas as combinações de dietas
-  const [planoSemanal, setPlanoSemanal] =
-    useState<ConfiguracaoDieta>(() => carregarRascunho(pacienteId));
+  const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>(() =>
+    carregarRascunho(pacienteId),
+  );
 
   // Aplica a dieta atual aos dias selecionados
   function aplicarAosDiasSelecionados() {
@@ -534,7 +539,7 @@ export const MealBank = forwardRef<
 
     try {
       localStorage.setItem(
-        `rascunho_plano_alimentar_${pacienteId}`,
+        `${CHAVE_RASCUNHO}_${pacienteId}`,
         JSON.stringify(planoSemanal),
       );
     } catch (error) {

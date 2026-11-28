@@ -1,14 +1,14 @@
-import React, { useRef, useState } from "react";
-import { Animated, Image, Pressable, Text, TextInput, View, Alert } from "react-native";
+import React, { useState } from "react";
+import { Animated, Image, Pressable, Text, TextInput, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginWeb.styles";
 import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginWeb() {
-  const { login } = useAuth();
-  const loginScale = useRef(new Animated.Value(1)).current;
-  const registerScale = useRef(new Animated.Value(1)).current;
+  const { login, erroAutenticacao } = useAuth();
+  const [loginScale] = useState(() => new Animated.Value(1));
+  const [registerScale] = useState(() => new Animated.Value(1));
 
   // Estados para guardar os dados digitados
   const [email, setEmail] = useState("");
@@ -97,9 +97,9 @@ export default function LoginWeb() {
 
 
 
-            {erro !== "" && (
+            {(erro || erroAutenticacao) && (
               <Text style={styles.errorText} accessibilityRole="alert"> 
-                {erro}
+                {erro || erroAutenticacao}
               </Text> 
             )}   
 
