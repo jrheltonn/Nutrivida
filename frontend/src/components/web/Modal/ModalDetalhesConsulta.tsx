@@ -9,6 +9,9 @@ export interface Consulta {
   paciente: string;
   horario: string;
   data: string;
+  dataIso?: string;
+  horarioInicio?: string;
+  horarioFim?: string;
   tipo: string;
   observacoes?: string;
   topOffset: number;
@@ -22,9 +25,10 @@ interface ModalDetalhesConsultaProps {
   visible: boolean;
   onClose: () => void;
   consulta: Consulta | null;
+  onEditar?: (consulta: Consulta) => void;
 }
 
-export default function ModalDetalhesConsulta({ visible, onClose, consulta }: ModalDetalhesConsultaProps) {
+export default function ModalDetalhesConsulta({ visible, onClose, consulta, onEditar }: ModalDetalhesConsultaProps) {
   if (!consulta) return null;
 
   return (
@@ -98,7 +102,10 @@ export default function ModalDetalhesConsulta({ visible, onClose, consulta }: Mo
               <Text style={styles.cancelButtonText}>Fechar</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.editButton, webPointer]} onPress={onClose}>
+            <TouchableOpacity
+              style={[styles.editButton, webPointer]}
+              onPress={() => consulta && onEditar?.(consulta)}
+            >
               <Feather name="edit-2" size={14} color="white" />
               <Text style={styles.editButtonText}>Editar Consulta</Text>
             </TouchableOpacity>

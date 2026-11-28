@@ -22,6 +22,11 @@ const DatePickerCompativel = ReactDatePicker as unknown as React.ComponentType<D
 interface ModalNovaConsultaProps {
   visible: boolean;
   onClose: () => void;
+  consultaInicial?: {
+    paciente: string;
+    dataIso?: string;
+    horarioInicio?: string;
+  } | null;
   onSalvar: (dados: {
     paciente: string;
     data: string;
@@ -30,12 +35,21 @@ interface ModalNovaConsultaProps {
   }) => Promise<void>;
 }
 
-export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalNovaConsultaProps) {
-  const [nome, setNome] = useState('');
-  const [data, setData] = useState<Date | null>(null);
+export default function ModalNovaConsulta({ visible, onClose, consultaInicial, onSalvar }: ModalNovaConsultaProps) {
+  const [nome, setNome] = useState(() => consultaInicial?.paciente ?? '');
+  const [data, setData] = useState<Date | null>(() => {
+    if (!consultaInicial?.dataIso) return null;
+    const [ano, mes, dia] = consultaInicial.dataIso.split('-').map(Number);
+    return new Date(ano, mes - 1, dia);
+  });
   const [horario, setHorario] = useState<Date | null>(() => {
     const horarioInicial = new Date();
-    horarioInicial.setHours(9, 0, 0, 0);
+    if (consultaInicial?.horarioInicio) {
+      const [hora, minuto] = consultaInicial.horarioInicio.split(':').map(Number);
+      horarioInicial.setHours(hora, minuto, 0, 0);
+    } else {
+      horarioInicial.setHours(9, 0, 0, 0);
+    }
     return horarioInicial;
   });
   const [salvando, setSalvando] = useState(false);
@@ -86,7 +100,9 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
         <View style={styles.modalCard}>
           {/* Cabeçalho */}
           <View style={styles.header}>
-            <Text style={styles.title}>Agendar Nova Consulta</Text>
+            <Text style={styles.title}>
+              {consultaInicial ? 'Editar Consulta' : 'Agendar Nova Consulta'}
+            </Text>
             <TouchableOpacity onPress={onClose} style={webPointer}>
               <Feather name="x" size={20} color="#6b7280" />
             </TouchableOpacity>
@@ -101,10 +117,11 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Nome Completo do Paciente *</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, consultaInicial && styles.inputDisabled]}
                 placeholder="Ex: Maria Silva"
                 value={nome}
                 onChangeText={setNome}
+                editable={!consultaInicial}
               />
             </View>
 
@@ -165,7 +182,9 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
               onPress={handleSalvar}
               disabled={salvando}
             >
-              <Text style={styles.saveText}>{salvando ? 'Salvando...' : 'Salvar Consulta'}</Text>
+              <Text style={styles.saveText}>
+                {salvando ? 'Salvando...' : consultaInicial ? 'Salvar Alterações' : 'Salvar Consulta'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -247,6 +266,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#1f2937',
     backgroundColor: '#f9fafb',
+  },
+  inputDisabled: {
+    color: '#6b7280',
   },
   textArea: {
     minHeight: 70,

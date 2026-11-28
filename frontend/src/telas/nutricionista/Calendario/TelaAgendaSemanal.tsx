@@ -62,6 +62,8 @@ export default function TelaAgendaSemanal() {
   const [isModalNovaVisible, setModalNovaVisible] = useState<boolean>(false);
   const [consultaSelecionada, setConsultaSelecionada] =
     useState<Consulta | null>(null);
+  const [consultaEditada, setConsultaEditada] =
+    useState<Consulta | null>(null);
   const [consultas, setConsultas] = useState<ConsultaApi[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -194,6 +196,40 @@ export default function TelaAgendaSemanal() {
     setErro(null);
   };
 
+  const atualizarConsulta = async (dados: DadosNovaConsulta) => {
+    if (!consultaEditada) return;
+
+    const response = await fetchAutenticado(`${API_CONSULTAS}/${consultaEditada.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        data_consulta: dados.data,
+        horario_inicio: dados.horarioInicio,
+        horario_fim: dados.horarioFim,
+        local: "Presencial",
+      }),
+    });
+
+    if (!response.ok)
+      throw new Error(
+        await mensagemErro(response, "Não foi possível atualizar a consulta."),
+      );
+
+    const consultaAtualizada = (await response.json()) as ConsultaBackend;
+    setConsultas((consultasAtuais) =>
+      consultasAtuais.map((consulta) =>
+        consulta.id === consultaEditada.id
+          ? {
+              ...consulta,
+              data: `${consultaAtualizada.data_consulta}T${consultaAtualizada.horario_inicio}`,
+            }
+          : consulta,
+      ),
+    );
+    setConsultaEditada(null);
+    setErro(null);
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.mainContent}>
@@ -232,11 +268,31 @@ export default function TelaAgendaSemanal() {
         onSalvar={salvarConsulta}
       />
 
+      <ModalNovaConsulta
+        key={`editar-${consultaEditada?.id ?? 'fechado'}`}
+        visible={!!consultaEditada}
+        consultaInicial={
+          consultaEditada
+            ? {
+                paciente: consultaEditada.paciente,
+                dataIso: consultaEditada.dataIso,
+                horarioInicio: consultaEditada.horarioInicio,
+              }
+            : null
+        }
+        onClose={() => setConsultaEditada(null)}
+        onSalvar={atualizarConsulta}
+      />
+
       {/* Modal para ver os detalhes da consulta existente */}
       <ModalDetalhesConsulta
         visible={!!consultaSelecionada}
         consulta={consultaSelecionada}
         onClose={() => setConsultaSelecionada(null)}
+        onEditar={(consulta) => {
+          setConsultaSelecionada(null);
+          setConsultaEditada(consulta);
+        }}
       />
     </View>
   );
