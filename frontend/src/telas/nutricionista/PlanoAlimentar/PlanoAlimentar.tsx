@@ -31,14 +31,21 @@ export function PlanoAlimentar() {
   //Ref permite acessar alguma coisa diretamente
   //Essa ref terá acesso a essa função de adicionar
   const mealBankRef = useRef<MealBankRef>(null);
+  const [salvando, setSalvando] = useState(false);
 
   function adicionarAlimento(alimento: Alimentoref) {
     //Conecta a referencia, vê se não é null e executa a função
     mealBankRef.current?.adicionarAlimento(alimento);
   }
   //Passa a função de salvar plano alimentar para o componente BottomBar, que será chamado quando o botão for pressionado
-  function salvarPlano() {
-    mealBankRef.current?.salvarPlanoAlimentar();
+  async function salvarPlano() {
+    if (salvando || !mealBankRef.current) return;
+    setSalvando(true);
+    try {
+      await mealBankRef.current.salvarPlanoAlimentar();
+    } finally {
+      setSalvando(false);
+    }
   }
   const [totalDiario, setTotalDiario] = useState({
     kcal: 0,
@@ -79,6 +86,7 @@ export function PlanoAlimentar() {
           gorPlano: totalDiario.gordura,
         }}
         onSalvar={salvarPlano}
+        salvando={salvando}
       />
     </>
   );

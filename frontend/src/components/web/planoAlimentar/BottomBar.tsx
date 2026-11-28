@@ -1,5 +1,11 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import React from "react";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Feather from "@expo/vector-icons/Feather";
@@ -23,10 +29,12 @@ export function BottomBar({
   infoPlano,
   infoObj,
   onSalvar,
+  salvando = false,
 }: {
   infoPlano: infoPlano;
   infoObj: infoObj;
   onSalvar: () => void;
+  salvando?: boolean;
 }) {
   return (
     <View style={styles.container}>
@@ -99,9 +107,19 @@ export function BottomBar({
           </View>
         </View>
       </View>
-      <Pressable style={styles.botao} onPress={onSalvar}>
-        <Feather name="check" size={18} color="white" />
-        <Text style={styles.text_botao}>Salvar Plano Alimentar</Text>
+      <Pressable
+        style={[styles.botao, salvando && { opacity: 0.7 }]}
+        onPress={onSalvar}
+        disabled={salvando}
+      >
+        {salvando ? (
+          <ActivityIndicator size="small" color="#FFFFFF" />
+        ) : (
+          <Feather name="check" size={18} color="white" />
+        )}
+        <Text style={styles.text_botao}>
+          {salvando ? "Salvando..." : "Salvar Plano Alimentar"}
+        </Text>
       </Pressable>
     </View>
   );

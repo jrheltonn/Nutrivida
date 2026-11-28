@@ -2,17 +2,10 @@ import { Slot, usePathname } from "expo-router";
 import { View, StyleSheet } from "react-native";
 import { Navbar } from "@/components/web/Navbar";
 
-type PaginaAtiva =
-  | "dashboard"
-  | "calendar"
-  | "dieta"
-  | "mensagem"
-  | "config"
-  | "logout";
+type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
 
 function getPaginaAtiva(pathname: string): PaginaAtiva {
   if (pathname.includes("/nutricionista/gradeCalendario")) return "calendar";
-  if (pathname.includes("/nutricionista/planoAlimentar")) return "dieta";
   if (pathname.includes("/nutricionista/layoutbase")) return "dashboard";
   return "dashboard";
 }
