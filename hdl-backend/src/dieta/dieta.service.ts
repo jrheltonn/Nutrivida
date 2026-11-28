@@ -64,7 +64,27 @@ export class DietaService {
                                                         id,
                                                         refeicao_id,
                                                         alimento_id,
-                                                        quantidade
+                                                        quantidade,
+                                                        alimento:alimento (
+                                                                id_alimento,
+                                                                descricao,
+                                                                energia_kcal,
+                                                                proteina_g,
+                                                                carboidratos_g,
+                                                                lipidios_g
+                                                        ),
+                                                        substitutos:substituto_refeicao (
+                                                                alimento_id,
+                                                                quantidade,
+                                                                alimento:alimento (
+                                                                        id_alimento,
+                                                                        descricao,
+                                                                        energia_kcal,
+                                                                        proteina_g,
+                                                                        carboidratos_g,
+                                                                        lipidios_g
+                                                                )
+                                                        )
                                                 )
                                         )
                                 )
@@ -111,7 +131,27 @@ export class DietaService {
                                                         id,
                                                         refeicao_id,
                                                         alimento_id,
-                                                        quantidade
+                                                        quantidade,
+                                                        alimento:alimento (
+                                                                id_alimento,
+                                                                descricao,
+                                                                energia_kcal,
+                                                                proteina_g,
+                                                                carboidratos_g,
+                                                                lipidios_g
+                                                        ),
+                                                        substitutos:substituto_refeicao (
+                                                                alimento_id,
+                                                                quantidade,
+                                                                alimento:alimento (
+                                                                        id_alimento,
+                                                                        descricao,
+                                                                        energia_kcal,
+                                                                        proteina_g,
+                                                                        carboidratos_g,
+                                                                        lipidios_g
+                                                                )
+                                                        )
                                                 )
                                         )
                                 )

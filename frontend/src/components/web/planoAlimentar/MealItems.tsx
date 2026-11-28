@@ -1,6 +1,6 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -40,11 +40,13 @@ export function MealItems({
   const [quantidadeConfirmada, setQuantidadeConfirmada] = useState(
     alimento.quantidade,
   );
-  useEffect(() => {
-    setQuantidade(alimento.quantidade > 0 ? String(alimento.quantidade) : "");
 
-    setQuantidadeConfirmada(alimento.quantidade);
-  }, [alimento.quantidade]);
+  function atualizarTextoQuantidade(valor: string) {
+    setQuantidade(valor);
+    const gramas = Number(valor.replace(",", ".")) || 0;
+    setQuantidadeConfirmada(gramas);
+    atualizarQuantidade(alimento.id, gramas);
+  }
   //Função para alterar os detalhes nutricionais de acordo com as grams
   function alteraInfo(quantidade: number, info: number) {
     return ((info * quantidade) / 100).toFixed(1);
@@ -77,14 +79,9 @@ export function MealItems({
             <TextInput
               style={styles.input}
               value={quantidade}
-              onChangeText={setQuantidade}
+              onChangeText={atualizarTextoQuantidade}
               keyboardType="decimal-pad"
               maxLength={5}
-              onBlur={() => {
-                const gramas = Number(quantidade.replace(",", ".")) || 0;
-                setQuantidadeConfirmada(gramas);
-                atualizarQuantidade(alimento.id, gramas);
-              }}
             />
             <Text style={styles.unidade}>g</Text>
           </View>
