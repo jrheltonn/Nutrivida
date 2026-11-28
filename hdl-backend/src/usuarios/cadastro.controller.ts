@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
 
 import { AuthGuard } from '../auth/auth.guard.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -56,18 +56,15 @@ export class CadastroController {
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('nutricionista')
   @Get('pacientes/:uuid/metas')
-  async buscarMetasPaciente(@Param('uuid') uuid: string, @Req() req: {user: UsuarioAutenticado }){
-    await this.crudUsuario.validarVinculoPacienteNutricionista(
-      uuid,
-      req.user.id,
-    );
+  async buscarMetasPaciente(@Param('uuid', ParseUUIDPipe) uuid: string, @Req() req: {user: UsuarioAutenticado }){
+    await this.crudUsuario.validarVinculoPacienteNutricionista(uuid, req.user.id);
     return this.crudUsuario.buscarMetasPaciente(uuid);
   }
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('nutricionista')
   @Patch('pacientes/:uuid/metas')
-  async atualizarMetasPaciente(@Param('uuid') uuid: string, @Req() req: { user: UsuarioAutenticado }, @Body() dto: UpdateMetasPacienteDto ) {
+  async atualizarMetasPaciente(@Param('uuid', ParseUUIDPipe) uuid: string, @Req() req: { user: UsuarioAutenticado }, @Body() dto: UpdateMetasPacienteDto ) {
     return this.crudUsuario.atualizarMetasPaciente(uuid, req.user.id, dto);
   }
 

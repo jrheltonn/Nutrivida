@@ -21,9 +21,12 @@ export class UpdateMetasPacienteDto {
     @IsNumber()
     @Min(0)
     gorduraMeta?: number
-
-    @Optional()
-    @IsNumber()
-    @Min(0)
-    hidratacaoMeta?: number
+    
+    @IsOptional()
+    @IsNumber({}, { message: 'A meta de hidratação deve ser um número em litros.' })
+    @Min(0, { message: 'A meta de hidratação não pode ser negativa.' })
+    @Max(99.999, {
+        message: 'A meta de hidratação deve ser informada em litros (máximo 99.999 L).',
+    })
+    hidratacaoMeta?: number;
 }

@@ -276,14 +276,12 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
   }
 
   async atualizarMetasPaciente( uuidPaciente: string, uuidNutricionista: string, dto: UpdateMetasPacienteDto ) {
-    // 1. Garante que o paciente existe e pertence ao nutricionista
+    // verificando se o paciente tem o vinculo com o nutricionista
     await this.validarVinculoPacienteNutricionista(
       uuidPaciente,
       uuidNutricionista,
     );
 
-    // 2. Mapeia apenas os campos enviados no DTO
-    // (Ajuste os nomes das propriedades do `dto` caso tenham outro nome no seu arquivo)
     const dadosAtualizacao: Record<string, number> = {};
 
     if (dto.caloriaMeta !== undefined) {
@@ -302,7 +300,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       dadosAtualizacao.meta_hidratacao = dto.hidratacaoMeta;
     }
 
-    // 3. Executa o update apenas se houver algum campo enviado
+    // Só vai fazer o update se houver algum campo enviado
     if (Object.keys(dadosAtualizacao).length > 0) {
       const { error } = await this.supabaseService
         .getClient()
@@ -316,8 +314,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
         throw error;
       }
     }
-
-    // 4. Retorna o objeto atualizado padronizado
+  
     return this.buscarMetasPaciente(uuidPaciente);
   }
 }
