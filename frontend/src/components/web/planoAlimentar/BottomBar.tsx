@@ -23,10 +23,12 @@ export function BottomBar({
   infoPlano,
   infoObj,
   onSalvar,
+  onGerarPdf,
 }: {
   infoPlano: infoPlano;
   infoObj: infoObj;
   onSalvar: () => void;
+  onGerarPdf: () => void;
 }) {
   return (
     <View style={styles.container}>
@@ -99,10 +101,16 @@ export function BottomBar({
           </View>
         </View>
       </View>
-      <Pressable style={styles.botao} onPress={onSalvar}>
-        <Feather name="check" size={18} color="white" />
-        <Text style={styles.text_botao}>Salvar Plano Alimentar</Text>
-      </Pressable>
+      <View style={styles.acoes}>
+        <Pressable style={[styles.botao, styles.botaoPdf]} onPress={onGerarPdf}>
+          <Feather name="file-text" size={17} color="#047857" />
+          <Text style={styles.textoBotaoPdf}>Gerar PDF</Text>
+        </Pressable>
+        <Pressable style={styles.botao} onPress={onSalvar}>
+          <Feather name="check" size={18} color="white" />
+          <Text style={styles.text_botao}>Salvar Plano Alimentar</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -118,7 +126,7 @@ const styles = StyleSheet.create({
 
     flexDirection: "row",
     alignItems: "center",
-    gap: 35,
+    gap: 20,
 
     backgroundColor: "white",
 
@@ -136,8 +144,9 @@ const styles = StyleSheet.create({
   },
   //Container que engloba o titulo da informação(kcal ou macronutriente) + valores de plano e objetivo
   container_macro: {
+    flex: 1,
     flexDirection: "row",
-    gap: 12,
+    gap: 8,
     alignItems: "center",
     backgroundColor: "white",
   },
@@ -176,7 +185,7 @@ const styles = StyleSheet.create({
   },
   //Estilização do botão
   botao: {
-    width: 229,
+    minWidth: 190,
     height: 42,
     backgroundColor: "#10B981",
     borderRadius: 8,
@@ -184,7 +193,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
-    marginLeft: 320,
+    paddingHorizontal: 14,
+  },
+  acoes: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  botaoPdf: {
+    minWidth: 125,
+    backgroundColor: "#E0F6EE",
+    borderWidth: 1,
+    borderColor: "#A2DECA",
+  },
+  textoBotaoPdf: {
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+    fontWeight: "bold",
+    color: "#047857",
   },
   //Estilização do texto do botão
   text_botao: {

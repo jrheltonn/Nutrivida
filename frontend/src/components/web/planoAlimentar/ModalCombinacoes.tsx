@@ -13,7 +13,10 @@ type Props = {
   pacienteId: string;
   /** Combinações ainda em edição, mantidas no localStorage pelo MealBank. */
   planoSemanal?: ConfiguracaoDieta;
-  onSelecionarCombinacao: (config: PlanoSemanal) => void;
+  onSelecionarCombinacao: (
+    config: PlanoSemanal,
+    configuracoesDieta: PlanoSemanal[],
+  ) => void;
   onDesselecionarCombinacao: () => void;
 };
 
@@ -109,7 +112,7 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
         const tipo = TIPOS_API[refeicao.tipo];
         if (!tipo) continue;
         refeicoes[tipo] = {
-          horario: refeicao.horario ?? "",
+          horario: refeicao.horario?.slice(0, 5) ?? "",
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
             nome: item.alimento?.descricao ?? `Alimento #${item.alimento_id}`,
@@ -145,6 +148,7 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
       } else {
         grupos.set(assinatura, {
           id: `db-${dieta.id}-${grupos.size}`,
+          dietaId: dieta.id,
           dias: [nomeDia],
           refeicoes,
         });
@@ -192,6 +196,10 @@ export function ModalCombinacoes({
     () => [...(planoSemanal?.configuracoes ?? []), ...converterDietas(dietas)],
     [planoSemanal, dietas],
   );
+  const combinacoesPorDieta = useMemo(
+    () => combinacoes.filter((config) => config.dietaId),
+    [combinacoes],
+  );
 
   return (
     <View style={styles.container}>
@@ -228,7 +236,14 @@ export function ModalCombinacoes({
                   onDesselecionarCombinacao();
                 } else {
                   setAtivo(config.id);
-                  onSelecionarCombinacao(config);
+                  onSelecionarCombinacao(
+                    config,
+                    config.dietaId
+                      ? combinacoesPorDieta.filter(
+                          (item) => item.dietaId === config.dietaId,
+                        )
+                      : [],
+                  );
                 }
               }}
             >
