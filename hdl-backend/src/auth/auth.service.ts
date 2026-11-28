@@ -1,15 +1,13 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { LoginDto } from './DTOs/LoginDto.js';
 import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
-import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
-import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
+import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
-import { catchError } from 'rxjs';
+import { LoginDto } from './DTOs/LoginDto.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -114,7 +112,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: jwtConstants.secret,
-      expiresIn: '600s',
+      expiresIn: '7d',
     });
 
     // Gera o Refresh Token com a chave de refresh e validade de 7 dias
