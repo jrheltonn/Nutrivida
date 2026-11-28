@@ -6,6 +6,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
 import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Os tipos de páginas presentes no projeto
 type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
@@ -135,6 +136,20 @@ function Superior({
 }
 //Parte inferior da Navbar
 function Inferior({ ativo, setAtivo, posicaoY }: Props) {
+  const { logout } = useAuth();
+  const [saindo, setSaindo] = useState(false);
+
+  const sair = async () => {
+    if (saindo) return;
+    setSaindo(true);
+    mudarPagina("logout", setAtivo, posicaoY);
+    try {
+      await logout();
+    } finally {
+      router.replace("/" as any);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.menu}>
@@ -148,10 +163,7 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
             color={ativo === "config" ? "#10b981" : "#6b7280"}
           />
         </Pressable>
-        <Pressable
-          style={styles.item}
-          onPress={() => mudarPagina("logout", setAtivo, posicaoY)}
-        >
+        <Pressable style={styles.item} disabled={saindo} onPress={sair}>
           <MaterialCommunityIcons
             name="logout"
             size={24}
