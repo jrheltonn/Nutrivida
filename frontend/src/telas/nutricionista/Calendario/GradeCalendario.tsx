@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../../../utils/plataforma';
@@ -19,10 +19,15 @@ export interface ConsultaApi {
 
 const nomesDias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
 
-export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: GradeCalendarioProps) {
-  const segundaFeira = new Date();
+function obterSegundaFeira(data: Date): Date {
+  const segundaFeira = new Date(data);
   segundaFeira.setHours(0, 0, 0, 0);
   segundaFeira.setDate(segundaFeira.getDate() - ((segundaFeira.getDay() + 6) % 7));
+  return segundaFeira;
+}
+
+export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: GradeCalendarioProps) {
+  const [segundaFeira, setSegundaFeira] = useState(() => obterSegundaFeira(new Date()));
 
   const dias = nomesDias.map((nome, coluna) => {
     const data = new Date(segundaFeira);
@@ -62,6 +67,18 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
       coluna,
     }];
   });
+
+  const avancarSemana = (diasMovidos: number) => {
+    setSegundaFeira((atual) => {
+      const novaSemana = new Date(atual);
+      novaSemana.setDate(novaSemana.getDate() + diasMovidos);
+      return novaSemana;
+    });
+  };
+
+  const sextaFeira = new Date(segundaFeira);
+  sextaFeira.setDate(sextaFeira.getDate() + 4);
+  const periodoSemana = `${segundaFeira.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${sextaFeira.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
   
   const renderCardConsulta = (item: Consulta) => (
     <TouchableOpacity 
@@ -84,6 +101,36 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
   return (
     
     <View style={styles.calendarContainer}>
+      <View style={styles.weekNavigation}>
+        <Text style={styles.weekPeriod}>{periodoSemana}</Text>
+        <View style={styles.weekButtons}>
+          <TouchableOpacity
+            style={[styles.todayButton, webPointer]}
+            onPress={() => setSegundaFeira(obterSegundaFeira(new Date()))}
+            accessibilityRole="button"
+            accessibilityLabel="Ir para a semana atual"
+          >
+            <Text style={styles.todayButtonText}>Hoje</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.navigationButton, webPointer]}
+            onPress={() => avancarSemana(-7)}
+            accessibilityRole="button"
+            accessibilityLabel="Semana anterior"
+          >
+            <Feather name="chevron-left" size={20} color="#4b5563" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.navigationButton, webPointer]}
+            onPress={() => avancarSemana(7)}
+            accessibilityRole="button"
+            accessibilityLabel="Próxima semana"
+          >
+            <Feather name="chevron-right" size={20} color="#4b5563" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <View style={styles.daysHeader}>
         <View style={styles.timeLabelSpace}><Text style={styles.gmtText}>GMT-3</Text></View>
         {dias.map(({ nome, data }) => (
@@ -123,6 +170,12 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
 
 const styles = StyleSheet.create({
   calendarContainer: { flex: 1, backgroundColor: 'white', borderRadius: 8, borderWidth: 1, borderColor: '#f3f4f6', overflow: 'hidden' },
+  weekNavigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
+  weekPeriod: { color: '#374151', fontSize: 14, fontWeight: '600' },
+  weekButtons: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  todayButton: { height: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: '#d1d5db', backgroundColor: 'white' },
+  todayButtonText: { color: '#374151', fontSize: 13, fontWeight: '600' },
+  navigationButton: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#d1d5db', backgroundColor: 'white' },
   daysHeader: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#f3f4f6', paddingVertical: 15 },
   dayColumnHeader: { flex: 1, alignItems: 'center', borderLeftWidth: 1, borderLeftColor: '#f9fafb' },
   dayName: { fontWeight: '600', color: '#1f2937', fontSize: 14 },
