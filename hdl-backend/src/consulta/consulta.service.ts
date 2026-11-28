@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
@@ -23,6 +24,23 @@ export interface ConsultaHoje extends Consulta {
   nome_paciente: string;
 }
 
+function horarioEmSegundos(horario: string): number {
+  const [hora, minuto, segundo = 0] = horario.split(':').map(Number);
+  return hora * 3600 + minuto * 60 + segundo;
+}
+
+export function horariosSeSobrepoem(
+  inicioA: string,
+  fimA: string,
+  inicioB: string,
+  fimB: string,
+): boolean {
+  return (
+    horarioEmSegundos(inicioA) < horarioEmSegundos(fimB) &&
+    horarioEmSegundos(fimA) > horarioEmSegundos(inicioB)
+  );
+}
+
 @Injectable()
 export class ConsultaService {
   constructor(private readonly supabaseService: SupabaseService) {}
@@ -31,7 +49,49 @@ export class ConsultaService {
     return this.supabaseService.getClient();
   }
 
+  private async garantirHorarioDisponivel(
+    uuidNutricionista: string,
+    dataConsulta: string,
+    horarioInicio: string,
+    horarioFim: string,
+    idIgnorado?: number | string,
+  ): Promise<void> {
+    const { data: consultas, error } = await this.supabase
+      .from('consulta')
+      .select('id_consulta, horario_inicio, horario_fim')
+      .eq('uuid_nutricionista', uuidNutricionista)
+      .eq('data_consulta', dataConsulta);
+
+    if (error) {
+      throw new InternalServerErrorException(
+        `Erro ao verificar horários da agenda: ${error.message}`,
+      );
+    }
+
+    const existeConflito = (consultas ?? []).some(
+      (consulta) =>
+        String(consulta.id_consulta) !== String(idIgnorado) &&
+        horariosSeSobrepoem(
+          horarioInicio,
+          horarioFim,
+          consulta.horario_inicio,
+          consulta.horario_fim,
+        ),
+    );
+
+    if (existeConflito) {
+      throw new ConflictException('Esse horário já existe consulta agendada.');
+    }
+  }
+
   async create(createConsultaDto: CreateConsultaDto): Promise<Consulta> {
+    await this.garantirHorarioDisponivel(
+      createConsultaDto.uuid_nutricionista,
+      createConsultaDto.data_consulta.slice(0, 10),
+      createConsultaDto.horario_inicio,
+      createConsultaDto.horario_fim,
+    );
+
     // O id_consulta é gerado pelo banco; não gerar UUID no serviço.
     const { data, error } = await this.supabase
       .from('consulta')
@@ -177,6 +237,32 @@ export class ConsultaService {
     id: string,
     updateConsultaDto: UpdateConsultaDto,
   ): Promise<Consulta> {
+    const consultaAtual = await this.findOne(id);
+    const dataConsulta =
+      updateConsultaDto.data_consulta ?? consultaAtual.data_consulta;
+    const horarioInicio =
+      updateConsultaDto.horario_inicio ?? consultaAtual.horario_inicio;
+    const horarioFim =
+      updateConsultaDto.horario_fim ?? consultaAtual.horario_fim;
+    if (
+      !consultaAtual.uuid_nutricionista ||
+      !dataConsulta ||
+      !horarioInicio ||
+      !horarioFim
+    ) {
+      throw new BadRequestException(
+        'Não foi possível verificar o horário da consulta.',
+      );
+    }
+
+    await this.garantirHorarioDisponivel(
+      consultaAtual.uuid_nutricionista,
+      dataConsulta.slice(0, 10),
+      horarioInicio,
+      horarioFim,
+      consultaAtual.id_consulta,
+    );
+
     const { id_consulta: _idIgnorado, ...dadosParaAtualizar } =
       updateConsultaDto as UpdateConsultaDto & {
         id_consulta?: number | string;

@@ -1,20 +1,16 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ConsultaService } from './consulta.service.js';
+import { describe, expect, it } from 'vitest';
+import { horariosSeSobrepoem } from './consulta.service.js';
 
-describe('ConsultaService', () => {
-    let service: ConsultaService;
+describe('horariosSeSobrepoem', () => {
+  it('detects an appointment at the exact same time', () => {
+    expect(horariosSeSobrepoem('09:00', '10:00', '09:00', '10:00')).toBe(true);
+  });
 
-    beforeEach(async () => {
-        const module: TestingModule = await Test.createTestingModule({
+  it('detects partially overlapping appointments', () => {
+    expect(horariosSeSobrepoem('09:30', '10:30', '09:00', '10:00')).toBe(true);
+  });
 
-            providers: [ConsultaService],
-
-        }).compile();
-
-        service = module.get<ConsultaService>(ConsultaService);
-    });
-
-    it('consegue criar uma instancia de consulta service', () => {
-        expect(service).toBeDefined();
-    });
+  it('allows appointments that start when the previous one ends', () => {
+    expect(horariosSeSobrepoem('10:00', '11:00', '09:00', '10:00')).toBe(false);
+  });
 });
