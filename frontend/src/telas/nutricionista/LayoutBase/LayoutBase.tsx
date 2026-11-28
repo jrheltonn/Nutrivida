@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { styles } from "./styles";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { Erro } from "@/components/web/planoAlimentar/popUpDeErro/erro";
@@ -261,36 +262,6 @@ export function LayoutBase() {
         <View style={styles.consultas}>
           <Text style={styles.titulo}>Consultas de hoje</Text>
 
-          {/* Mantido da versão anterior para facilitar os testes do plano alimentar. */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => router.push("/nutricionista/planoAlimentar")}
-              style={{
-                alignSelf: "flex-start",
-                backgroundColor: "#F3F4F6",
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                borderRadius: 10,
-              }}
-            >
-              <Text
-                style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}
-              >
-                Teste: abrir plano alimentar
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
-
           {carregandoConsultas && (
             <Text style={styles.subtitulo}>Carregando consultas...</Text>
           )}
@@ -403,6 +374,11 @@ export function LayoutBase() {
                 <Text style={[styles.tituloColuna, styles.colunaPaciente]}>
                   Paciente
                 </Text>
+                <Text
+                  style={[styles.tituloColuna, styles.colunaPlanoCabecalho]}
+                >
+                  Plano Alimentar
+                </Text>
                 <Text style={[styles.tituloColuna, styles.colunaObjetivo]}>
                   Objetivo
                 </Text>
@@ -438,6 +414,30 @@ export function LayoutBase() {
                         </View>
                       </View>
 
+                      <TouchableOpacity
+                        style={styles.colunaPlano}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/nutricionista/planoAlimentar",
+                            params: {
+                              uuidPaciente: paciente.idPct,
+                              nome: paciente.nome,
+                              objetivo: paciente.objetivo,
+                            },
+                          })
+                        }
+                        accessibilityRole="button"
+                        accessibilityLabel={`Abrir plano alimentar de ${paciente.nome}`}
+                      >
+                        <View style={styles.botaoIconePlano}>
+                          <MaterialCommunityIcons
+                            name="silverware-fork-knife"
+                            size={21}
+                            color="#fff"
+                          />
+                        </View>
+                      </TouchableOpacity>
+
                       <View
                         style={[
                           styles.pacienteObjetivoContainer,
@@ -468,30 +468,33 @@ export function LayoutBase() {
                         {paciente.ultimaConsulta}
                       </Text>
 
-                      <TouchableOpacity
-                        style={styles.colunaAcoes}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/nutricionista/prontuario",
-                            params: {
-                              nome: paciente.nome,
-                              objetivo: paciente.objetivo,
-                              idade:
-                                paciente.idade !== null
-                                  ? String(paciente.idade)
-                                  : "",
-                              peso: String(90),
-                              id: paciente.idPct,
-                            },
-                          })
-                        }
-                      >
-                        <View style={styles.pacienteAcaoBotao}>
+                      <View style={styles.pacienteAcoes}>
+                        <TouchableOpacity
+                          style={[
+                            styles.pacienteAcaoBotao,
+                            styles.pacienteBotaoAcoes,
+                          ]}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/nutricionista/prontuario",
+                              params: {
+                                nome: paciente.nome,
+                                objetivo: paciente.objetivo,
+                                idade:
+                                  paciente.idade !== null
+                                    ? String(paciente.idade)
+                                    : "",
+                                peso: String(90),
+                                id: paciente.idPct,
+                              },
+                            })
+                          }
+                        >
                           <Text style={styles.verProntuario}>
                             Ver Prontuário
                           </Text>
-                        </View>
-                      </TouchableOpacity>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   ))}
                 </ScrollView>

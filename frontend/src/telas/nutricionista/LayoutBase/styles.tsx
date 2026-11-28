@@ -153,6 +153,15 @@ export const styles = StyleSheet.create({
     colunaPaciente: {
         flex: 2,
     },
+    colunaPlano: {
+        flex: 0.55,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    colunaPlanoCabecalho: {
+        flex: 0.55,
+        textAlign: "center",
+    },
     colunaObjetivo: {
         flex: 1,
         textAlign: "center",
@@ -229,9 +238,28 @@ export const styles = StyleSheet.create({
         paddingHorizontal: 18,
         borderRadius: 4,
     },
+    pacienteAcoes: {
+        flex: 1,
+        gap: 6,
+        alignItems: "stretch",
+    },
+    pacienteBotaoAcoes: {
+        alignSelf: "stretch",
+        paddingVertical: 6,
+        paddingHorizontal: 4,
+    },
+    botaoIconePlano: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.primary,
+    },
     verProntuario: {
         color: colors.primary,
         fontWeight: "bold",
+        textAlign: "center",
         
     },
     pacienteInfo: {
