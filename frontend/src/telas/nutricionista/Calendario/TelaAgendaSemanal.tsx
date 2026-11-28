@@ -230,6 +230,23 @@ export default function TelaAgendaSemanal() {
     setErro(null);
   };
 
+  const excluirConsulta = async (consulta: Consulta) => {
+    const response = await fetchAutenticado(`${API_CONSULTAS}/${consulta.id}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok)
+      throw new Error(
+        await mensagemErro(response, "Não foi possível excluir a consulta."),
+      );
+
+    setConsultas((consultasAtuais) =>
+      consultasAtuais.filter((item) => item.id !== consulta.id),
+    );
+    setConsultaSelecionada(null);
+    setErro(null);
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.mainContent}>
@@ -286,9 +303,11 @@ export default function TelaAgendaSemanal() {
 
       {/* Modal para ver os detalhes da consulta existente */}
       <ModalDetalhesConsulta
+        key={consultaSelecionada?.id ?? "fechado"}
         visible={!!consultaSelecionada}
         consulta={consultaSelecionada}
         onClose={() => setConsultaSelecionada(null)}
+        onExcluir={excluirConsulta}
         onEditar={(consulta) => {
           setConsultaSelecionada(null);
           setConsultaEditada(consulta);

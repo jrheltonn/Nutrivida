@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   TextInput,
   useWindowDimensions,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { styles } from "./styles";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { Erro } from "@/components/web/planoAlimentar/popUpDeErro/erro";
@@ -177,7 +177,7 @@ export function LayoutBase() {
   }, []);
 
   // Recupera as consultas agendadas para hoje.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let ativo = true;
 
     async function carregarConsultas() {
@@ -208,7 +208,7 @@ export function LayoutBase() {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, []));
 
   const pacientesFiltrados = pacientes.filter((paciente) =>
     paciente.nome.toLowerCase().includes(busca.trim().toLowerCase()),
