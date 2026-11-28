@@ -261,7 +261,7 @@ export const styles = StyleSheet.create({
     verProntuario: {
         color: colors.primary,
         fontFamily: fonts.bold,
-        
+        textAlign: "center",
     },
     pacienteInfo: {
         flexDirection: "row",
