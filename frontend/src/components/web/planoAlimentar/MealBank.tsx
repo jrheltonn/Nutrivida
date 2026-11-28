@@ -122,6 +122,7 @@ export const MealBank = forwardRef<
     lanche_noite: [],
     ceia: [],
   });
+  const [versaoRefeicoes, setVersaoRefeicoes] = useState(0);
   //Guarda os horarios de todos os alimentos
   const [horarios, setHorarios] = useState<Record<TipoRefeicao, string>>({
     cafe_da_manha: "",
@@ -392,12 +393,20 @@ export const MealBank = forwardRef<
         alimentos: alimentos.map((alimento) => ({
           id: alimento.id,
           nome: alimento.nome,
+          kcal: alimento.kcal,
+          proteina: alimento.proteina,
+          carb: alimento.carb,
+          gordura: alimento.gordura,
           quantidade: alimento.quantidade,
           substitutos: (substitutosPorAlimento[tipo]?.[alimento.id] ?? []).map(
             (substituto) => ({
               id: substituto.id,
               nome: substituto.nome,
               quantidade: substituto.quantidade,
+              kcal: substituto.kcal,
+              proteina: substituto.proteina,
+              carb: substituto.carb,
+              gordura: substituto.gordura,
             }),
           ),
         })),
@@ -585,10 +594,10 @@ export const MealBank = forwardRef<
         id: alimento.id,
         nome: alimento.nome,
 
-        kcal: 0,
-        proteina: 0,
-        carb: 0,
-        gordura: 0,
+        kcal: alimento.kcal ?? 0,
+        proteina: alimento.proteina ?? 0,
+        carb: alimento.carb ?? 0,
+        gordura: alimento.gordura ?? 0,
 
         quantidade: alimento.quantidade,
       }));
@@ -601,16 +610,17 @@ export const MealBank = forwardRef<
             id: substituto.id,
             nome: substituto.nome,
             quantidade: substituto.quantidade,
-            kcal: 0,
-            proteina: 0,
-            carb: 0,
-            gordura: 0,
+            kcal: substituto.kcal ?? 0,
+            proteina: substituto.proteina ?? 0,
+            carb: substituto.carb ?? 0,
+            gordura: substituto.gordura ?? 0,
           }),
         );
       });
     });
 
     setRefeicoes(novasRefeicoes);
+    setVersaoRefeicoes((versao) => versao + 1);
     setHorarios(novosHorarios);
     setSubstitutosPorAlimento(novosSubstitutos);
 
@@ -649,6 +659,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("cafe_da_manha", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.cafe_da_manha}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "cafe_da_manha")
@@ -675,6 +686,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("brunch", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.brunch}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "brunch")
@@ -699,6 +711,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("almoco", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.almoco}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "almoco")
@@ -725,6 +738,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("lanche_tarde", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.lanche_tarde}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "lanche_tarde")
@@ -749,6 +763,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("jantar", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.jantar}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "jantar")
@@ -775,6 +790,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("lanche_noite", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.lanche_noite}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "lanche_noite")
@@ -799,6 +815,7 @@ export const MealBank = forwardRef<
               setHorario={(valor) => atualizarHorario("ceia", valor)}
             />
             <MealList
+              key={versaoRefeicoes}
               alimentos={refeicoes.ceia}
               abrirSubstitutos={(alimento) =>
                 abrirSubstitutos(alimento, "ceia")
