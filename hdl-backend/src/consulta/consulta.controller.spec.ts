@@ -1,36 +1,79 @@
+import { BadRequestException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { VinculoService } from '../auth/vinculo.service.js';
+import { ConsultaController } from './consulta.controller.js';
+import { ConsultaService } from './consulta.service.js';
+import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
 
-// import { Test, TestingModule } from '@nestjs/testing';
-// import { ConsultaController } from './consulta.controller.js';
-// import { ConsultaService } from './consulta.service.js';
-// import { AuthGuard } from '../auth/auth.guard.js';
-// import { RolesGuard } from '../auth/roles.guard.js';
+describe('ConsultaController', () => {
+  const consultaService = {
+    findOne: vi.fn(),
+    update: vi.fn(),
+  };
+  let controller: ConsultaController;
 
-// describe('ConsultaController', () => {
-//     let controller: ConsultaController;
-//     let consultaServiceMock: Partial<ConsultaService>;
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    consultaService.findOne.mockResolvedValue({
+      id_consulta: 1,
+      data_consulta: '2000-01-01',
+      uuid_nutricionista: 'nutricionista-1',
+    });
 
-//     beforeEach(async () => {
-//         consultaServiceMock = {};
+    const moduleRef = await Test.createTestingModule({
+      controllers: [ConsultaController],
+      providers: [
+        { provide: ConsultaService, useValue: consultaService },
+        { provide: VinculoService, useValue: {} },
+      ],
+    })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
-//         const module: TestingModule = await Test.createTestingModule({
-//             controllers: [ConsultaController],
-//             providers: [
-//                 {
-//                     provide: ConsultaService,
-//                     useValue: consultaServiceMock
-//                 }
-//             ],
-//         })
-//         .overrideGuard(AuthGuard)
-//         .useValue({ canActivate: () => true })
-//         .overrideGuard(RolesGuard)
-//         .useValue({ canActivate: () => true })
-//         .compile();
+    controller = moduleRef.get(ConsultaController);
+  });
 
-//         controller = module.get<ConsultaController>(ConsultaController);
-//     });
+  it('rejects moving an appointment to a past date', async () => {
+    const hoje = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const obter = (tipo: string) =>
+      Number(hoje.find((parte) => parte.type === tipo)?.value);
+    const ontem = new Date(
+      Date.UTC(obter('year'), obter('month') - 1, obter('day') - 1),
+    )
+      .toISOString()
+      .slice(0, 10);
 
-//     it('consegue criar uma instancia de consulta controller', () => {
-//         expect(controller).toBeDefined();
-//     });
-// });
+    await expect(
+      controller.update(
+        '1',
+        Object.assign(new UpdateConsultaDto(), { data_consulta: ontem }),
+        { user: { id: 'nutricionista-1' } },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(consultaService.update).not.toHaveBeenCalled();
+  });
+
+  it('allows saving an appointment without changing its existing past date', async () => {
+    await controller.update(
+      '1',
+      Object.assign(new UpdateConsultaDto(), {
+        data_consulta: '2000-01-01',
+        horario_inicio: '10:00',
+      }),
+      { user: { id: 'nutricionista-1' } },
+    );
+
+    expect(consultaService.update).toHaveBeenCalledOnce();
+  });
+});

@@ -19,6 +19,17 @@ registerLocale('pt-BR', ptBR);
 
 const DatePickerCompativel = ReactDatePicker as unknown as React.ComponentType<DatePickerProps>;
 
+function obterHojeEmBrasilia(): Date {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const obter = (tipo: string) => partes.find((parte) => parte.type === tipo)?.value;
+  return new Date(Number(obter('year')), Number(obter('month')) - 1, Number(obter('day')));
+}
+
 interface ModalNovaConsultaProps {
   visible: boolean;
   onClose: () => void;
@@ -36,6 +47,7 @@ interface ModalNovaConsultaProps {
 }
 
 export default function ModalNovaConsulta({ visible, onClose, consultaInicial, onSalvar }: ModalNovaConsultaProps) {
+  const hoje = obterHojeEmBrasilia();
   const [nome, setNome] = useState(() => consultaInicial?.paciente ?? '');
   const [data, setData] = useState<Date | null>(() => {
     if (!consultaInicial?.dataIso) return null;
@@ -72,6 +84,17 @@ export default function ModalNovaConsulta({ visible, onClose, consultaInicial, o
     const ano = dataConsulta.getFullYear();
     const mes = String(dataConsulta.getMonth() + 1).padStart(2, '0');
     const dia = String(dataConsulta.getDate()).padStart(2, '0');
+    const dataIso = `${ano}-${mes}-${dia}`;
+    const hojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    if (
+      consultaInicial &&
+      dataIso < hojeIso &&
+      dataIso !== consultaInicial.dataIso
+    ) {
+      setErro('Não é possível alterar a consulta para uma data anterior a hoje.');
+      return;
+    }
+
     const horarioInicio = `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`;
 
     const termino = hora * 60 + minuto + 60;
@@ -82,7 +105,7 @@ export default function ModalNovaConsulta({ visible, onClose, consultaInicial, o
     try {
       await onSalvar({
         paciente: nome.trim(),
-        data: `${ano}-${mes}-${dia}`,
+        data: dataIso,
         horarioInicio,
         horarioFim,
       });
@@ -131,6 +154,7 @@ export default function ModalNovaConsulta({ visible, onClose, consultaInicial, o
                 <DatePickerCompativel
                   selected={data}
                   onChange={(novaData: Date | null) => setData(novaData)}
+                  minDate={consultaInicial ? hoje : undefined}
                   dateFormat="dd/MM/yyyy"
                   placeholderText="DD/MM/AAAA"
                   locale="pt-BR"
