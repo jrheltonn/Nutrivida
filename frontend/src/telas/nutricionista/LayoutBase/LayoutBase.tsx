@@ -11,6 +11,7 @@ import {
 import { router } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { styles } from "./styles";
+import { formatarObjetivo } from "@/utils/formatarObjetivo";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { Erro } from "@/components/web/planoAlimentar/popUpDeErro/erro";
 
@@ -61,7 +62,9 @@ const coresObjetivo: Record<string, string> = {
 function calcularIdade(dataNascimento: string | null): number | null {
   if (!dataNascimento) return null;
 
-  const partes = dataNascimento.split("-");
+  //aceita AAAA-MM-DD (com ou sem hora) e DD/MM/AAAA
+  const texto = dataNascimento.slice(0, 10);
+  const partes = texto.includes("/") ? texto.split("/").reverse() : texto.split("-");
   if (partes.length !== 3) return null;
 
   const [ano, mes, dia] = partes.map(Number);
@@ -94,6 +97,7 @@ export function LayoutBase() {
   const [carregandoPacientes, setCarregandoPacientes] = useState(true);
   const [erroPacientes, setErroPacientes] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
+  const [nomeNutricionista, setNomeNutricionista] = useState<string | null>(null);
 
   const [consultas, setConsultas] = useState<ConsultaAPI[]>([]);
   const [carregandoConsultas, setCarregandoConsultas] = useState(true);
@@ -102,6 +106,20 @@ export function LayoutBase() {
   const [mensagemBackend, setMensagemBackend] = useState(
     "Conectando ao servidor...",
   );
+
+  // Nome do nutricionista logado.
+  useEffect(() => {
+    let ativo = true;
+    fetchAutenticado(`${API_URL}/auth/me`)
+      .then((resposta) => (resposta.ok ? resposta.json() : null))
+      .then((usuario) => {
+        if (ativo && usuario?.nome) setNomeNutricionista(usuario.nome);
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   // Verifica a conexão com o servidor ao abrir a tela.
   useEffect(() => {
@@ -224,7 +242,9 @@ export function LayoutBase() {
       >
         <View style={[styles.header, isCompact && styles.headerCompact]}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.titulo}>Olá, Dra. Camila</Text>
+            <Text style={styles.titulo}>
+              {nomeNutricionista ? `Olá, ${nomeNutricionista.split(" ")[0]}` : "Olá"}
+            </Text>
             <Text style={styles.subtitulo}>
               Bem-vinda de volta ao NutriVida
             </Text>
@@ -455,7 +475,7 @@ export function LayoutBase() {
                             backgroundColor: `${coresObjetivo[paciente.objetivo] ?? "#474c56"}33`,
                           }}
                         >
-                          {paciente.objetivo}
+                          {formatarObjetivo(paciente.objetivo)}
                         </Text>
                       </View>
 

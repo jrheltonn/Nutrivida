@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { colors } from "../../../styles/colors";
+import { fonts } from "../../../styles/fonts";
 
 export const styles = StyleSheet.create({
     container: {
@@ -11,12 +12,13 @@ export const styles = StyleSheet.create({
     },
     titulo: {
         fontSize: 18,
-        fontWeight: "700",
+        fontFamily: fonts.bold,
         color: colors.titulo,
         marginBottom: 4,     
     },
     subtitulo: {
         fontSize: 14,
+        fontFamily: fonts.regular,
         color: colors.subtitulo,
         marginBottom: 4,
     },
@@ -89,7 +91,7 @@ export const styles = StyleSheet.create({
     },
     hora: {
         fontSize: 16,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
         color: colors.subtitulo,
         borderRadius: 8,
         backgroundColor: colors.secondary,
@@ -147,7 +149,7 @@ export const styles = StyleSheet.create({
     },
     tituloColuna: {
         fontSize: 16,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
         color: colors.subtitulo,
     },
     colunaPaciente: {
@@ -213,7 +215,7 @@ export const styles = StyleSheet.create({
     },
     textoBotaoAdicionar: {
         color: "white",
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
     },
     listaPacientes: {
         marginTop: 16,
@@ -258,8 +260,7 @@ export const styles = StyleSheet.create({
     },
     verProntuario: {
         color: colors.primary,
-        fontWeight: "bold",
-        textAlign: "center",
+        fontFamily: fonts.bold,
         
     },
     pacienteInfo: {
