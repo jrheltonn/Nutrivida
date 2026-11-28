@@ -19,25 +19,38 @@ export default function LoginWeb() {
 
   const [erro, setErro] = useState("");            
 
+  const [enviando, setEnviando] = useState(false);
+
   // Função que conecta com o backend e faz a navegação
   const fazerLogin = async () => {
-    
-    // PLANO B:  caso o backend falhe
-    if (email === 'admin' && senha === 'admin') {
-      router.replace('/nutricionista/layoutbase' as any);
+    if (enviando) return;
+
+    const emailLimpo = email.trim();
+    if (emailLimpo === "" || senha === "") {
+      setErro(
+        emailLimpo === "" && senha === ""
+          ? "Preencha o e-mail e a senha."
+          : emailLimpo === ""
+            ? "Preencha o e-mail."
+            : "Preencha a senha.",
+      );
       return;
     }
 
-    try {
-      await login({ email, senha }, "nutricionista");
-      router.replace('/nutricionista/layoutbase' as any);
+    setErro("");
+    setEnviando(true);
 
+    try {
+      await login({ email: emailLimpo, senha }, "nutricionista");
+      router.replace('/nutricionista/layoutbase' as any);
     } catch (e: any) {
       setErro(
         e instanceof TypeError
-        ? "Não foi possível conectar ao servidor."
-        : e.message
-      )
+          ? "Não foi possível conectar ao servidor."
+          : e.message
+      );
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -99,6 +112,7 @@ export default function LoginWeb() {
 
           <Pressable
             onPress={fazerLogin}
+            disabled={enviando}
             onPressIn={() =>
               Animated.spring(loginScale, {
                 toValue: 0.98,
@@ -112,14 +126,21 @@ export default function LoginWeb() {
               }).start()
             }
           >
-            <Animated.View style={{ transform: [{ scale: loginScale }] }}>
+            <Animated.View
+              style={{
+                transform: [{ scale: loginScale }],
+                opacity: enviando ? 0.6 : 1,
+              }}
+            >
               <LinearGradient
                 colors={["#10B981", "#059669"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.button}
               >
-                <Text style={styles.buttonText}>Entrar</Text>
+                <Text style={styles.buttonText}>
+                  {enviando ? "Entrando..." : "Entrar"}
+                </Text>
               </LinearGradient>
             </Animated.View>
           </Pressable>
