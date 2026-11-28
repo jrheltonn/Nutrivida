@@ -17,7 +17,7 @@ export interface ConsultaApi {
   status: string;
 }
 
-const nomesDias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+const nomesDias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 function obterSegundaFeira(data: Date): Date {
   const segundaFeira = new Date(data);
@@ -79,9 +79,9 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
     });
   };
 
-  const sextaFeira = new Date(segundaFeira);
-  sextaFeira.setDate(sextaFeira.getDate() + 4);
-  const periodoSemana = `${segundaFeira.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${sextaFeira.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+  const domingo = new Date(segundaFeira);
+  domingo.setDate(domingo.getDate() + 6);
+  const periodoSemana = `${segundaFeira.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} – ${domingo.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
   
   const renderCardConsulta = (item: Consulta) => (
     <TouchableOpacity 
@@ -157,8 +157,8 @@ export default function GradeCalendario({ consultas, onAoSelecionarConsulta }: G
           
           <View style={styles.eventsOverlay}>
             <View style={styles.timeLabelSpace} />
-            {[0, 1, 2, 3, 4].map((columnIndex) => (
-              <View key={columnIndex} style={styles.dayEventColumn}>
+            {dias.map(({ nome }, columnIndex) => (
+              <View key={nome} style={styles.dayEventColumn}>
                 {consultasDaSemana
                   .filter((c) => c.coluna === columnIndex)
                   .map((consulta) => renderCardConsulta(consulta))}
