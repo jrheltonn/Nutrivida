@@ -87,11 +87,10 @@ export default function ModalNovaConsulta({ visible, onClose, consultaInicial, o
     const dataIso = `${ano}-${mes}-${dia}`;
     const hojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
     if (
-      consultaInicial &&
       dataIso < hojeIso &&
-      dataIso !== consultaInicial.dataIso
+      (!consultaInicial || dataIso !== consultaInicial.dataIso)
     ) {
-      setErro('Não é possível alterar a consulta para uma data anterior a hoje.');
+      setErro('Não é possível agendar ou alterar uma consulta para uma data anterior a hoje.');
       return;
     }
 
@@ -154,7 +153,7 @@ export default function ModalNovaConsulta({ visible, onClose, consultaInicial, o
                 <DatePickerCompativel
                   selected={data}
                   onChange={(novaData: Date | null) => setData(novaData)}
-                  minDate={consultaInicial ? hoje : undefined}
+                  minDate={hoje}
                   dateFormat="dd/MM/yyyy"
                   placeholderText="DD/MM/AAAA"
                   locale="pt-BR"

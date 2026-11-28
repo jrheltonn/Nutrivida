@@ -33,6 +33,19 @@ function obterHojeEmBrasilia(): string {
   return `${obter('year')}-${obter('month')}-${obter('day')}`;
 }
 
+function validarDataNaoAnteriorAHoje(
+  dataConsulta: string,
+  dataExistente?: string,
+): void {
+  const novaData = dataConsulta.slice(0, 10);
+  const dataAtual = dataExistente?.slice(0, 10);
+  if (novaData < obterHojeEmBrasilia() && novaData !== dataAtual) {
+    throw new BadRequestException(
+      'Não é possível agendar ou alterar uma consulta para uma data anterior a hoje.',
+    );
+  }
+}
+
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('consulta')
 export class ConsultaController {
@@ -70,6 +83,8 @@ export class ConsultaController {
         'Você só pode criar consultas em que participa',
       );
     }
+
+    validarDataNaoAnteriorAHoje(dto.data_consulta);
 
     const vinculado = await this.vinculoService.nutricionistaAtendePaciente(
       dto.uuid_nutricionista,
@@ -150,15 +165,8 @@ export class ConsultaController {
     const consulta = await this.consultaService.findOne(id);
     this.garantirParticipante(req.user, consulta);
 
-    if (dto.data_consulta) {
-      const novaData = dto.data_consulta.slice(0, 10);
-      const dataAtual = consulta.data_consulta?.slice(0, 10);
-      if (novaData < obterHojeEmBrasilia() && novaData !== dataAtual) {
-        throw new BadRequestException(
-          'Não é possível alterar a consulta para uma data anterior a hoje.',
-        );
-      }
-    }
+    if (dto.data_consulta)
+      validarDataNaoAnteriorAHoje(dto.data_consulta, consulta.data_consulta);
 
     if (
       (dto.uuid_paciente !== undefined &&
