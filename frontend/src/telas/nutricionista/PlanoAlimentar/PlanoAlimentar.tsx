@@ -7,7 +7,8 @@ import {
 } from "@/components/web/planoAlimentar/MealBank";
 import { PageHeader } from "@/components/web/planoAlimentar/PageHeader";
 import React, { useRef, useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { Text, View, StyleSheet } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -21,6 +22,11 @@ type Alimentoref = {
 };
 //--------------------------------------------------PÁGINA CONSTRUTOR DE REFEIÇÕES(NUTRICIONISTA)---------------------------------------------------------------------
 export function PlanoAlimentar() {
+  const { uuidPaciente, nome, objetivo } = useLocalSearchParams<{
+    uuidPaciente?: string;
+    nome?: string;
+    objetivo?: string;
+  }>();
   //Ref permite acessar alguma coisa diretamente
   //Essa ref terá acesso a essa função de adicionar
   const mealBankRef = useRef<MealBankRef>(null);
@@ -46,12 +52,28 @@ export function PlanoAlimentar() {
     carbObj: 200,
     gorObj: 60,
   };
+  if (!uuidPaciente) {
+    return (
+      <View style={styles.erroContainer}>
+        <Text>Paciente não identificado. Acesse o plano pela lista de pacientes.</Text>
+      </View>
+    );
+  }
+
   return (
     <>
-      <PageHeader nome="Mariana de Souza Oliveira" objetivo="Hipertrofia" />
+      <PageHeader
+        nome={nome ?? "Paciente"}
+        objetivo={objetivo ?? "Não informado"}
+      />
       <View style={styles.meu_container}>
         <FoodBank adicionarAlimento={adicionarAlimento} />
-        <MealBank ref={mealBankRef} onTotalDiario={setTotalDiario} />
+        <MealBank
+          key={uuidPaciente}
+          ref={mealBankRef}
+          onTotalDiario={setTotalDiario}
+          pacienteId={uuidPaciente}
+        />
       </View>
       <BottomBar
         infoObj={objetivoTeste}
@@ -73,5 +95,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F5F5",
     flexDirection: "row",
     gap: 100,
+  },
+  erroContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
   },
 });

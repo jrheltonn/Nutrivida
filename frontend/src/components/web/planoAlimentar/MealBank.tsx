@@ -63,8 +63,7 @@ type infoPlano = {
 // Lista vazia com referência estável
 const LISTA_VAZIA: Substituto[] = [];
 
-const CHAVE_RASCUNHO = "rascunho_plano_alimentar_teste";
-function carregarRascunho(): ConfiguracaoDieta {
+function carregarRascunho(pacienteId: string): ConfiguracaoDieta {
   const planoVazio: ConfiguracaoDieta = {
     paciente_id: 1,
     configuracoes: [],
@@ -75,7 +74,9 @@ function carregarRascunho(): ConfiguracaoDieta {
   }
   try {
     // Procura o rascunho armazenado
-    const rascunhoSalvo = localStorage.getItem(CHAVE_RASCUNHO);
+    const rascunhoSalvo = localStorage.getItem(
+      `rascunho_plano_alimentar_${pacienteId}`,
+    );
     // Se não existir, retorna um plano vazio
     if (!rascunhoSalvo) return planoVazio;
     // Converte a string em objeto
@@ -95,8 +96,8 @@ function carregarRascunho(): ConfiguracaoDieta {
 //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
 export const MealBank = forwardRef<
   MealBankRef,
-  { onTotalDiario: (total: infoPlano) => void }
->(({ onTotalDiario }, ref) => {
+  { onTotalDiario: (total: infoPlano) => void; pacienteId: string }
+>(({ onTotalDiario, pacienteId }, ref) => {
   //Alimento que vou substituir
   const [alimentoSelecionado, setAlimentoSelecionado] =
     useState<Alimentoref | null>(null);
@@ -302,7 +303,7 @@ export const MealBank = forwardRef<
   }
   // Armazena todas as combinações de dietas
   const [planoSemanal, setPlanoSemanal] =
-    useState<ConfiguracaoDieta>(carregarRascunho);
+    useState<ConfiguracaoDieta>(() => carregarRascunho(pacienteId));
 
   // Aplica a dieta atual aos dias selecionados
   function aplicarAosDiasSelecionados() {
@@ -473,7 +474,6 @@ export const MealBank = forwardRef<
       });
       return;
     }
-    const pacienteId = "2d882cf5-78da-4707-b0b9-38d4897e926b";
     // Impede novas requisições enquanto uma está em andamento
     if (salvandoRef.current) return;
 
@@ -533,11 +533,14 @@ export const MealBank = forwardRef<
     if (typeof window === "undefined") return;
 
     try {
-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(planoSemanal));
+      localStorage.setItem(
+        `rascunho_plano_alimentar_${pacienteId}`,
+        JSON.stringify(planoSemanal),
+      );
     } catch (error) {
       console.error("Erro ao salvar rascunho:", error);
     }
-  }, [planoSemanal]);
+  }, [pacienteId, planoSemanal]);
 
   // função para carregar a combinação selecionada
   function carregarCombinacao(config: PlanoSemanal) {
@@ -806,7 +809,7 @@ export const MealBank = forwardRef<
         </ScrollView>
       </View>
       <ModalCombinacoes
-        pacienteId="2d882cf5-78da-4707-b0b9-38d4897e926b"
+        pacienteId={pacienteId}
         planoSemanal={planoSemanal}
         onSelecionarCombinacao={carregarCombinacao}
         onDesselecionarCombinacao={limparFormulario}
