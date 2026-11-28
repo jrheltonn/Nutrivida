@@ -10,9 +10,11 @@ import {
   loginNutricionista as autenticarNutricionista,
   loginPaciente as autenticarPaciente,
   obterToken,
+  obterRefreshToken,
+  renovarAcesso,
   registrarExpiracaoSessao,
   removerToken,
-  salvarToken,
+  salvarTokens,
   validarSessao,
   type LoginCredentials,
   type LoginResponse,
@@ -56,10 +58,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const tokenSalvo = await obterToken();
         if (!ativo || !tokenSalvo) return;
 
-        const usuarioValidado = await validarSessao(tokenSalvo);
+        const refreshToken = await obterRefreshToken();
+        const tokenSessao = refreshToken
+          ? await renovarAcesso()
+          : tokenSalvo;
+        if (!ativo || !tokenSessao) return;
+
+        const usuarioValidado = await validarSessao(tokenSessao);
         if (!ativo || revision !== authRevision.current) return;
         if (!usuarioValidado) {
-          if ((await obterToken()) === tokenSalvo) {
+          if ((await obterToken()) === tokenSessao) {
             await removerToken();
           }
           return;
@@ -74,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setToken(tokenSalvo);
+        setToken(tokenSessao);
         setUsuario(usuarioValidado);
         setPerfis(perfisValidados);
       } catch (error) {
@@ -130,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const { acess_token: tokenRecebido } = resposta;
-    await salvarToken(tokenRecebido);
+    await salvarTokens(tokenRecebido, resposta.refresh_token);
     setToken(tokenRecebido);
     setSessao(resposta);
     setUsuario(resposta.user);

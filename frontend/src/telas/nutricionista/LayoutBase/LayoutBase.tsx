@@ -261,36 +261,6 @@ export function LayoutBase() {
         <View style={styles.consultas}>
           <Text style={styles.titulo}>Consultas de hoje</Text>
 
-          {/* Mantido da versão anterior para facilitar os testes do plano alimentar. */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => router.push("/nutricionista/planoAlimentar")}
-              style={{
-                alignSelf: "flex-start",
-                backgroundColor: "#F3F4F6",
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                borderRadius: 10,
-              }}
-            >
-              <Text
-                style={{ color: "#374151", fontWeight: "600", fontSize: 13 }}
-              >
-                Teste: abrir plano alimentar
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
-
           {carregandoConsultas && (
             <Text style={styles.subtitulo}>Carregando consultas...</Text>
           )}
@@ -468,30 +438,52 @@ export function LayoutBase() {
                         {paciente.ultimaConsulta}
                       </Text>
 
-                      <TouchableOpacity
-                        style={styles.colunaAcoes}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/nutricionista/prontuario",
-                            params: {
-                              nome: paciente.nome,
-                              objetivo: paciente.objetivo,
-                              idade:
-                                paciente.idade !== null
-                                  ? String(paciente.idade)
-                                  : "",
-                              peso: String(90),
-                              id: paciente.idPct,
-                            },
-                          })
-                        }
+                      <View
+                        style={[
+                          styles.colunaAcoes,
+                          { alignItems: "center", gap: 8 },
+                        ]}
                       >
-                        <View style={styles.pacienteAcaoBotao}>
+                        <TouchableOpacity
+                          style={styles.pacienteAcaoBotao}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/nutricionista/prontuario",
+                              params: {
+                                nome: paciente.nome,
+                                objetivo: paciente.objetivo,
+                                idade:
+                                  paciente.idade !== null
+                                    ? String(paciente.idade)
+                                    : "",
+                                peso: String(90),
+                                id: paciente.idPct,
+                              },
+                            })
+                          }
+                        >
                           <Text style={styles.verProntuario}>
                             Ver Prontuário
                           </Text>
-                        </View>
-                      </TouchableOpacity>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.pacienteAcaoBotao}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/nutricionista/planoAlimentar",
+                              params: {
+                                pacienteId: paciente.idPct,
+                                nome: paciente.nome,
+                                objetivo: paciente.objetivo,
+                              },
+                            })
+                          }
+                        >
+                          <Text style={styles.verProntuario}>
+                            Plano alimentar
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   ))}
                 </ScrollView>
