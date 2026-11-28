@@ -65,6 +65,7 @@ export function PlanoAlimentar() {
           key={`${pacienteId}-${modo}`}
           ref={mealBankRef}
           pacienteId={pacienteId}
+          nomePaciente={nome}
           modo={modo ?? "novo"}
           onTotalDiario={setTotalDiario}
         />

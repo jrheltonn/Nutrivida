@@ -107,11 +107,12 @@ function carregarRascunho(
 type MealBankProps = {
   onTotalDiario: (total: infoPlano) => void;
   pacienteId?: string;
+  nomePaciente?: string;
   modo?: "novo" | "adaptar";
 };
 
 export const MealBank = forwardRef<MealBankRef, MealBankProps>(
-  ({ onTotalDiario, pacienteId, modo = "novo" }, ref) => {
+  ({ onTotalDiario, pacienteId, nomePaciente, modo = "novo" }, ref) => {
     //Alimento que vou substituir
     const [alimentoSelecionado, setAlimentoSelecionado] =
       useState<Alimentoref | null>(null);
@@ -537,7 +538,9 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
           const { baixarPdfPlanoAlimentar } =
             await import("@/services/pdfPlanoAlimentar");
 
-          await baixarPdfPlanoAlimentar(planoSemanal);
+          await baixarPdfPlanoAlimentar(planoSemanal, {
+            pacienteNome: nomePaciente,
+          });
           // Retorna ao prontuário
           router.back();
         } catch (erroPdf) {
@@ -586,7 +589,6 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
 
     // função para carregar a combinação selecionada
     function carregarCombinacao(config: PlanoSemanal, catalogo: MapaAlimentos) {
-      
       const nutrientes = (id: number) => {
         const info = catalogo.get(id);
         return {
