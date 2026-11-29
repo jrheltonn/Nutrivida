@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { webPointer } from '../../../utils/plataforma';
@@ -9,6 +9,9 @@ export interface Consulta {
   paciente: string;
   horario: string;
   data: string;
+  dataIso?: string;
+  horarioInicio?: string;
+  horarioFim?: string;
   tipo: string;
   observacoes?: string;
   topOffset: number;
@@ -22,10 +25,29 @@ interface ModalDetalhesConsultaProps {
   visible: boolean;
   onClose: () => void;
   consulta: Consulta | null;
+  onEditar?: (consulta: Consulta) => void;
+  onExcluir: (consulta: Consulta) => Promise<void>;
 }
 
-export default function ModalDetalhesConsulta({ visible, onClose, consulta }: ModalDetalhesConsultaProps) {
+export default function ModalDetalhesConsulta({ visible, onClose, consulta, onEditar, onExcluir }: ModalDetalhesConsultaProps) {
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState<string | null>(null);
+
   if (!consulta) return null;
+
+  const confirmarExclusao = async () => {
+    setExcluindo(true);
+    setErroExclusao(null);
+    try {
+      await onExcluir(consulta);
+    } catch (erro) {
+      setErroExclusao(
+        erro instanceof Error ? erro.message : 'Não foi possível excluir a consulta.',
+      );
+      setExcluindo(false);
+    }
+  };
 
   return (
     <Modal
@@ -93,16 +115,57 @@ export default function ModalDetalhesConsulta({ visible, onClose, consulta }: Mo
             ) : null}
           </View>
 
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={[styles.cancelButton, webPointer]} onPress={onClose}>
-              <Text style={styles.cancelButtonText}>Fechar</Text>
-            </TouchableOpacity>
+          {confirmandoExclusao ? (
+            <View style={styles.confirmDeleteContainer}>
+              <Text style={styles.confirmDeleteText}>
+                Deseja realmente excluir esta consulta? Esta ação não pode ser desfeita.
+              </Text>
+              {erroExclusao ? (
+                <Text style={styles.deleteError}>{erroExclusao}</Text>
+              ) : null}
+              <View style={styles.modalFooter}>
+                <TouchableOpacity
+                  style={[styles.cancelButton, webPointer]}
+                  onPress={() => setConfirmandoExclusao(false)}
+                  disabled={excluindo}
+                >
+                  <Text style={styles.cancelButtonText}>Cancelar</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.deleteButton, webPointer, excluindo && styles.disabledButton]}
+                  onPress={confirmarExclusao}
+                  disabled={excluindo}
+                >
+                  <Feather name="trash-2" size={14} color="white" />
+                  <Text style={styles.editButtonText}>
+                    {excluindo ? 'Excluindo...' : 'Confirmar exclusão'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.modalFooter}>
+              <TouchableOpacity style={[styles.cancelButton, webPointer]} onPress={onClose}>
+                <Text style={styles.cancelButtonText}>Fechar</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.editButton, webPointer]} onPress={onClose}>
-              <Feather name="edit-2" size={14} color="white" />
-              <Text style={styles.editButtonText}>Editar Consulta</Text>
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity
+                style={[styles.deleteButton, webPointer]}
+                onPress={() => setConfirmandoExclusao(true)}
+              >
+                <Feather name="trash-2" size={14} color="white" />
+                <Text style={styles.editButtonText}>Excluir</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.editButton, webPointer]}
+                onPress={() => consulta && onEditar?.(consulta)}
+              >
+                <Feather name="edit-2" size={14} color="white" />
+                <Text style={styles.editButtonText}>Editar Consulta</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -123,8 +186,13 @@ const styles = StyleSheet.create({
   detailLabel: { fontSize: 12, color: '#9ca3af', marginBottom: 2 },
   detailValue: { fontSize: 14, fontWeight: '500', color: '#1f2937' },
   modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
+  confirmDeleteContainer: { gap: 12 },
+  confirmDeleteText: { color: '#374151', fontSize: 14 },
+  deleteError: { color: '#b91c1c', fontSize: 13 },
   cancelButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6, backgroundColor: '#f3f4f6' },
   cancelButtonText: { color: '#4b5563', fontWeight: '600', fontSize: 14 },
+  deleteButton: { backgroundColor: '#dc2626', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
+  disabledButton: { opacity: 0.6 },
   editButton: { backgroundColor: '#10b981', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
   editButtonText: { color: 'white', fontWeight: '600', fontSize: 14 },
 });

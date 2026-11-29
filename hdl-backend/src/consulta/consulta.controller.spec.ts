@@ -1,15 +1,33 @@
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConsultaController } from './consulta.controller.js';
 import { ConsultaService } from './consulta.service.js';
 import { VinculoService } from '../auth/vinculo.service.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
+import { CreateConsultaDto } from './dto/create-consulta.dto.js';
+import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
 
 const UUID_PACIENTE = '11111111-1111-1111-1111-111111111111';
 const UUID_NUTRI = '22222222-2222-2222-2222-222222222222';
 const UUID_OUTRO = '33333333-3333-3333-3333-333333333333';
+
+function obterOntemEmBrasilia(): string {
+  const hoje = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const obter = (tipo: string) =>
+    Number(hoje.find((parte) => parte.type === tipo)?.value);
+  return new Date(
+    Date.UTC(obter('year'), obter('month') - 1, obter('day') - 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+}
 
 const consultaServiceMock = {
   findProximaConsulta: vi.fn(),
@@ -147,6 +165,61 @@ describe('ConsultaController', () => {
 
       expect(await controller.remove('1', { user: userNutri })).toEqual({ deleted: true });
       await expect(controller.remove('1', { user: userIntruso })).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('validação da data da consulta', () => {
+    it('rejeita criar consulta em uma data passada', async () => {
+      await expect(
+        controller.create(
+          Object.assign(new CreateConsultaDto(), {
+            data_consulta: obterOntemEmBrasilia(),
+            uuid_nutricionista: UUID_NUTRI,
+            uuid_paciente: UUID_PACIENTE,
+          }),
+          { user: userNutri },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('rejeita alterar a consulta para uma data passada', async () => {
+      consultaServiceMock.findOne.mockResolvedValue({
+        id_consulta: 1,
+        uuid_paciente: UUID_PACIENTE,
+        uuid_nutricionista: UUID_NUTRI,
+        data_consulta: '2000-01-01',
+      });
+
+      await expect(
+        controller.update(
+          '1',
+          Object.assign(new UpdateConsultaDto(), {
+            data_consulta: obterOntemEmBrasilia(),
+          }),
+          { user: userNutri },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(consultaServiceMock.update).not.toHaveBeenCalled();
+    });
+
+    it('permite editar a consulta mantendo sua data passada original', async () => {
+      consultaServiceMock.findOne.mockResolvedValue({
+        id_consulta: 1,
+        uuid_paciente: UUID_PACIENTE,
+        uuid_nutricionista: UUID_NUTRI,
+        data_consulta: '2000-01-01',
+      });
+
+      await controller.update(
+        '1',
+        Object.assign(new UpdateConsultaDto(), {
+          data_consulta: '2000-01-01',
+          horario_inicio: '10:00',
+        }),
+        { user: userNutri },
+      );
+
+      expect(consultaServiceMock.update).toHaveBeenCalledOnce();
     });
   });
 

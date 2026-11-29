@@ -1,5 +1,6 @@
 import {
   Controller,
+  BadRequestException,
   Get,
   Post,
   Body,
@@ -19,6 +20,31 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UsuarioAutenticado } from '../auth/auth.types.js';
 import { VinculoService } from '../auth/vinculo.service.js';
+
+function obterHojeEmBrasilia(): string {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const obter = (tipo: string) =>
+    partes.find((parte) => parte.type === tipo)?.value;
+  return `${obter('year')}-${obter('month')}-${obter('day')}`;
+}
+
+function validarDataNaoAnteriorAHoje(
+  dataConsulta: string,
+  dataExistente?: string,
+): void {
+  const novaData = dataConsulta.slice(0, 10);
+  const dataAtual = dataExistente?.slice(0, 10);
+  if (novaData < obterHojeEmBrasilia() && novaData !== dataAtual) {
+    throw new BadRequestException(
+      'Não é possível agendar ou alterar uma consulta para uma data anterior a hoje.',
+    );
+  }
+}
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('consulta')
@@ -63,6 +89,8 @@ export class ConsultaController {
         'Você só pode criar consultas em que participa',
       );
     }
+
+    validarDataNaoAnteriorAHoje(dto.data_consulta);
 
     const vinculado = await this.vinculoService.nutricionistaAtendePaciente(
       dto.uuid_nutricionista,
@@ -142,6 +170,9 @@ export class ConsultaController {
   ) {
     const consulta = await this.consultaService.findOne(id);
     this.garantirParticipante(req.user, consulta);
+
+    if (dto.data_consulta)
+      validarDataNaoAnteriorAHoje(dto.data_consulta, consulta.data_consulta);
 
     if (
       (dto.uuid_paciente !== undefined &&

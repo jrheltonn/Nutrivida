@@ -19,9 +19,25 @@ registerLocale('pt-BR', ptBR);
 
 const DatePickerCompativel = ReactDatePicker as unknown as React.ComponentType<DatePickerProps>;
 
+function obterHojeEmBrasilia(): Date {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const obter = (tipo: string) => partes.find((parte) => parte.type === tipo)?.value;
+  return new Date(Number(obter('year')), Number(obter('month')) - 1, Number(obter('day')));
+}
+
 interface ModalNovaConsultaProps {
   visible: boolean;
   onClose: () => void;
+  consultaInicial?: {
+    paciente: string;
+    dataIso?: string;
+    horarioInicio?: string;
+  } | null;
   onSalvar: (dados: {
     paciente: string;
     data: string;
@@ -30,12 +46,22 @@ interface ModalNovaConsultaProps {
   }) => Promise<void>;
 }
 
-export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalNovaConsultaProps) {
-  const [nome, setNome] = useState('');
-  const [data, setData] = useState<Date | null>(null);
+export default function ModalNovaConsulta({ visible, onClose, consultaInicial, onSalvar }: ModalNovaConsultaProps) {
+  const hoje = obterHojeEmBrasilia();
+  const [nome, setNome] = useState(() => consultaInicial?.paciente ?? '');
+  const [data, setData] = useState<Date | null>(() => {
+    if (!consultaInicial?.dataIso) return null;
+    const [ano, mes, dia] = consultaInicial.dataIso.split('-').map(Number);
+    return new Date(ano, mes - 1, dia);
+  });
   const [horario, setHorario] = useState<Date | null>(() => {
     const horarioInicial = new Date();
-    horarioInicial.setHours(9, 0, 0, 0);
+    if (consultaInicial?.horarioInicio) {
+      const [hora, minuto] = consultaInicial.horarioInicio.split(':').map(Number);
+      horarioInicial.setHours(hora, minuto, 0, 0);
+    } else {
+      horarioInicial.setHours(9, 0, 0, 0);
+    }
     return horarioInicial;
   });
   const [salvando, setSalvando] = useState(false);
@@ -58,6 +84,16 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
     const ano = dataConsulta.getFullYear();
     const mes = String(dataConsulta.getMonth() + 1).padStart(2, '0');
     const dia = String(dataConsulta.getDate()).padStart(2, '0');
+    const dataIso = `${ano}-${mes}-${dia}`;
+    const hojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    if (
+      dataIso < hojeIso &&
+      (!consultaInicial || dataIso !== consultaInicial.dataIso)
+    ) {
+      setErro('Não é possível agendar ou alterar uma consulta para uma data anterior a hoje.');
+      return;
+    }
+
     const horarioInicio = `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`;
 
     const termino = hora * 60 + minuto + 60;
@@ -68,7 +104,7 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
     try {
       await onSalvar({
         paciente: nome.trim(),
-        data: `${ano}-${mes}-${dia}`,
+        data: dataIso,
         horarioInicio,
         horarioFim,
       });
@@ -86,7 +122,9 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
         <View style={styles.modalCard}>
           {/* Cabeçalho */}
           <View style={styles.header}>
-            <Text style={styles.title}>Agendar Nova Consulta</Text>
+            <Text style={styles.title}>
+              {consultaInicial ? 'Editar Consulta' : 'Agendar Nova Consulta'}
+            </Text>
             <TouchableOpacity onPress={onClose} style={webPointer}>
               <Feather name="x" size={20} color="#6b7280" />
             </TouchableOpacity>
@@ -101,10 +139,11 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Nome Completo do Paciente *</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, consultaInicial && styles.inputDisabled]}
                 placeholder="Ex: Maria Silva"
                 value={nome}
                 onChangeText={setNome}
+                editable={!consultaInicial}
               />
             </View>
 
@@ -114,6 +153,7 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
                 <DatePickerCompativel
                   selected={data}
                   onChange={(novaData: Date | null) => setData(novaData)}
+                  minDate={hoje}
                   dateFormat="dd/MM/yyyy"
                   placeholderText="DD/MM/AAAA"
                   locale="pt-BR"
@@ -165,7 +205,9 @@ export default function ModalNovaConsulta({ visible, onClose, onSalvar }: ModalN
               onPress={handleSalvar}
               disabled={salvando}
             >
-              <Text style={styles.saveText}>{salvando ? 'Salvando...' : 'Salvar Consulta'}</Text>
+              <Text style={styles.saveText}>
+                {salvando ? 'Salvando...' : consultaInicial ? 'Salvar Alterações' : 'Salvar Consulta'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -247,6 +289,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#1f2937',
     backgroundColor: '#f9fafb',
+  },
+  inputDisabled: {
+    color: '#6b7280',
   },
   textArea: {
     minHeight: 70,
