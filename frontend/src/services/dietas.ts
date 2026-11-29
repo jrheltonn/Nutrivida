@@ -3,7 +3,39 @@ import { converterPlanoParaApi } from "@/utils/converterPlanoParaApi";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { API_URL } from "@/config/api";
 
-async function enviarDieta(
+export interface ItemDietaApi {
+  id: string;
+  refeicao_id: string;
+  alimento_id: number;
+  quantidade: number;
+}
+
+export interface RefeicaoDietaApi {
+  id: string;
+  dia_dieta_id: string;
+  tipo: string;
+  horario: string | null;
+  local: string | null;
+  itens: ItemDietaApi[];
+}
+
+export interface DiaDietaApi {
+  id: string;
+  dieta_id: string;
+  dia_da_semana: number; // 1 = Segunda ... 7 = Domingo
+  refeicoes: RefeicaoDietaApi[];
+}
+
+export interface DietaPaciente {
+  id: string;
+  nome: string;
+  uuid_paciente: string;
+  uuid_nutricionista: string;
+  descricao?: string | null;
+  dias: DiaDietaApi[];
+}
+
+export async function salvarDieta(
   plano: ConfiguracaoDieta,
   nomeDieta: string,
   pacienteId: string,
@@ -40,19 +72,17 @@ async function enviarDieta(
   return resposta.json();
 }
 
-export function salvarDieta(
-  plano: ConfiguracaoDieta,
-  nomeDieta: string,
+export async function buscarDietasPaciente(
   pacienteId: string,
-) {
-  return enviarDieta(plano, nomeDieta, pacienteId, "POST");
-}
-
-export function atualizarDieta(
-  dietaId: string,
-  plano: ConfiguracaoDieta,
-  nomeDieta: string,
-  pacienteId: string,
-) {
-  return enviarDieta(plano, nomeDieta, pacienteId, "PATCH", dietaId);
+): Promise<DietaPaciente[]> {
+  const resposta = await fetchAutenticado(
+    `${API_URL}/dietas/paciente/${encodeURIComponent(pacienteId)}`,
+    {
+      method: "GET",
+    },
+  );
+  if (!resposta.ok) {
+    throw new Error(`Erro ao buscar dietas do paciente: ${resposta.status}`);
+  }
+  return (await resposta.json()) as DietaPaciente[];
 }
