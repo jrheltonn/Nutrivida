@@ -1,3 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { ConsultaService, horariosSeSobrepoem } from './consulta.service.js';
+
+describe('horariosSeSobrepoem', () => {
+  it('detects an appointment at the exact same time', () => {
+    expect(horariosSeSobrepoem('09:00', '10:00', '09:00', '10:00')).toBe(true);
+  });
+
+  it('detects partially overlapping appointments', () => {
+    expect(horariosSeSobrepoem('09:30', '10:30', '09:00', '10:00')).toBe(true);
+  });
+
+  it('allows appointments that start when the previous one ends', () => {
+    expect(horariosSeSobrepoem('10:00', '11:00', '09:00', '10:00')).toBe(false);
+  });
+});
+
 import {
   BadRequestException,
   InternalServerErrorException,
@@ -9,8 +26,6 @@ import {
 // IMPORT DO SERVICE: tente nesta ordem até o erro TS2307 sumir
 // 1) reinicie o TS Server (Ctrl+Shift+P > "TypeScript: Restart TS Server")
 // 2) se continuar, use sem extensão
-import { ConsultaService } from './consulta.service.js';
-
 type Result = { data?: any; error?: { message: string } | null };
 type Op = { method: string; args: any[] };
 type Call = { table: string; ops: Op[] };
@@ -82,33 +97,56 @@ describe('ConsultaService', () => {
   describe('create', () => {
     it('deve inserir o DTO na tabela consulta e retornar a linha criada', async () => {
       const criada = consulta();
-      const { service, calls } = makeSupabase({ consulta: [{ data: criada }] });
-      const dto = { uuid_paciente: 'paciente-1' } as any;
+      const { service, calls } = makeSupabase({
+        consulta: [{ data: [] }, { data: criada }],
+      });
+      const dto = {
+        uuid_paciente: 'paciente-1',
+        uuid_nutricionista: 'nutri-1',
+        data_consulta: '2026-12-10',
+        horario_inicio: '14:00',
+        horario_fim: '15:00',
+      } as any;
 
       const result = await service.create(dto);
 
-      expect(calls[0].table).toBe('consulta');
-      expect(argsOf(calls[0], 'insert')).toEqual([[dto]]);
+      expect(calls[1].table).toBe('consulta');
+      expect(argsOf(calls[1], 'insert')).toEqual([[dto]]);
       expect(result).toEqual(criada);
     });
 
     it('não deve gerar id no service (o id vem do banco)', async () => {
       const { service, calls } = makeSupabase({
-        consulta: [{ data: consulta({ id_consulta: 99 }) }],
+        consulta: [{ data: [] }, { data: consulta({ id_consulta: 99 }) }],
       });
 
-      const result = await service.create({} as any);
+      const result = await service.create({
+        uuid_paciente: 'paciente-1',
+        uuid_nutricionista: 'nutri-1',
+        data_consulta: '2026-12-10',
+        horario_inicio: '14:00',
+        horario_fim: '15:00',
+      } as any);
 
-      expect(argsOf(calls[0], 'insert')[0][0]).not.toHaveProperty('id_consulta');
+      expect(argsOf(calls[1], 'insert')[0][0]).not.toHaveProperty('id_consulta');
       expect(result.id_consulta).toBe(99);
     });
 
     it('deve lançar BadRequestException com a mensagem do banco', async () => {
       const { service } = makeSupabase({
-        consulta: [{ error: erro('violates check constraint') }],
+        consulta: [
+          { data: [] },
+          { error: erro('violates check constraint') },
+        ],
       });
 
-      const promise = service.create({} as any);
+      const promise = service.create({
+        uuid_paciente: 'paciente-1',
+        uuid_nutricionista: 'nutri-1',
+        data_consulta: '2026-12-10',
+        horario_inicio: '14:00',
+        horario_fim: '15:00',
+      } as any);
 
       await expect(promise).rejects.toBeInstanceOf(BadRequestException);
       await expect(promise).rejects.toThrow(
@@ -490,21 +528,33 @@ describe('ConsultaService', () => {
   describe('update', () => {
     it('deve atualizar pelo id e retornar a consulta atualizada', async () => {
       const atualizada = consulta({ local: 'Sala 2' });
-      const { service, calls } = makeSupabase({ consulta: [{ data: atualizada }] });
+      const { service, calls } = makeSupabase({
+        consulta: [
+          { data: consulta() },
+          { data: [] },
+          { data: atualizada },
+        ],
+      });
 
       const result = await service.update('1', { local: 'Sala 2' } as any);
 
-      expect(argsOf(calls[0], 'update')).toEqual([[{ local: 'Sala 2' }]]);
-      expect(argsOf(calls[0], 'eq')).toEqual([['id_consulta', '1']]);
+      expect(argsOf(calls[2], 'update')).toEqual([[{ local: 'Sala 2' }]]);
+      expect(argsOf(calls[2], 'eq')).toEqual([['id_consulta', '1']]);
       expect(result).toEqual(atualizada);
     });
 
     it('não deve permitir alterar o id_consulta via DTO', async () => {
-      const { service, calls } = makeSupabase({ consulta: [{ data: consulta() }] });
+      const { service, calls } = makeSupabase({
+        consulta: [
+          { data: consulta() },
+          { data: [] },
+          { data: consulta() },
+        ],
+      });
 
       await service.update('1', { id_consulta: 999, local: 'Sala 2' } as any);
 
-      const payload = argsOf(calls[0], 'update')[0][0];
+      const payload = argsOf(calls[2], 'update')[0][0];
       expect(payload).not.toHaveProperty('id_consulta');
       expect(payload).toEqual({ local: 'Sala 2' });
     });
@@ -522,7 +572,11 @@ describe('ConsultaService', () => {
 
     it('deve lançar BadRequestException em caso de erro do banco', async () => {
       const { service } = makeSupabase({
-        consulta: [{ error: erro('constraint') }],
+        consulta: [
+          { data: consulta() },
+          { data: [] },
+          { error: erro('constraint') },
+        ],
       });
 
       const promise = service.update('1', {} as any);
