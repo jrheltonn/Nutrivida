@@ -6,6 +6,7 @@ import Select from "react-select";
 
 import { styles, selectStyles } from "./GastosEnergeticos.styles";
 import { calcularGastoEnergetico, criarGastoEnergetico, salvarGastoEnergetico } from "../../../services/gastosEnergeticos";
+import { registrarMedicaoDoPaciente } from "@/services/paciente";
 
 const protocolos = [
   { value: "HarrisBenedict", label: "Harris & Benedict (1919)" },
@@ -157,6 +158,40 @@ export default function GastosEnergeticos({ uuidPaciente: uuidRecebido }: { uuid
       setSalvando(false);
     }
   };
+
+  const [salvandoMedicao, setSalvandoMedicao] = useState(false);
+
+  const salvarMedicao = async () => {
+    if (!uuidPaciente) return;
+
+    const alturaNum = paraNumero(altura);
+    const alturaCm = alturaNum === null ? null : alturaNum > 3 ? alturaNum : alturaNum * 100;
+    const pesoNum = paraNumero(peso);
+
+    if (pesoNum === null || pesoNum <= 0) {
+      setFeedback({ tipo: "erro", texto: "Informe um peso válido para salvar a medição." });
+      return;
+    }
+
+    setSalvandoMedicao(true);
+    setFeedback(null);
+    try {
+      await registrarMedicaoDoPaciente(uuidPaciente, {
+        data_medicao: new Date().toISOString().slice(0, 10),
+        peso_kg: pesoNum,
+        altura_cm: alturaCm ?? undefined,
+      });
+      setFeedback({ tipo: "sucesso", texto: "Medição salva com sucesso." });
+    } catch (error) {
+      setFeedback({
+        tipo: "erro",
+        texto: error instanceof Error ? error.message : "Não foi possível salvar a medição.",
+      });
+    } finally {
+      setSalvandoMedicao(false);
+    }
+  };
+
 
   if (carregando) {
     return (
@@ -356,6 +391,20 @@ export default function GastosEnergeticos({ uuidPaciente: uuidRecebido }: { uuid
                 : "Dados do último cálculo salvo. Edite para recalcular."}
             </Text>
           </View>
+          <Pressable
+            style={[styles.addButton, { marginTop: 16, alignSelf: "flex-end" }]}
+            onPress={salvarMedicao}
+            disabled={salvandoMedicao}
+          >
+            {salvandoMedicao ? (
+              <ActivityIndicator size="small" color="#059669" />
+            ) : (
+              <Feather  size={16} color="#059669" />
+            )}
+            <Text style={styles.addButtonText}>
+              {salvandoMedicao ? "Salvando..." : "Salvar medição"}
+            </Text>
+          </Pressable>
         </View>
       </View>
 

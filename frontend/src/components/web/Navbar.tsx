@@ -153,16 +153,7 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.menu}>
-        {/* <Pressable
-          style={styles.item}
-          onPress={() => mudarPagina("config", setAtivo, posicaoY)}
-        >
-          <Octicons
-            name="gear"
-            size={24}
-            color={ativo === "config" ? "#10b981" : "#6b7280"}
-          />
-        </Pressable> */}
+       
         <Pressable
           style={styles.item}
           disabled={saindo}

@@ -237,16 +237,6 @@ export function LayoutBase() {
               isCompact && styles.iconsContainerCompact,
             ]}
           >
-            {/* <TouchableOpacity>
-              <Image
-                source={require("../../../../assets/images/notificacao.png")}
-                style={styles.notificacao}
-              />
-            </TouchableOpacity>
-            <Image
-              source={require("../../../../assets/images/user.png")}
-              style={styles.user}
-            // /> */}
           </View>
         </View>
 
