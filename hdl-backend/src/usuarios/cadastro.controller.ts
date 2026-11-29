@@ -11,14 +11,15 @@ import {
 } from '@nestjs/common';
 
 import { AuthGuard } from '../auth/auth.guard.js';
-import { AuthService } from '../auth/auth.service.js';
-import type { UsuarioAutenticado } from '../auth/auth.types.js';
-import { IsPublic } from '../auth/decorators/public.decorator.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { RolesGuard } from '../auth/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { IsPublic } from '../auth/decorators/public.decorator.js';
+import { VinculoService } from '../auth/vinculo.service.js';
+import type { UsuarioAutenticado } from '../auth/auth.types.js';
+import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { CRUDUsuario } from './crud-usuarios.service.js';
 import type { UpdateMetasPacienteDto } from './dto/update-metas-paciente.dto.js';
+import { AuthService } from '../auth/auth.service.js';
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario
 
@@ -29,7 +30,8 @@ export class CadastroController {
   constructor(
     private readonly authService: AuthService,
     private readonly crudUsuario: CRUDUsuario,
-  ) {}
+    private readonly vinculoService: VinculoService,
+  ) { }
 
   @IsPublic()
   @Post('nutricionista')
@@ -95,6 +97,60 @@ export class CadastroController {
   async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
     return this.crudUsuario.listarMedicoesPaciente(req.user.id);
   }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Post('me/medicoes')
+  async criarMinhaMedicao(
+    @Req() req: { user: UsuarioAutenticado },
+    @Body()
+    dto: {
+      data_medicao: string;
+      peso_kg: number;
+      altura_cm?: number | null;
+      cintura_cm?: number | null;
+      quadril_cm?: number | null;
+    },
+  ) {
+    return this.crudUsuario.criarMedicaoPaciente(req.user.id, dto);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Post('pacientes/:uuid/medicoes')
+  async criarMedicaoDoPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+    @Body()
+    dto: {
+      data_medicao: string;
+      peso_kg: number;
+      altura_cm?: number | null;
+      cintura_cm?: number | null;
+      quadril_cm?: number | null;
+    },
+  ) {
+    await this.crudUsuario.validarVinculoPacienteNutricionista(
+      uuid,
+      req.user.id,
+    );
+    return this.crudUsuario.criarMedicaoPaciente(uuid, dto);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Get('pacientes/:uuid/medicoes')
+  async listarMedicoesDoPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    await this.crudUsuario.validarVinculoPacienteNutricionista(
+      uuid,
+      req.user.id,
+    );
+    return this.crudUsuario.listarMedicoesPaciente(uuid);
+  }
+
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('nutricionista')

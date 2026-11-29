@@ -38,23 +38,7 @@ const REFEICOES_RESUMO: { tipo: TipoRefeicao; titulo: string }[] = [
 
 
 const hidratacaoMock: Hidratacao = { hidratacao: 1.8 };
-const pesoMock: RegistroPeso[] = [
-  { peso: 80, data: "2026-04-01" },
-  { peso: 78, data: "2026-05-01" },
-  { peso: 70, data: "2026-06-01" },
-  { peso: 75, data: "2026-07-01" },
-  { peso: 69.5, data: "2026-08-01" },
-  { peso: 62.8, data: "2026-09-01" },
-];
-const consultaMock: ProximaConsulta = {
-  nomeNutri: "Mariana Alves",
-  crn: "1234",
-  horario: "14:30",
-  dia: "18",
-  mes: "Set.",
-  ano: "2026",
-  iconeNutri: "",
-};
+
 
 function numero(valor: number | string | null | undefined): number {
   const convertido = Number(valor ?? 0);
@@ -177,7 +161,7 @@ export default function HomePaciente() {
       carregarPlano(),
       carregarPesos(),
       carregarRefeicoes(),
-      carregarConsulta,
+      carregarConsulta(),
     ]);
 
     return () => {
