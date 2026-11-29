@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  UseGuards,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+} from '@nestjs/common';
 
 import { AuthService } from '../auth/auth.service.js';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
@@ -36,6 +46,53 @@ export class CadastroController {
   @Get('meus-pacientes')
   async meusPacientes(@Req() req: { user: UsuarioAutenticado }) {
     return this.crudUsuario.listarMeusPacientes(req.user.id);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Get('me/metas')
+  async minhasMetas(@Req() req: { user: UsuarioAutenticado }) {
+    return this.crudUsuario.buscarMetasPaciente(req.user.id);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Get('paciente/:uuidPaciente/metas')
+  async metasDoPaciente(
+    @Param('uuidPaciente', ParseUUIDPipe)
+    uuidPaciente: string,
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    return this.crudUsuario.buscarMetasPaciente(uuidPaciente, req.user.id);
+  }
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Patch('pacientes/:uuidPaciente/metas')
+  async atualizarMetasDoPaciente(
+    @Param('uuidPaciente', ParseUUIDPipe)
+    uuidPaciente: string,
+    @Body()
+    metas: {
+      caloriaMeta: number;
+      carboMeta: number;
+      proteinaMeta: number;
+      gorduraMeta: number;
+      hidratacaoMeta: number;
+    },
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    return this.crudUsuario.atualizarMetasPaciente(
+      uuidPaciente,
+      req.user.id,
+      metas,
+    );
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Get('me/medicoes')
+  async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
+    return this.crudUsuario.listarMedicoesPaciente(req.user.id);
   }
 
   /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder

@@ -5,14 +5,91 @@ import { Usuario } from './entities/usuario.entity.js';
 import { CadastroDto } from '../auth/DTOs/cadastroDto.js';
 import { LoginDto } from '../auth/DTOs/LoginDto.js';
 import { v4 as uuidv4 } from 'uuid';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { SupabaseService } from '../supabase/supabase.service.js';
 import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
 
 @Injectable()
 export class CRUDUsuario implements CRUDInterface<Usuario> {
+  async buscarMetasPaciente(uuid: string, nutricionistaId?: string) {
+    let consulta = this.supabaseService
+      .getClient()
+      .from('paciente')
+      .select(
+        'meta_calorias, meta_carboidrato, meta_proteina, meta_gordura, meta_hidratacao',
+      )
+      .eq('uuid', uuid);
+    if (nutricionistaId !== undefined) {
+      consulta = consulta.eq('uuid_nutricionista', nutricionistaId);
+    }
+    const { data, error } = await consulta.maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      throw new NotFoundException('Paciente não encontrado.');
+    }
+    return {
+      caloriaMeta: Number(data.meta_calorias ?? 0),
+      carboMeta: Number(data.meta_carboidrato ?? 0),
+      proteinaMeta: Number(data.meta_proteina ?? 0),
+      gorduraMeta: Number(data.meta_gordura ?? 0),
+      hidratacaoMeta: Number(data.meta_hidratacao ?? 0),
+    };
+  }
   constructor(private readonly supabaseService: SupabaseService) {}
+
+  async atualizarMetasPaciente(
+    uuidPaciente: string,
+    nutricionistaId: string,
+    metas: {
+      caloriaMeta: number;
+      carboMeta: number;
+      proteinaMeta: number;
+      gorduraMeta: number;
+      hidratacaoMeta: number;
+    },
+  ) {
+    // Valida os valores recebidos
+    if (
+      !metas ||
+      ![
+        metas.caloriaMeta,
+        metas.carboMeta,
+        metas.proteinaMeta,
+        metas.gorduraMeta,
+        metas.hidratacaoMeta,
+      ].every((valor) => Number.isFinite(valor) && valor >= 0)
+    ) {
+      throw new BadRequestException('Metas nutricionais inválidas.');
+    }
+
+    // Atualiza as metas no banco
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .update({
+        meta_calorias: metas.caloriaMeta,
+        meta_carboidrato: metas.carboMeta,
+        meta_proteina: metas.proteinaMeta,
+        meta_gordura: metas.gorduraMeta,
+        meta_hidratacao: metas.hidratacaoMeta,
+      })
+      .eq('uuid', uuidPaciente)
+      .eq('uuid_nutricionista', nutricionistaId)
+      .select('uuid')
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) {
+      throw new NotFoundException('Paciente não encontrado ou não vinculado.');
+    }
+
+    return this.buscarMetasPaciente(uuidPaciente, nutricionistaId);
+  }
 
   async create(dto: CadastroDto): Promise<string> {
     // vai ser usado apenas para criar o registro do novo usuario no banco de dados
@@ -211,5 +288,23 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     }
 
     return data ?? [];
+  }
+
+  async listarMedicoesPaciente(uuidPaciente: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('medicao_corporal')
+      .select('data_medicao, peso_kg')
+      .eq('uuid_paciente', uuidPaciente)
+      .order('data_medicao', { ascending: true });
+
+    if (error) throw error;
+
+    return (data ?? [])
+      .filter((m) => m.peso_kg != null)
+      .map((m) => ({
+        data: m.data_medicao,
+        peso: Number(m.peso_kg),
+      }));
   }
 }

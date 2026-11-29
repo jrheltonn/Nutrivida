@@ -6,9 +6,10 @@ import {
   MealBankRef,
 } from "@/components/web/planoAlimentar/MealBank";
 import { PageHeader } from "@/components/web/planoAlimentar/PageHeader";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { View, StyleSheet } from "react-native";
+import { buscarMetasPaciente } from "@/services/metasPaciente";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -54,12 +55,45 @@ export function PlanoAlimentar() {
     gordura: 0,
   });
 
-  const objetivoTeste = {
-    kcalObj: 1800,
-    proObj: 120,
-    carbObj: 200,
-    gorObj: 60,
-  };
+  const [metasPaciente, setMetasPaciente] = useState({
+    kcalObj: 0,
+    proObj: 0,
+    carbObj: 0,
+    gorObj: 0,
+  });
+  useEffect(() => {
+    let ativo = true;
+
+    setMetasPaciente({
+      kcalObj: 0,
+      proObj: 0,
+      carbObj: 0,
+      gorObj: 0,
+    });
+
+    if (!pacienteId) return;
+    async function carregarMetas() {
+      try {
+        const metas = await buscarMetasPaciente(pacienteId);
+        if (!ativo) return;
+
+        setMetasPaciente({
+          kcalObj: metas.caloriaMeta ?? 0,
+          proObj: metas.proteinaMeta ?? 0,
+          carbObj: metas.carboMeta ?? 0,
+          gorObj: metas.gorduraMeta ?? 0,
+        });
+      } catch (error) {
+        if (!ativo) return;
+
+        console.error("Erro ao carregar metas:", error);
+      }
+    }
+    carregarMetas();
+    return () => {
+      ativo = false;
+    };
+  }, [pacienteId]);
   return (
     <>
       <PageHeader
@@ -78,7 +112,7 @@ export function PlanoAlimentar() {
         />
       </View>
       <BottomBar
-        infoObj={objetivoTeste}
+        infoObj={metasPaciente}
         infoPlano={{
           kcalPlano: totalDiario.kcal,
           proPlano: totalDiario.proteina,

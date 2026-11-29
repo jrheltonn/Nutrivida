@@ -8,6 +8,7 @@ import type {
 } from "@/types/planoAlimentar";
 import { fetchAutenticado } from "@/services/autenticacao";
 import { buscarAlimentos } from "@/services/alimentos";
+import { API_URL } from "@/config/api";
 
 type Props = {
   pacienteId: string;
@@ -74,7 +75,7 @@ const TIPOS_API: Record<string, TipoRefeicao> = {
 
 async function getDietas(pacienteId: string): Promise<DietaAPI[]> {
   const resposta = await fetchAutenticado(
-    `http://localhost:3000/dietas/paciente/${encodeURIComponent(pacienteId)}`,
+    `${API_URL}/dietas/paciente/${encodeURIComponent(pacienteId)}`,
   );
   if (!resposta.ok) {
     throw new Error(`Erro ao buscar dietas: HTTP ${resposta.status}`);

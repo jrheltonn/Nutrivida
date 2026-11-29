@@ -29,6 +29,8 @@ import {
   type DocumentoPaciente,
 } from "@/services/documentos";
 import { ModalFeedback, type FeedbackConfig } from "../shared/ModalFeedback";
+import MetasNutricionais from "@/components/web/Prontuario/MetasNutricionais";
+import GastosEnergeticos from "./GastosEnergeticos";
 
 const pesoMock: RegistroPeso[] = [
   { peso: 80, data: "2026-04-01" },
@@ -38,7 +40,12 @@ const pesoMock: RegistroPeso[] = [
   { peso: 62.8, data: "2026-09-01" },
 ];
 
-type Tab = "Diário e Evolução" | "Anotações Privadas" | "Documentos";
+type Tab =
+  | "Diário e Evolução"
+  | "Gastos Energéticos"
+  | "Metas Nutricionais"
+  | "Anotações Privadas"
+  | "Documentos";
 
 export function Prontuario() {
   const { width } = useWindowDimensions();
@@ -46,13 +53,15 @@ export function Prontuario() {
   const [activeTab, setActiveTab] = useState<Tab>("Diário e Evolução");
   const [value, onChangeText] = useState("");
 
-  const { nome, objetivo, idade, peso, uuidPaciente } = useLocalSearchParams<{
+  const { nome, objetivo, idade, peso, id } = useLocalSearchParams<{
     nome: string;
     objetivo: string;
     idade: string;
     peso: string;
-    uuidPaciente: string;
+    id: string;
   }>();
+
+  const uuidPaciente = id;
 
   const [ultimoPlano, setUltimoPlano] = useState<DietaPaciente | null>(null);
   const [carregandoPlano, setCarregandoPlano] = useState(true);
@@ -325,6 +334,14 @@ export function Prontuario() {
               }}
             />
           </View>
+        )}
+
+        {activeTab === "Gastos Energéticos" && (
+          <GastosEnergeticos uuidPaciente={uuidPaciente} />
+        )}
+
+        {activeTab === "Metas Nutricionais" && (
+          <MetasNutricionais uuidPaciente={uuidPaciente} nomePaciente={nome} />
         )}
 
         {activeTab === "Anotações Privadas" && (

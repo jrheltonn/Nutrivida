@@ -19,6 +19,22 @@ const fatoresAtividade: Record<string, number> = {
 @Injectable()
 export class GastoEnergeticoService {
   constructor(private readonly supabaseService: SupabaseService) {}
+  async buscarUltimo(uuidPaciente: string) {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('calculo_gasto_energetico')
+      .select('*')
+      .eq('uuid_paciente', uuidPaciente)
+      .order('data_calculo', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
 
   calcular(uuidPaciente: string, dto: GastoEnergeticoDto) {
     const estrategia = estrategias[dto.metodo as MetodoCalculo];

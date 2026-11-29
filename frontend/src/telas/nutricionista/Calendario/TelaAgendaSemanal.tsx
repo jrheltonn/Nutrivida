@@ -15,6 +15,25 @@ const API_CONSULTAS = `${API_URL}/consulta`;
 interface DadosNovaConsulta {
   paciente: string;
   data: string;
+  horarioInicio: string;
+  horarioFim: string;
+}
+
+interface PacienteApi {
+  uuid: string;
+  usuario: {
+    nome: string;
+  } | null;
+}
+
+interface ConsultaBackend {
+  id_consulta: number;
+  uuid_paciente: string;
+  uuid_nutricionista: string;
+  data_consulta: string;
+  horario_inicio: string;
+  horario_fim: string;
+  local?: string;
 }
 
 function obterIdNutricionista(token: string): string {
@@ -66,14 +85,39 @@ export default function TelaAgendaSemanal() {
             ),
           );
 
-        const dados = (await response.json()) as ConsultaApi[];
+        const dados = (await response.json()) as ConsultaBackend[];
         if (!Array.isArray(dados))
           throw new Error("A API retornou uma lista de consultas inválida.");
-        const consultasDoNutricionista = dados.filter(
-          (consulta) =>
-            consulta.nutricionista.toLowerCase() ===
-            nutricionistaId.toLowerCase(),
+
+        const respostaPacientes = await fetchAutenticado(
+          `${API_URL}/cadastro/meus-pacientes`,
         );
+        if (!respostaPacientes.ok)
+          throw new Error("Não foi possível carregar os nomes dos pacientes.");
+
+        const pacientes = (await respostaPacientes.json()) as PacienteApi[];
+        const nomesPacientes = new Map(
+          pacientes.map((paciente) => [
+            paciente.uuid.toLowerCase(),
+            paciente.usuario?.nome ?? "Nome não informado",
+          ]),
+        );
+
+        const consultasDoNutricionista = dados
+          .filter(
+            (consulta) =>
+              consulta.uuid_nutricionista.toLowerCase() ===
+              nutricionistaId.toLowerCase(),
+          )
+          .map((consulta) => ({
+            id: String(consulta.id_consulta),
+            paciente:
+              nomesPacientes.get(consulta.uuid_paciente.toLowerCase()) ??
+              "Nome não informado",
+            nutricionista: consulta.uuid_nutricionista,
+            data: `${consulta.data_consulta}T${consulta.horario_inicio}`,
+            status: "Confirmado",
+          }));
         if (telaAtiva) setConsultas(consultasDoNutricionista);
       } catch (erroCarregamento) {
         if (telaAtiva) {
@@ -100,14 +144,33 @@ export default function TelaAgendaSemanal() {
       throw new Error("Faça login novamente para agendar uma consulta.");
 
     const nutricionistaId = obterIdNutricionista(token);
+    const respostaPacientes = await fetchAutenticado(
+      `${API_URL}/cadastro/meus-pacientes`,
+    );
+    if (!respostaPacientes.ok)
+      throw new Error("Não foi possível identificar os pacientes vinculados.");
+
+    const pacientes = (await respostaPacientes.json()) as PacienteApi[];
+    const paciente = pacientes.find(
+      (item) =>
+        item.usuario?.nome?.trim().toLowerCase() ===
+        dados.paciente.trim().toLowerCase(),
+    );
+    if (!paciente)
+      throw new Error(
+        "Paciente não encontrado entre os pacientes vinculados a este nutricionista.",
+      );
+
     const response = await fetchAutenticado(API_CONSULTAS, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        paciente: dados.paciente,
-        nutricionista: nutricionistaId,
-        data: dados.data,
-        status: "Confirmado",
+        uuid_paciente: paciente.uuid,
+        uuid_nutricionista: nutricionistaId,
+        data_consulta: dados.data,
+        horario_inicio: dados.horarioInicio,
+        horario_fim: dados.horarioFim,
+        local: "Presencial",
       }),
     });
 
@@ -116,8 +179,18 @@ export default function TelaAgendaSemanal() {
         await mensagemErro(response, "Não foi possível salvar a consulta."),
       );
 
-    const consultaCriada = (await response.json()) as ConsultaApi;
-    setConsultas((consultasAtuais) => [...consultasAtuais, consultaCriada]);
+    const consultaCriada = (await response.json()) as ConsultaBackend;
+    const consultaParaAgenda: ConsultaApi = {
+      id: String(consultaCriada.id_consulta),
+      paciente: dados.paciente,
+      nutricionista: nutricionistaId,
+      data: `${consultaCriada.data_consulta}T${consultaCriada.horario_inicio}`,
+      status: "Confirmado",
+    };
+    setConsultas((consultasAtuais) => [
+      ...consultasAtuais,
+      consultaParaAgenda,
+    ]);
     setErro(null);
   };
 

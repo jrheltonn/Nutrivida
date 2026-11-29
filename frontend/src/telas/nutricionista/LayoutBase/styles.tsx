@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { colors } from "../../../styles/colors";
+import { fonts } from "../../../styles/fonts";
 
 export const styles = StyleSheet.create({
     container: {
@@ -11,12 +12,13 @@ export const styles = StyleSheet.create({
     },
     titulo: {
         fontSize: 18,
-        fontWeight: "700",
+        fontFamily: fonts.bold,
         color: colors.titulo,
         marginBottom: 4,     
     },
     subtitulo: {
         fontSize: 14,
+        fontFamily: fonts.regular,
         color: colors.subtitulo,
         marginBottom: 4,
     },
@@ -89,7 +91,7 @@ export const styles = StyleSheet.create({
     },
     hora: {
         fontSize: 16,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
         color: colors.subtitulo,
         borderRadius: 8,
         backgroundColor: colors.secondary,
@@ -147,11 +149,20 @@ export const styles = StyleSheet.create({
     },
     tituloColuna: {
         fontSize: 16,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
         color: colors.subtitulo,
     },
     colunaPaciente: {
         flex: 2,
+    },
+    colunaPlano: {
+        flex: 0.55,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    colunaPlanoCabecalho: {
+        flex: 0.55,
+        textAlign: "center",
     },
     colunaObjetivo: {
         flex: 1,
@@ -204,7 +215,7 @@ export const styles = StyleSheet.create({
     },
     textoBotaoAdicionar: {
         color: "white",
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
     },
     listaPacientes: {
         marginTop: 16,
@@ -229,9 +240,27 @@ export const styles = StyleSheet.create({
         paddingHorizontal: 18,
         borderRadius: 4,
     },
+    pacienteAcoes: {
+        flex: 1,
+        gap: 6,
+        alignItems: "stretch",
+    },
+    pacienteBotaoAcoes: {
+        alignSelf: "stretch",
+        paddingVertical: 6,
+        paddingHorizontal: 4,
+    },
+    botaoIconePlano: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.primary,
+    },
     verProntuario: {
         color: colors.primary,
-        fontWeight: "bold",
+        fontFamily: fonts.bold,
         
     },
     pacienteInfo: {

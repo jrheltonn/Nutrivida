@@ -74,3 +74,12 @@ export async function salvarGastoEnergetico(
 
   return verificarResposta(response);
 }
+export async function buscarUltimoGastoEnergetico(
+  uuidPaciente: string,
+): Promise<GastoEnergetico | null> {
+  const response = await fetchAutenticado(`${API}/ultimo/${uuidPaciente}`, {
+    method: "GET",
+  });
+  const { registro } = await verificarResposta(response);
+  return registro ?? null;
+}

@@ -2,6 +2,7 @@ import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
+import { formatarObjetivo } from "@/utils/formatarObjetivo";
 
 interface pacienteProps {
   nomePct: string;
@@ -38,7 +39,7 @@ export function HeaderProntuario({
       <View style={{ flexDirection: "column" }}>
         <Text style={styles.title}>{nomePct}</Text>
         <Text style={styles.description}>
-          {idadePct} anos 
+          {idadePct ? `${idadePct} anos` : "Idade não informada"} · ID: #{idPct}
         </Text>
       </View>
 
@@ -55,23 +56,6 @@ export function HeaderProntuario({
           </Text>
         </Pressable>
 
-        <Pressable
-          style={styles.botaoEditar}
-          onPress={() => {
-            router.push({
-              pathname: "/nutricionista/gastosEnergeticos",
-              params: {
-                uuidPaciente: idPct,
-              },
-            });
-          }}
-        >
-          <Ionicons name="flash-outline" size={20} color="333" />
-          <Text style={[styles.description, { color: "#000000ff" }]}>
-            Calcular gasto energético
-          </Text>
-        </Pressable>
-
         <View style={styles.objetivo}>
           <Text
             style={[
@@ -84,7 +68,7 @@ export function HeaderProntuario({
               },
             ]}
           >
-            {objetivoPct}
+            {formatarObjetivo(objetivoPct)}
           </Text>
         </View>
       </View>
@@ -161,12 +145,13 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignContent: "center",
     height: 40,
-    width: 230,
+    minWidth: 230,
+    paddingHorizontal: 20,
     borderWidth: 1,
     borderColor: "#34d399",
     backgroundColor: "#34d39933",
     borderRadius: 30,
     flexWrap: "wrap",
-    padding: 8,
+    paddingVertical: 8,
   },
 });

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseUUIDPipe,
   Post,
@@ -20,6 +21,20 @@ export class GastoEnergeticoController {
     private readonly gastoEnergeticoService: GastoEnergeticoService,
     private readonly vinculoService: VinculoService,
   ) {}
+
+  @Get('ultimo/:uuidPaciente')
+  async buscarUltimo(
+    @Param('uuidPaciente', ParseUUIDPipe) uuidPaciente: string,
+    @Req() req: any,
+  ) {
+    await this.vinculoService.garantirNutricionistaDoPaciente(
+      req.user,
+      uuidPaciente,
+    );
+    return {
+      registro: await this.gastoEnergeticoService.buscarUltimo(uuidPaciente),
+    };
+  }
 
   @Post('calcular/:uuidPaciente')
   async calcular(
