@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./LoginWeb.styles";
 import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function LoginWeb() {
   const { login, erroAutenticacao } = useAuth();
@@ -13,6 +14,7 @@ export default function LoginWeb() {
   // Estados para guardar os dados digitados
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [nome, setNome] = useState("");
   const [crn, setCrn] = useState("");
   const [numeroInscricao, setNumeroInscricao] = useState("");
@@ -84,14 +86,28 @@ export default function LoginWeb() {
 
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Senha</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Informe sua senha"
-                  placeholderTextColor="#B3B3B3"
-                  secureTextEntry
-                  value={senha}
-                  onChangeText={setSenha}
-                />
+                <View style={styles.senhaContainer}>
+                  <TextInput
+                    style={[styles.input, styles.senhaInput]}
+                    placeholder="Informe sua senha"
+                    placeholderTextColor="#B3B3B3"
+                    secureTextEntry={!mostrarSenha}
+                    value={senha}
+                    onChangeText={setSenha}
+                  />
+                  <Pressable
+                    onPress={() => setMostrarSenha((v) => !v)}
+                    style={styles.olhoBotao}
+                    accessibilityRole="button"
+                    accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                  >
+                    <Ionicons
+                      name={mostrarSenha ? "eye-off-outline" : "eye-outline"}
+                      size={22}
+                      color="#8C8C8C"
+                    />
+                  </Pressable>
+                </View>
               </View>
             </View>
 
