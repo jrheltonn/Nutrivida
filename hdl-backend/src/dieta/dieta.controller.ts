@@ -34,11 +34,12 @@ export class DietaController {
     @Body() dto: CreateDietaDto,
     @Req() req: any,
   ): Promise<Dieta> {
+    const nutricionistaId = req.user.id;
     await this.vinculoService.garantirNutricionistaDoPaciente(
       req.user,
       pacienteId,
     );
-    return await this.dietaService.create(dto, pacienteId);
+    return await this.dietaService.create(dto, pacienteId, nutricionistaId);
   }
 
   @Roles('nutricionista', 'paciente')
@@ -64,7 +65,7 @@ export class DietaController {
   }
 
   @Roles('nutricionista')
-  @Patch(':id') //metadados apenas
+  @Patch(':id/metadados')
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateDietaDto,
@@ -81,6 +82,26 @@ export class DietaController {
       nome: dto.nome,
       descricao: dto.descricao,
     });
+    if (novaDieta === null)
+      throw new NotFoundException('Dieta não encontrada.');
+    return novaDieta;
+  }
+
+  @Roles('nutricionista')
+  @Patch(':id')
+  async patchConteudo(
+    @Param('id') id: string,
+    @Body() dto: CreateDietaDto,
+    @Req() req: any,
+  ): Promise<Dieta> {
+    const dieta = await this.dietaService.findById(id);
+    if (dieta === null) throw new NotFoundException('Dieta não encontrada.');
+    await this.vinculoService.garantirNutricionistaDoPaciente(
+      req.user,
+      dieta.uuid_paciente,
+    );
+
+    const novaDieta = await this.dietaService.replace(id, dto);
     if (novaDieta === null)
       throw new NotFoundException('Dieta não encontrada.');
     return novaDieta;

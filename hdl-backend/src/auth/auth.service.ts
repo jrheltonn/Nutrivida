@@ -1,15 +1,13 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { LoginDto } from './DTOs/LoginDto.js';
 import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
-import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
-import { v4 as uuidv4 } from 'uuid';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
 import { UsuarioBuilder } from '../usuarios/usuario-builder.service.js';
 import { jwtConstants } from './constants.js';
+import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
-import { catchError } from 'rxjs';
+import { LoginDto } from './DTOs/LoginDto.js';
 
 @Injectable() //diz pro nest que é um providers
 export class AuthService {
@@ -141,7 +139,7 @@ export class AuthService {
 
     this.usuarioBuilder.iniciar(userData);
     await this.usuarioBuilder.buildNutricionista();
-    // await this.usuarioBuilder.buildPaciente();
+    await this.usuarioBuilder.buildPaciente();
 
     const utilizadorSessao = this.usuarioBuilder.getUsuario();
     utilizadorSessao.senha_hash = ''; // Remove a senha
@@ -160,7 +158,10 @@ export class AuthService {
       delete payload.exp;
 
       // Gera novos tokens
-      const novoAccessToken = await this.jwtService.signAsync(payload);
+      const novoAccessToken = await this.jwtService.signAsync(payload, {
+        secret: jwtConstants.secret,
+        expiresIn: '600s',
+      });
       const novoRefreshToken = await this.jwtService.signAsync(payload, {
         secret: jwtConstants.refreshSecret,
         expiresIn: '7d',

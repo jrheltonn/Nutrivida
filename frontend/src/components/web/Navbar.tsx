@@ -1,52 +1,27 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
-import { View, Pressable, Image, StyleSheet, Animated } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import { View, Pressable, StyleSheet, Animated } from "react-native";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import Feather from "@expo/vector-icons/Feather";
 import Octicons from "@expo/vector-icons/Octicons";
 import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Os tipos de páginas presentes no projeto
-type PaginaAtiva =
-  | "dashboard"
-  | "calendar"
-  | "dieta"
-  | "mensagem"
-  | "config"
-  | "logout";
+type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
 //Propriedades que a parte superior e inferior da navBar recebe. A página que ta ativa(ativo), a função que muda a variavel ativo(setAtivo) e a posição do elemento animado(posicaoY)
 type Props = {
   ativo: PaginaAtiva;
-  setAtivo: React.Dispatch<React.SetStateAction<PaginaAtiva>>;
-  posicaoY: Animated.Value;
+  selecionarPagina: (pagina: PaginaAtiva) => void;
 };
-//--------------------------------------------------ELEMENTO ANIMADO(POSIÇÃO)--------------------------------------------------------------------------------
-const posicoes: Record<PaginaAtiva, number> = {
-  dashboard: 0,
-  calendar: 68,
-  dieta: 136,
-  mensagem: 204,
-  config: 592,
-  logout: 660,
-};
-//--------------------------------------------------FUNÇÃO PARA MUDAR DE PÁGINA--------------------------------------------------------------------------------
-function mudarPagina(
-  ativo: PaginaAtiva,
-  setAtivo: React.Dispatch<React.SetStateAction<PaginaAtiva>>,
-  posicaoY: Animated.Value,
-) {
-  setAtivo(ativo);
-  //Quadrado com comportamento de mola
-  Animated.spring(posicaoY, {
-    toValue: posicoes[ativo],
-    useNativeDriver: true,
-    damping: 13,
-    stiffness: 100,
-    mass: 0.8,
-  }).start();
-}
+type ElementRef = React.ComponentRef<typeof View>;
 //--------------------------------------------------COMPONENTE NAVBAR WEB(NUTRICIONISTA)---------------------------------------------------------------------
 export function Navbar({
   page,
@@ -58,29 +33,70 @@ export function Navbar({
   //Detecta a página atual que o nutricionista está
   const [ativo, setAtivo] = useState<PaginaAtiva>(page);
   //Indica a posição em que o quadrado verde claro deve estar
-  const posicaoY = useRef(new Animated.Value(posicoes[page])).current;
+  const posicaoY = useMemo(() => new Animated.Value(0), []);
+  const navbarRef = useRef<ElementRef>(null);
+  const itensRef = useRef<Partial<Record<PaginaAtiva, ElementRef | null>>>({});
+
+  const moverIndicador = useCallback(
+    (pagina: PaginaAtiva) => {
+      const navbar = navbarRef.current;
+      const item = itensRef.current[pagina];
+      if (!navbar || !item) return;
+
+      navbar.measureInWindow((_, navbarY) => {
+        item.measureInWindow((_, itemY) => {
+          Animated.spring(posicaoY, {
+            toValue: itemY - navbarY,
+            useNativeDriver: true,
+            damping: 13,
+            stiffness: 100,
+            mass: 0.8,
+          }).start();
+        });
+      });
+    },
+    [posicaoY],
+  );
+
+  const selecionarPagina = useCallback(
+    (pagina: PaginaAtiva) => {
+      setAtivo(pagina);
+      moverIndicador(pagina);
+    },
+    [moverIndicador],
+  );
 
   useEffect(() => {
+    // Keep the selected item aligned with route changes from outside the navbar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAtivo(page);
-    Animated.spring(posicaoY, {
-      toValue: posicoes[page],
-      useNativeDriver: true,
-      damping: 13,
-      stiffness: 100,
-      mass: 0.8,
-    }).start();
-  }, [page, posicaoY]);
+    moverIndicador(page);
+  }, [page, moverIndicador]);
 
   return (
     <>
-      <View style={styles.navbar}>
+      <View ref={navbarRef} style={styles.navbar}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.quadrado_ativo,
+            {
+              transform: [{ translateY: posicaoY }],
+            },
+          ]}
+        />
         <Superior
           ativo={ativo}
-          setAtivo={setAtivo}
-          posicaoY={posicaoY}
+          selecionarPagina={selecionarPagina}
+          itensRef={itensRef}
+          moverIndicador={moverIndicador}
           pacienteSelecionado={pacienteSelecionado}
         />
-        <Inferior ativo={ativo} setAtivo={setAtivo} posicaoY={posicaoY} />
+        <Inferior
+          ativo={ativo}
+          selecionarPagina={selecionarPagina}
+          itensRef={itensRef}
+        />
       </View>
     </>
   );
@@ -88,10 +104,17 @@ export function Navbar({
 //Parte superior da Navbar
 function Superior({
   ativo,
-  setAtivo,
-  posicaoY,
+  selecionarPagina,
+  itensRef,
+  moverIndicador,
   pacienteSelecionado,
-}: Props & { pacienteSelecionado: boolean }) {
+}: Props & {
+  pacienteSelecionado: boolean;
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
+  moverIndicador: (pagina: PaginaAtiva) => void;
+}) {
   return (
     <>
       <View style={styles.container}>
@@ -99,22 +122,16 @@ function Superior({
           <Ionicons name="leaf-outline" size={24} color="white" />
         </View>
         <View style={styles.menu}>
-          <Animated.View
-            style={[
-              styles.quadrado_ativo,
-              {
-                transform: [
-                  {
-                    translateY: posicaoY,
-                  },
-                ],
-              },
-            ]}
-          />
           <Pressable
+            ref={(ref) => {
+              itensRef.current.dashboard = ref;
+            }}
+            onLayout={() => {
+              if (ativo === "dashboard") moverIndicador("dashboard");
+            }}
             style={styles.item}
             onPress={() => {
-              mudarPagina("dashboard", setAtivo, posicaoY);
+              selecionarPagina("dashboard");
               router.push("/nutricionista/layoutbase");
             }}
           >
@@ -125,9 +142,15 @@ function Superior({
             />
           </Pressable>
           <Pressable
+            ref={(ref) => {
+              itensRef.current.calendar = ref;
+            }}
+            onLayout={() => {
+              if (ativo === "calendar") moverIndicador("calendar");
+            }}
             style={styles.item}
             onPress={() => {
-              mudarPagina("calendar", setAtivo, posicaoY);
+              selecionarPagina("calendar");
               router.push("/nutricionista/gradeCalendario");
             }}
           >
@@ -137,53 +160,47 @@ function Superior({
               color={ativo === "calendar" ? "#10b981" : "#6b7280"}
             />
           </Pressable>
-          <Pressable
-            disabled={!pacienteSelecionado}
-            style={styles.item}
-            onPress={() => {
-              mudarPagina("dieta", setAtivo, posicaoY);
-              router.push("/nutricionista/planoAlimentar");
-            }}
-          >
-            <Image
-              source={require("../../../assets/images/fork-and-knife.png")}
-              style={{
-                width: 24,
-                height: 24,
-                tintColor: !pacienteSelecionado
-                  ? "#CBD5E1"
-                  : ativo === "dieta"
-                    ? "#10b981"
-                    : "#6b7280",
-              }}
-            />
-          </Pressable>
-          <Pressable
-            style={styles.item}
-            onPress={() => {
-              mudarPagina("mensagem", setAtivo, posicaoY);
-              //router.push("/nutricionista/mensagens");
-            }}
-          >
-            <Feather
-              name="message-circle"
-              size={24}
-              color={ativo === "mensagem" ? "#10b981" : "#6b7280"}
-            />
-          </Pressable>
         </View>
       </View>
     </>
   );
 }
 //Parte inferior da Navbar
-function Inferior({ ativo, setAtivo, posicaoY }: Props) {
+function Inferior({
+  ativo,
+  selecionarPagina,
+  itensRef,
+}: Props & {
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
+}) {
+  const { logout } = useAuth();
+  const [saindo, setSaindo] = useState(false);
+
+  const sair = async () => {
+    if (saindo) return;
+    setSaindo(true);
+    selecionarPagina("logout");
+    try {
+      await logout();
+    } finally {
+      router.replace("/" as any);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.menu}>
         <Pressable
+          ref={(ref) => {
+            itensRef.current.config = ref;
+          }}
+          onLayout={() => {
+            if (ativo === "config") selecionarPagina("config");
+          }}
           style={styles.item}
-          onPress={() => mudarPagina("config", setAtivo, posicaoY)}
+          onPress={() => selecionarPagina("config")}
         >
           <Octicons
             name="gear"
@@ -192,8 +209,15 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
           />
         </Pressable>
         <Pressable
+          ref={(ref) => {
+            itensRef.current.logout = ref;
+          }}
+          onLayout={() => {
+            if (ativo === "logout") selecionarPagina("logout");
+          }}
           style={styles.item}
-          onPress={() => mudarPagina("logout", setAtivo, posicaoY)}
+          disabled={saindo}
+          onPress={sair}
         >
           <MaterialCommunityIcons
             name="logout"
@@ -213,7 +237,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: "100%",
     alignItems: "center",
-    gap: 300,
+    justifyContent: "space-between",
     backgroundColor: "#F8FAFC",
     borderRightWidth: 2,
     borderRightColor: "#E5E7EB",
@@ -237,6 +261,8 @@ const styles = StyleSheet.create({
   //Quadrado para indicar em qual seção o nutricionista está
   quadrado_ativo: {
     position: "absolute",
+    left: 30,
+    top: 0,
     width: 40,
     height: 40,
     backgroundColor: "rgba(16,185,129,0.12)",
@@ -252,7 +278,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 10,
   },
-  
+
   menu: {
     position: "relative",
     gap: 28,

@@ -14,9 +14,9 @@ export class Usuario {
      senha_hash: string; // pesquisar sobre modulos de criptografia
      telefone: string;
      foto: any; // pesquisar sobre referencia para arquivos de foto (.png, .jpg, ...)
-     perfilPaciente: PerfilPaciente;
+     perfilPaciente?: PerfilPaciente;
      perfilResponsavel: PerfilResponsavel;
-     perfilNutricionista: PerfilNutricionista;
+     perfilNutricionista?: PerfilNutricionista;
      documentos: Documento[];
 
     constructor(uuid: string, nome: string, email: string, senhahash: string) { // o constructor basico para a criacao dado um dto

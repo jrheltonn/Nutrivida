@@ -28,9 +28,13 @@ export function converterPlanoParaApi(
   plano: ConfiguracaoDieta,
   nomeDieta: string,
 ) {
+  const diasCadastrados = plano.configuracoes.flatMap((config) => config.dias);
+  if (new Set(diasCadastrados).size !== diasCadastrados.length) {
+    throw new Error("Não é possível salvar uma dieta com dias duplicados.");
+  }
   const dias = plano.configuracoes.flatMap((config) =>
     config.dias.map((dia) => ({
-      diaDaSemana: numeroDia[dia],
+      dia_da_semana: numeroDia[dia],
 
       refeicoes: (
         Object.entries(config.refeicoes) as [
@@ -43,9 +47,11 @@ export function converterPlanoParaApi(
         return [
           {
             tipo: tipoApi[tipo],
-            ...(refeicao.horario ? { horario: refeicao.horario } : {}),
+            ...(refeicao.horario
+              ? { horario: refeicao.horario.slice(0, 5) }
+              : {}),
             itens: refeicao.alimentos.map((alimento) => ({
-              alimentoId: alimento.id,
+              alimento_id: alimento.id,
               quantidade: alimento.quantidade,
               unidade: "g",
               substitutos: alimento.substitutos.map((substituto) => ({

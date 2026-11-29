@@ -2,6 +2,7 @@ import { StyleSheet, View, Text, Pressable, Image } from "react-native";
 import { fonts } from "@/styles/fonts";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
+import { formatarObjetivo } from "@/utils/formatarObjetivo";
 
 interface pacienteProps {
   nomePct: string;
@@ -38,12 +39,12 @@ export function HeaderProntuario({
       <View style={{ flexDirection: "column" }}>
         <Text style={styles.title}>{nomePct}</Text>
         <Text style={styles.description}>
-          {idadePct} anos · ID: #{idPct}
+          {idadePct ? `${idadePct} anos` : "Idade não informada"} · ID: #{idPct}
         </Text>
       </View>
 
       <View
-        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 15 }}
+        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 12 }}
       >
         <Pressable
           style={styles.botaoEditar}
@@ -67,7 +68,7 @@ export function HeaderProntuario({
               },
             ]}
           >
-            {objetivoPct}
+            {formatarObjetivo(objetivoPct)}
           </Text>
         </View>
       </View>
@@ -133,7 +134,6 @@ export const styles = StyleSheet.create({
     alignItems: "flex-end",
     padding: 8,
     height: 40,
-    width: 135,
     borderWidth: 1,
     borderColor: "#c6c6c6",
     borderRadius: 12,
@@ -145,12 +145,13 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignContent: "center",
     height: 40,
-    width: 230,
+    minWidth: 230,
+    paddingHorizontal: 20,
     borderWidth: 1,
     borderColor: "#34d399",
     backgroundColor: "#34d39933",
     borderRadius: 30,
     flexWrap: "wrap",
-    padding: 8,
+    paddingVertical: 8,
   },
 });

@@ -50,7 +50,7 @@ export default function HidratacaoInfo({total, meta}: HidratacaoProps) {
             </View>
 
             <View style={{flexDirection: 'column', flex: 1, alignItems: 'flex-end', marginLeft: 'auto', marginRight: 5, }}>
-                <Text style={[styles.description, {fontSize: 9}]}> Ver mais {'>'}</Text>
+               
                 
                 <View style={styles.informativo}>
                     <Image 

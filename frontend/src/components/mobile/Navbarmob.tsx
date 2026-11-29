@@ -3,13 +3,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 
 type Props = {
-    activeTab: string;
-}
+  activeTab: string;
+};
 
 export default function Navbar({ activeTab = "Diario" }: Props) {
-    const router = useRouter();
+  const router = useRouter();
 
-    const paginas = [
+  const paginas = [
     {
       name: "Home",
       icon: "home-outline",
@@ -27,12 +27,6 @@ export default function Navbar({ activeTab = "Diario" }: Props) {
       icon: "document-text-outline",
       activeIcon: "document-text",
       route: "/paciente/plano",
-    },
-    {
-      name: "Mensagens",
-      icon: "chatbox-ellipses-outline",
-      activeIcon: "chatbox-ellipses",
-      route: "/paciente/mensagens",
     },
   ];
 
@@ -81,8 +75,3 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 });
-
-
-
-
-
