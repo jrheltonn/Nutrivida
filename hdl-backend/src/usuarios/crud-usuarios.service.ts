@@ -11,6 +11,8 @@ import { CadastroDto } from '../auth/DTOs/cadastroDto.js';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto } from '../auth/DTOs/cadastroPacienteDTO.js';
 import { LoginDto } from '../auth/DTOs/LoginDto.js';
+import { UpdatePacienteDto } from '../auth/DTOs/updatePacienteDto.js';
+import { UpdateUsuarioDto } from '../auth/DTOs/updateUsuarioDto.js';
 import { CRUDInterface } from '../database/crud.interface.js';
 import { SupabaseService } from '../supabase/supabase.service.js';
 import type { UpdateMetasPacienteDto } from './dto/update-metas-paciente.dto.js';
@@ -42,6 +44,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       hidratacaoMeta: Number(data.meta_hidratacao ?? 0),
     };
   }
+
   constructor(private readonly supabaseService: SupabaseService) {}
 
   async create(dto: CadastroDto): Promise<string> {
@@ -85,16 +88,40 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
     return data as {}[];
   }
 
-  update(id: string, data: CadastroDto): Promise<Usuario> {
-    // vai ser usado quando o usuario quiser modificar algum dado do seu perfil
-    return new Promise<Usuario>((resolve, reject) => {});
+  async update(dto: UpdateUsuarioDto): Promise<{}[]> {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('usuario')
+      .update({
+        nome: dto.nome,
+        senha_hash: dto.senha,
+        telefone: dto.telefone,
+        foto: dto.foto,
+      })
+      .eq('uuid', dto.uuid)
+      .select();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data) {
+      throw new NotFoundException();
+    }
+
+    return data as {}[];
   }
 
-  delete(id: string): Promise<void> {
-    // unicamente utilizado para remover
-    return new Promise<void>((resolve, reject) => {
-      // o delete vai pegar um dado id e simplesmente dar um DROP no SQL, em geral bem simples
-    });
+  async delete(id: string): Promise<void> {
+    const { error } = await this.supabaseService
+      .getClient()
+      .from('usuario')
+      .delete()
+      .eq('uuid', id);
+
+    if (error) {
+      throw error;
+    }
   }
 
   async createNutri(dto: CadastroNutricionistaDto): Promise<string> {
@@ -196,7 +223,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .getClient()
       .from('paciente')
       .select(
-        'uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes',
+        'uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes, primeiro_acesso',
       )
       .eq('uuid', uuid)
       .limit(1);
@@ -208,6 +235,31 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
 
     if (!data) {
       throw new NotFoundException('Paciente não encontrado');
+    }
+
+    return data as {}[];
+  }
+
+  async updatePaciente(dto: UpdatePacienteDto): Promise<{}[]> {
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .from('paciente')
+      .update({
+        meta: dto.meta,
+        data_nascimento: dto.data_nascimento,
+        preferencias: dto.preferencias,
+        restricoes: dto.restricoes,
+        primeiro_acesso: dto.primeiro_acesso,
+      })
+      .eq('uuid', dto.uuid)
+      .select();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data) {
+      throw new NotFoundException();
     }
 
     return data as {}[];

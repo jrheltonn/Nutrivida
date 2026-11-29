@@ -15,30 +15,49 @@ import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 
-//imports usados:
-//npx expo install expo-checkbox
-//npx expo install expo-linear-gradient
-
 export default function LoginMobile() {
   const { login, erroAutenticacao } = useAuth();
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [enviando, setEnviando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [scale] = useState(() => new Animated.Value(1));
   const [erro, setErro] = useState("");
+  const [scale] = useState(() => new Animated.Value(1));
 
   const fazerLogin = async () => {
+    if (enviando) return;
+
+    if (!email.trim() || !senha.trim()) {
+      setErro("Preencha o e-mail e senha.");
+      return;
+    }
+
     setErro("");
+    setEnviando(true);
+
     try {
-      await login({ email, senha });
-      router.replace("/paciente/home");
-    } catch (e: any) {
+      const resposta = await login({ email: email.trim(), senha });
+
+      const perfil = Array.isArray(resposta.user.perfilPaciente)
+        ? resposta.user.perfilPaciente[0]
+        : resposta.user.perfilPaciente;
+
+      if (perfil?.primeiro_acesso) {
+        router.replace("/paciente/primeiroAcesso");
+      } else {
+        router.replace("/paciente/home");
+      }
+    } catch (e: unknown) {
       setErro(
         e instanceof TypeError
           ? "Não foi possível conectar ao servidor."
-          : e.message,
+          : e instanceof Error
+            ? e.message
+            : "Falha ao realizar login.",
       );
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -90,7 +109,9 @@ export default function LoginMobile() {
               onPress={() => setMostrarSenha((valorAtual) => !valorAtual)}
               style={styles.olhoBotao}
               accessibilityRole="button"
-              accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+              accessibilityLabel={
+                mostrarSenha ? "Ocultar senha" : "Mostrar senha"
+              }
             >
               <Ionicons
                 name={mostrarSenha ? "eye-off-outline" : "eye-outline"}
@@ -118,8 +139,23 @@ export default function LoginMobile() {
           </Pressable>
         </View>
 
+        {erro || erroAutenticacao ? (
+          <Text
+            accessibilityRole="alert"
+            style={{
+              color: "#DC2626",
+              fontSize: 14,
+              marginBottom: 12,
+              textAlign: "center",
+            }}
+          >
+            {erro || erroAutenticacao}
+          </Text>
+        ) : null}
+
         <Pressable
           onPress={fazerLogin}
+          disabled={enviando}
           onPressIn={() =>
             Animated.spring(scale, {
               toValue: 0.98,
@@ -144,15 +180,12 @@ export default function LoginMobile() {
               end={{ x: 1, y: 0 }}
               style={styles.button}
             >
-              <Text style={styles.buttonText}>Entrar</Text>
+              <Text style={styles.buttonText}>
+                {enviando ? "Entrando..." : "Entrar"}
+              </Text>
             </LinearGradient>
           </Animated.View>
         </Pressable>
-        {(erro || erroAutenticacao) && (
-          <Text accessibilityRole="alert" style={{ color: "#b91c1c" }}>
-            {erro || erroAutenticacao}
-          </Text>
-        )}
       </ScrollView>
     </View>
   );

@@ -43,7 +43,7 @@ const metas = [
 
 const META_API: Record<string, string> = {
   "emagrecimento-definicao": "EMAGRECIMENTO_DEFINICAO",
-  "ganho-massa": "GANHO_MASSA_MUSUCULAR",
+  "ganho-massa": "GANHO_MASSA_MUSCULAR",
   manutencao: "MANUTENCAO_PESO",
   reeducacao: "REEDUCACAO_ALIMENTAR",
 };
@@ -142,7 +142,7 @@ export default function CadastroPaciente() {
       return;
     }
     const [pesoNum, alturaNum, cinturaNum, quadrilNum, gorduraNum] = valores;
-
+    const dataFormatada = nascimento.split("/").reverse().join("-");
     setEnviando(true);
     try {
       const resp = await fetchAutenticado(`${API_URL}/auth/signup/paciente`, {
@@ -154,7 +154,7 @@ export default function CadastroPaciente() {
           nome: nome.trim(),
           email: email.trim(),
           senha: "Senha@123",
-          data_nascimento: nascimento,
+          data_nascimento: dataFormatada,
           meta: META_API[meta],
           peso_kg: pesoNum,
           altura_cm: alturaNum,
@@ -174,8 +174,12 @@ export default function CadastroPaciente() {
           : corpo?.message;
         throw new Error(mensagem ?? "Falha ao cadastrar paciente");
       }
+      
+      const senhaInfo = corpo?.senha_provisoria 
+      ? `\nSenha provisoria: ${corpo.senha_provisoria}`
+      : "";
 
-      window.alert("Paciente cadastrado com sucesso!");
+      window.alert(`${corpo?.message ?? "Paciente cadastrado com sucesso!"}${senhaInfo}`);
       limparFormulario();
     } catch (e) {
       window.alert(
@@ -482,7 +486,7 @@ export default function CadastroPaciente() {
           <Feather name="send" size={19} color="#FFFFFF" />
 
           <Text style={styles.submitButtonText}>
-            Cadastrar e Enviar Link de Acesso
+            {enviando ? "Cadastrando..." : "Cadastrar e Enviar Link de Acesso"}
           </Text>
         </Pressable>
       </View>
