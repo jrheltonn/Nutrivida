@@ -64,7 +64,27 @@ export class DietaService {
                                                         id,
                                                         refeicao_id,
                                                         alimento_id,
-                                                        quantidade
+                                                        quantidade,
+                                                        alimento:alimento (
+                                                                id_alimento,
+                                                                descricao,
+                                                                energia_kcal,
+                                                                proteina_g,
+                                                                carboidratos_g,
+                                                                lipidios_g
+                                                        ),
+                                                        substitutos:substituto_refeicao (
+                                                                alimento_id,
+                                                                quantidade,
+                                                                alimento:alimento (
+                                                                        id_alimento,
+                                                                        descricao,
+                                                                        energia_kcal,
+                                                                        proteina_g,
+                                                                        carboidratos_g,
+                                                                        lipidios_g
+                                                                )
+                                                        )
                                                 )
                                         )
                                 )
@@ -111,7 +131,27 @@ export class DietaService {
                                                         id,
                                                         refeicao_id,
                                                         alimento_id,
-                                                        quantidade
+                                                        quantidade,
+                                                        alimento:alimento (
+                                                                id_alimento,
+                                                                descricao,
+                                                                energia_kcal,
+                                                                proteina_g,
+                                                                carboidratos_g,
+                                                                lipidios_g
+                                                        ),
+                                                        substitutos:substituto_refeicao (
+                                                                alimento_id,
+                                                                quantidade,
+                                                                alimento:alimento (
+                                                                        id_alimento,
+                                                                        descricao,
+                                                                        energia_kcal,
+                                                                        proteina_g,
+                                                                        carboidratos_g,
+                                                                        lipidios_g
+                                                                )
+                                                        )
                                                 )
                                         )
                                 )
@@ -160,11 +200,12 @@ export class DietaService {
   }
 
   async replace(id: string, dto: CreateDietaDto): Promise<Dieta | null> {
-    const { data } = await this.db
+    const { data, error: erroBusca } = await this.db
       .from('dieta')
       .select('id')
       .eq('id', id)
       .maybeSingle();
+    if (erroBusca) throw erroBusca;
     if (data == null) return null;
 
     const { error: erroUpdate } = await this.db
@@ -233,16 +274,31 @@ export class DietaService {
     refeicaoId: string,
     itens: CreateUnidadeRefeicaoDto[],
   ): Promise<void> {
-    if (itens.length === 0) return;
-    const { error } = await this.db.from('unidade_refeicao').insert(
-      itens.map((item) => ({
-        refeicao_id: refeicaoId,
-        alimento_id: item.alimento_id,
-        quantidade: item.quantidade,
-      })),
-    );
+    for (const item of itens) {
+      const { data, error } = await this.db
+        .from('unidade_refeicao')
+        .insert({
+          refeicao_id: refeicaoId,
+          alimento_id: item.alimento_id,
+          quantidade: item.quantidade,
+        })
+        .select('id')
+        .single();
 
-    if (error) throw error;
+      if (error) throw error;
+      if (!item.substitutos?.length) continue;
+
+      const { error: erroSubstitutos } = await this.db
+        .from('substituto_refeicao')
+        .insert(
+          item.substitutos.map((substituto) => ({
+            unidade_refeicao_id: data.id,
+            alimento_id: substituto.alimentoId,
+            quantidade: substituto.quantidade,
+          })),
+        );
+      if (erroSubstitutos) throw erroSubstitutos;
+    }
   }
 
   private mapDieta(data: any): Dieta {
@@ -250,7 +306,12 @@ export class DietaService {
       ...data,
       dias: data.dias.map((dia: any) => ({
         ...dia,
-        refeicoes: dia.refeicoes.map(({ ordem, ...refeicao }: any) => refeicao),
+        refeicoes: dia.refeicoes.map(
+          ({ ordem, ...refeicao }: any) => ({
+            ...refeicao,
+            horario: refeicao.horario?.slice(0, 5) ?? null,
+          }),
+        ),
       })),
     } as Dieta;
   }

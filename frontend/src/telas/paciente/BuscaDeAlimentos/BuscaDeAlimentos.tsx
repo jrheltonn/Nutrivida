@@ -15,7 +15,7 @@ import Navabar from "@/components/mobile/Navbarmob";
 import ModalAlimento from "@/components/mobile/buscaDeAlimentos/ModalDetalhesAlimento";
 import { useEffect, useState } from "react";
 import { fonts } from "@/styles/fonts";
-import { buscarAlimentos } from "@/services/alimentos";
+import { buscarAlimentosEmLotes } from "@/services/alimentos";
 import { registrarConsumo, type TipoRefeicao } from "@/services/consumo";
 import { dataLocalISO } from "@/utils/data";
 
@@ -58,17 +58,21 @@ export default function BuscaDeAlimentos() {
   useEffect(() => {
     async function carregarAlimentos() {
       try {
-        const dados = await buscarAlimentos();
-        const alimentosFormatados = dados.map((alimento) => ({
-          id: alimento?.id_alimento ?? 0,
-          nome: alimento?.descricao.replaceAll(",", " ") ?? "",
-          kcal: alimento?.energia_kcal ?? 0,
-          proteina: alimento?.proteina_g ?? 0,
-          carb: alimento?.carboidratos_g ?? 0,
-          gordura: alimento?.lipidios_g ?? 0,
-        }));
+        await buscarAlimentosEmLotes((lote) => {
+          const alimentosFormatados = lote.map((alimento) => ({
+            id: alimento.id_alimento,
+            nome: alimento.descricao.replaceAll(",", " "),
+            kcal: alimento.energia_kcal,
+            proteina: alimento.proteina_g,
+            carb: alimento.carboidratos_g,
+            gordura: alimento.lipidios_g,
+          }));
 
-        setListaAlimentoSelecionado(alimentosFormatados);
+          setListaAlimentoSelecionado((atuais) => [
+            ...atuais,
+            ...alimentosFormatados,
+          ]);
+        });
       } catch (erro) {
         console.error("Erro ao carregar alimentos:", erro);
       }

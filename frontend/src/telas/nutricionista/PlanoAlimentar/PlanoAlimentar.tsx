@@ -48,6 +48,9 @@ export function PlanoAlimentar() {
       setSalvando(false);
     }
   }
+  function gerarPdf() {
+    mealBankRef.current?.gerarPdfPlanoAlimentar();
+  }
   const [totalDiario, setTotalDiario] = useState({
     kcal: 0,
     proteina: 0,
@@ -120,6 +123,7 @@ export function PlanoAlimentar() {
           gorPlano: totalDiario.gordura,
         }}
         onSalvar={salvarPlano}
+        onGerarPdf={gerarPdf}
         salvando={salvando}
       />
     </>

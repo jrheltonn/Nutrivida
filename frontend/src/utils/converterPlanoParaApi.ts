@@ -47,7 +47,9 @@ export function converterPlanoParaApi(
         return [
           {
             tipo: tipoApi[tipo],
-            ...(refeicao.horario ? { horario: refeicao.horario } : {}),
+            ...(refeicao.horario
+              ? { horario: refeicao.horario.slice(0, 5) }
+              : {}),
             itens: refeicao.alimentos.map((alimento) => ({
               alimento_id: alimento.id,
               quantidade: alimento.quantidade,

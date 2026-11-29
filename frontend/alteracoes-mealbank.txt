@@ -1,0 +1,582 @@
+diff --git a/frontend/src/components/web/planoAlimentar/MealBank.tsx b/frontend/src/components/web/planoAlimentar/MealBank.tsx
+index d9ec60ba..ee918541 100644
+--- a/frontend/src/components/web/planoAlimentar/MealBank.tsx
++++ b/frontend/src/components/web/planoAlimentar/MealBank.tsx
+@@ -21,7 +21,10 @@ import type {
+ import { Erro } from "./popUpDeErro/erro";
+ import { Escolha } from "./popUpDeErro/escolha";
+ import { ModalCombinacoes } from "./ModalCombinacoes";
+-import { salvarDieta as enviarDietaParaApi } from "@/services/dietas";
++import {
++  atualizarDieta as atualizarDietaNaApi,
++  salvarDieta as enviarDietaParaApi,
++} from "@/services/dietas";
+ //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
+ //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
+ type Alimentoref = {
+@@ -52,6 +55,7 @@ type AlimentoSelecionado = Alimentoref & {
+ export type MealBankRef = {
+   adicionarAlimento: (alimento: Alimentoref) => void;
+   salvarPlanoAlimentar: () => Promise<void>;
++  gerarPdfPlanoAlimentar: () => Promise<void>;
+ };
+ //Indica os valores de Kcal e de macronutrientes de acordo com os alimentos adicionado no plano alimentar
+ type infoPlano = {
+@@ -63,8 +67,14 @@ type infoPlano = {
+ // Lista vazia com referência estável
+ const LISTA_VAZIA: Substituto[] = [];
+ 
+-const CHAVE_RASCUNHO = "rascunho_plano_alimentar_teste";
+-function carregarRascunho(): ConfiguracaoDieta {
++const CHAVE_RASCUNHO = "rascunho_plano_alimentar";
++type DietaSelecionada = {
++  id?: string;
++  configuracao: PlanoSemanal;
++  configuracoes: PlanoSemanal[];
++};
++
++function carregarRascunho(pacienteId: string): ConfiguracaoDieta {
+   const planoVazio: ConfiguracaoDieta = {
+     paciente_id: 1,
+     configuracoes: [],
+@@ -75,7 +85,9 @@ function carregarRascunho(): ConfiguracaoDieta {
+   }
+   try {
+     // Procura o rascunho armazenado
+-    const rascunhoSalvo = localStorage.getItem(CHAVE_RASCUNHO);
++    const rascunhoSalvo = localStorage.getItem(
++      `${CHAVE_RASCUNHO}_${pacienteId}`,
++    );
+     // Se não existir, retorna um plano vazio
+     if (!rascunhoSalvo) return planoVazio;
+     // Converte a string em objeto
+@@ -95,8 +107,11 @@ function carregarRascunho(): ConfiguracaoDieta {
+ //o Foward ref permite que o MealBank receba uma referência enviada pelo componente pai.
+ export const MealBank = forwardRef<
+   MealBankRef,
+-  { onTotalDiario: (total: infoPlano) => void }
+->(({ onTotalDiario }, ref) => {
++  {
++    pacienteId: string;
++    onTotalDiario: (total: infoPlano) => void;
++  }
++>(({ pacienteId, onTotalDiario }, ref) => {
+   //Alimento que vou substituir
+   const [alimentoSelecionado, setAlimentoSelecionado] =
+     useState<Alimentoref | null>(null);
+@@ -117,6 +132,9 @@ export const MealBank = forwardRef<
+     lanche_noite: [],
+     ceia: [],
+   });
++  const [versaoRefeicoes, setVersaoRefeicoes] = useState(0);
++  const [dietaSelecionada, setDietaSelecionada] =
++    useState<DietaSelecionada | null>(null);
+   //Guarda os horarios de todos os alimentos
+   const [horarios, setHorarios] = useState<Record<TipoRefeicao, string>>({
+     cafe_da_manha: "",
+@@ -155,6 +173,7 @@ export const MealBank = forwardRef<
+   useImperativeHandle(ref, () => ({
+     adicionarAlimento,
+     salvarPlanoAlimentar: salvarDieta,
++    gerarPdfPlanoAlimentar: gerarPdf,
+   }));
+   //Função de remover o alimento da refeição
+   function removerAlimento(refeicao: TipoRefeicao, idAlimento: number) {
+@@ -301,8 +320,9 @@ export const MealBank = forwardRef<
+     setRefeicaoSubstituicao(null);
+   }
+   // Armazena todas as combinações de dietas
+-  const [planoSemanal, setPlanoSemanal] =
+-    useState<ConfiguracaoDieta>(carregarRascunho);
++  const [planoSemanal, setPlanoSemanal] = useState<ConfiguracaoDieta>(() =>
++    carregarRascunho(pacienteId),
++  );
+ 
+   // Aplica a dieta atual aos dias selecionados
+   function aplicarAosDiasSelecionados() {
+@@ -386,12 +406,20 @@ export const MealBank = forwardRef<
+         alimentos: alimentos.map((alimento) => ({
+           id: alimento.id,
+           nome: alimento.nome,
++          kcal: alimento.kcal,
++          proteina: alimento.proteina,
++          carb: alimento.carb,
++          gordura: alimento.gordura,
+           quantidade: alimento.quantidade,
+           substitutos: (substitutosPorAlimento[tipo]?.[alimento.id] ?? []).map(
+             (substituto) => ({
+               id: substituto.id,
+               nome: substituto.nome,
+               quantidade: substituto.quantidade,
++              kcal: substituto.kcal,
++              proteina: substituto.proteina,
++              carb: substituto.carb,
++              gordura: substituto.gordura,
+             }),
+           ),
+         })),
+@@ -425,6 +453,7 @@ export const MealBank = forwardRef<
+           configuracoes: [...configuracoesAtualizadas, novaConfiguracao],
+         };
+       });
++      setDietaSelecionada(null);
+       // Prepara a interface para uma nova combinação
+       limparFormulario();
+     };
+@@ -440,84 +469,215 @@ export const MealBank = forwardRef<
+     confirmarAplicacao();
+   }
+   const salvandoRef = useRef(false);
+-  //Função para criar o JSON
+-  async function salvarDieta() {
+-    //Se vc não salvou nenhuma configuração, então não transforma em JSON
+-    if (planoSemanal.configuracoes.length === 0) {
+-      setErro({
+-        visible: true,
+-        message: "Nenhuma dieta foi aplicada aos dias.",
+-      });
+-      return;
+-    }
+-    //Lista de dias da semana
+-    const todosDias: DiaDaSemana[] = [
+-      "Segunda",
+-      "Terça",
+-      "Quarta",
+-      "Quinta",
+-      "Sexta",
+-      "Sábado",
+-      "Domingo",
+-    ];
+-    // Verifica os dias que não estão na dieta
+-    const diasFaltantes = todosDias.filter(
+-      (dia) =>
+-        !planoSemanal.configuracoes.some((config) => config.dias.includes(dia)),
+-    );
+-    //Se tiver dia faltando, ele avisa e retorna
+-    if (diasFaltantes.length > 0) {
+-      setErro({
+-        visible: true,
+-        message: `Dias sem dieta cadastrada: ${diasFaltantes.join(", ")}`,
+-      });
+-      return;
+-    }
+-    const pacienteId = "2d882cf5-78da-4707-b0b9-38d4897e926b";
+-    // Impede novas requisições enquanto uma está em andamento
+-    if (salvandoRef.current) return;
++  function criarConfiguracaoAtual(dias: DiaDaSemana[]): PlanoSemanal {
++    const refeicoesPlano: PlanoSemanal["refeicoes"] = {};
++    (Object.keys(refeicoes) as TipoRefeicao[]).forEach((tipo) => {
++      const alimentos = refeicoes[tipo];
++      if (alimentos.length === 0) return;
++      refeicoesPlano[tipo] = {
++        horario: horarios[tipo].slice(0, 5),
++        alimentos: alimentos.map((alimento) => ({
++          id: alimento.id,
++          nome: alimento.nome,
++          kcal: alimento.kcal,
++          proteina: alimento.proteina,
++          carb: alimento.carb,
++          gordura: alimento.gordura,
++          quantidade: alimento.quantidade,
++          substitutos: (substitutosPorAlimento[tipo]?.[alimento.id] ?? []).map(
++            (substituto) => ({
++              id: substituto.id,
++              nome: substituto.nome,
++              quantidade: substituto.quantidade,
++              kcal: substituto.kcal,
++              proteina: substituto.proteina,
++              carb: substituto.carb,
++              gordura: substituto.gordura,
++            }),
++          ),
++        })),
++      };
++    });
++    return {
++      id: dietaSelecionada?.configuracao.id ?? `config-${Date.now()}`,
++      dietaId: dietaSelecionada?.id,
++      dias: [...dias],
++      refeicoes: refeicoesPlano,
++    };
++  }
+ 
+-    salvandoRef.current = true;
++  function obterPlanoDaDietaSelecionada(): ConfiguracaoDieta | null {
++    if (diasAtivos.length === 0 || !dietaSelecionada) return null;
+ 
+-    try {
+-      //Salva a dieta no banco de dados
+-      const resultado = await enviarDietaParaApi(
+-        planoSemanal,
+-        "Plano alimentar semanal",
+-        pacienteId,
+-      );
++    const novaConfiguracao = criarConfiguracaoAtual(diasAtivos);
++    const diasSubstituidos = new Set([
++      ...dietaSelecionada.configuracao.dias,
++      ...diasAtivos,
++    ]);
++    const configuracoesBase =
++      dietaSelecionada.configuracoes.length > 0
++        ? dietaSelecionada.configuracoes
++        : planoSemanal.configuracoes;
++    const configuracoesAtualizadas = configuracoesBase
++      .map((config) => ({
++        ...config,
++        dias: config.dias.filter((dia) => !diasSubstituidos.has(dia)),
++      }))
++      .filter((config) => config.dias.length > 0);
+ 
+-      console.log("Dieta salva:", resultado);
++    if (Object.keys(novaConfiguracao.refeicoes).length > 0) {
++      configuracoesAtualizadas.push(novaConfiguracao);
++    }
+ 
+-      //Cria o pdf e baixa
+-      try {
+-        if (typeof window === "undefined") {
+-          throw new Error(
+-            "O download do PDF está disponível apenas na versão web.",
+-          );
+-        }
++    return {
++      paciente_id: Number(pacienteId),
++      configuracoes: configuracoesAtualizadas,
++    };
++  }
++
++  function validarConfiguracao(configuracao: PlanoSemanal): string | null {
++    if (configuracao.dias.length === 0) {
++      return "Selecione pelo menos um dia da semana.";
++    }
++    if (Object.keys(configuracao.refeicoes).length === 0) {
++      return "Adicione alimentos antes de salvar a dieta.";
++    }
+ 
+-        const { baixarPdfPlanoAlimentar } =
+-          await import("@/services/pdfPlanoAlimentar");
++    for (const [tipo, refeicao] of Object.entries(configuracao.refeicoes)) {
++      if (!refeicao) continue;
++      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(refeicao.horario)) {
++        return "Informe um horário válido no formato HH:mm para cada refeição.";
++      }
++      if (
++        refeicao.alimentos.some(
++          (alimento) =>
++            !Number.isFinite(alimento.quantidade) || alimento.quantidade <= 0,
++        )
++      ) {
++        return "Todos os alimentos devem possuir quantidade maior que zero.";
++      }
++      const tipoRefeicao = tipo as TipoRefeicao;
++      if (
++        refeicao.alimentos.some((alimento) =>
++          (
++            substitutosPorAlimento[tipoRefeicao]?.[alimento.id] ?? []
++          ).some(
++            (substituto) =>
++              !Number.isFinite(substituto.quantidade) ||
++              substituto.quantidade <= 0,
++          ),
++        )
++      ) {
++        return "Todos os substitutos devem possuir quantidade maior que zero.";
++      }
++    }
++    return null;
++  }
+ 
+-        await baixarPdfPlanoAlimentar(planoSemanal);
++  async function salvarDieta() {
++    if (salvandoRef.current) return;
+ 
++    let planoParaSalvar = planoSemanal;
++    let configuracaoEditada: PlanoSemanal | null = null;
++    if (dietaSelecionada) {
++      configuracaoEditada = criarConfiguracaoAtual(diasAtivos);
++      const erroFormulario = validarConfiguracao(configuracaoEditada);
++      if (erroFormulario) {
++        setErro({ visible: true, message: erroFormulario });
++        return;
++      }
++      const planoSelecionado = obterPlanoDaDietaSelecionada();
++      if (!planoSelecionado) {
+         setErro({
+           visible: true,
+-          message: "Plano alimentar salvo e PDF baixado com sucesso!",
++          message: "Selecione os dias da combinação antes de salvar.",
+         });
+-      } catch (erroPdf) {
+-        console.error("Erro ao gerar PDF:", erroPdf);
++        return;
++      }
++      planoParaSalvar = planoSelecionado;
++    } else {
++      planoParaSalvar = planoSemanal;
++    }
+ 
++    if (!dietaSelecionada?.id) {
++      if (planoParaSalvar.configuracoes.length === 0) {
++        setErro({
++          visible: true,
++          message: "Nenhuma dieta foi aplicada aos dias.",
++        });
++        return;
++      }
++      const todosDias: DiaDaSemana[] = [
++        "Segunda",
++        "Terça",
++        "Quarta",
++        "Quinta",
++        "Sexta",
++        "Sábado",
++        "Domingo",
++      ];
++      const diasFaltantes = todosDias.filter(
++        (dia) =>
++          !planoParaSalvar.configuracoes.some((config) =>
++            config.dias.includes(dia),
++          ),
++      );
++      if (diasFaltantes.length > 0) {
+         setErro({
+           visible: true,
+-          message:
+-            "A dieta foi salva no banco, mas não foi possível baixar o PDF.",
++          message: `Dias sem dieta cadastrada: ${diasFaltantes.join(", ")}`,
++        });
++        return;
++      }
++    }
++
++    salvandoRef.current = true;
++    try {
++      if (dietaSelecionada?.id && configuracaoEditada) {
++        await atualizarDietaNaApi(
++          dietaSelecionada.id,
++          planoParaSalvar,
++          "Plano alimentar semanal",
++          pacienteId,
++        );
++        setDietaSelecionada({
++          ...dietaSelecionada,
++          configuracao: configuracaoEditada,
++          configuracoes: planoParaSalvar.configuracoes,
++        });
++        setErro({
++          visible: true,
++          message: "Plano alimentar atualizado com sucesso!",
++        });
++      } else if (dietaSelecionada && configuracaoEditada) {
++        await enviarDietaParaApi(
++          planoParaSalvar,
++          "Plano alimentar semanal",
++          pacienteId,
++        );
++        setPlanoSemanal(planoParaSalvar);
++        setDietaSelecionada({
++          ...dietaSelecionada,
++          configuracao: configuracaoEditada,
++          configuracoes: planoParaSalvar.configuracoes,
++        });
++        setErro({
++          visible: true,
++          message: "Plano alimentar salvo com sucesso!",
++        });
++      } else {
++        await enviarDietaParaApi(
++          planoParaSalvar,
++          "Plano alimentar semanal",
++          pacienteId,
++        );
++        setErro({
++          visible: true,
++          message: "Plano alimentar salvo com sucesso!",
+         });
+       }
+     } catch (error) {
+       console.error("Erro ao salvar plano:", error);
+-
+       setErro({
+         visible: true,
+         message:
+@@ -529,19 +689,67 @@ export const MealBank = forwardRef<
+       salvandoRef.current = false;
+     }
+   }
++
++  async function gerarPdf() {
++    const planoPdf = dietaSelecionada
++      ? obterPlanoDaDietaSelecionada()
++      : planoSemanal;
++    if (!planoPdf || planoPdf.configuracoes.length === 0) {
++      setErro({
++        visible: true,
++        message: "Nenhuma dieta disponível para gerar o PDF.",
++      });
++      return;
++    }
++
++    try {
++      if (typeof window === "undefined") {
++        throw new Error(
++          "O download do PDF está disponível apenas na versão web.",
++        );
++      }
++      const { baixarPdfPlanoAlimentar } =
++        await import("@/services/pdfPlanoAlimentar");
++      await baixarPdfPlanoAlimentar(planoPdf);
++      setErro({
++        visible: true,
++        message: "PDF do plano alimentar gerado com sucesso!",
++      });
++    } catch (error) {
++      console.error("Erro ao gerar PDF:", error);
++      setErro({
++        visible: true,
++        message:
++          error instanceof Error
++            ? error.message
++            : "Não foi possível gerar o PDF do plano alimentar.",
++      });
++    }
++  }
+   useEffect(() => {
+     if (typeof window === "undefined") return;
+ 
+     try {
+-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(planoSemanal));
++      localStorage.setItem(
++        `${CHAVE_RASCUNHO}_${pacienteId}`,
++        JSON.stringify(planoSemanal),
++      );
+     } catch (error) {
+       console.error("Erro ao salvar rascunho:", error);
+     }
+-  }, [planoSemanal]);
++  }, [pacienteId, planoSemanal]);
+ 
+   // função para carregar a combinação selecionada
+-  function carregarCombinacao(config: PlanoSemanal) {
++  function carregarCombinacao(
++    config: PlanoSemanal,
++    configuracoesDieta: PlanoSemanal[],
++  ) {
+     console.log("COMBINAÇÃO SELECIONADA:", config);
++    setDietaSelecionada({
++      id: config.dietaId,
++      configuracao: config,
++      configuracoes: configuracoesDieta,
++    });
+     const novasRefeicoes: Refeicoes = {
+       cafe_da_manha: [],
+       brunch: [],
+@@ -577,10 +785,10 @@ export const MealBank = forwardRef<
+         id: alimento.id,
+         nome: alimento.nome,
+ 
+-        kcal: 0,
+-        proteina: 0,
+-        carb: 0,
+-        gordura: 0,
++        kcal: alimento.kcal ?? 0,
++        proteina: alimento.proteina ?? 0,
++        carb: alimento.carb ?? 0,
++        gordura: alimento.gordura ?? 0,
+ 
+         quantidade: alimento.quantidade,
+       }));
+@@ -593,16 +801,17 @@ export const MealBank = forwardRef<
+             id: substituto.id,
+             nome: substituto.nome,
+             quantidade: substituto.quantidade,
+-            kcal: 0,
+-            proteina: 0,
+-            carb: 0,
+-            gordura: 0,
++            kcal: substituto.kcal ?? 0,
++            proteina: substituto.proteina ?? 0,
++            carb: substituto.carb ?? 0,
++            gordura: substituto.gordura ?? 0,
+           }),
+         );
+       });
+     });
+ 
+     setRefeicoes(novasRefeicoes);
++    setVersaoRefeicoes((versao) => versao + 1);
+     setHorarios(novosHorarios);
+     setSubstitutosPorAlimento(novosSubstitutos);
+ 
+@@ -641,6 +850,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("cafe_da_manha", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.cafe_da_manha}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "cafe_da_manha")
+@@ -667,6 +877,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("brunch", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.brunch}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "brunch")
+@@ -691,6 +902,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("almoco", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.almoco}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "almoco")
+@@ -717,6 +929,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("lanche_tarde", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.lanche_tarde}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "lanche_tarde")
+@@ -741,6 +954,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("jantar", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.jantar}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "jantar")
+@@ -767,6 +981,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("lanche_noite", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.lanche_noite}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "lanche_noite")
+@@ -791,6 +1006,7 @@ export const MealBank = forwardRef<
+               setHorario={(valor) => atualizarHorario("ceia", valor)}
+             />
+             <MealList
++              key={versaoRefeicoes}
+               alimentos={refeicoes.ceia}
+               abrirSubstitutos={(alimento) =>
+                 abrirSubstitutos(alimento, "ceia")
+@@ -806,10 +1022,13 @@ export const MealBank = forwardRef<
+         </ScrollView>
+       </View>
+       <ModalCombinacoes
+-        pacienteId="2d882cf5-78da-4707-b0b9-38d4897e926b"
++        pacienteId={pacienteId}
+         planoSemanal={planoSemanal}
+         onSelecionarCombinacao={carregarCombinacao}
+-        onDesselecionarCombinacao={limparFormulario}
++        onDesselecionarCombinacao={() => {
++          setDietaSelecionada(null);
++          limparFormulario();
++        }}
+       />
+       <FoodSubstituteModal
+         visible={alimentoSelecionado !== null}

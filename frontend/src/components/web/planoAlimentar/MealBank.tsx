@@ -54,6 +54,7 @@ type AlimentoSelecionado = Alimentoref & {
 export type MealBankRef = {
   adicionarAlimento: (alimento: Alimentoref) => void;
   salvarPlanoAlimentar: () => Promise<void>;
+  gerarPdfPlanoAlimentar: () => Promise<void>;
 };
 //Indica os valores de Kcal e de macronutrientes de acordo com os alimentos adicionado no plano alimentar
 type infoPlano = {
@@ -136,6 +137,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
       lanche_noite: [],
       ceia: [],
     });
+    const [versaoRefeicoes, setVersaoRefeicoes] = useState(0);
     //Guarda os horarios de todos os alimentos
     const [horarios, setHorarios] = useState<Record<TipoRefeicao, string>>({
       cafe_da_manha: "",
@@ -177,6 +179,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
     useImperativeHandle(ref, () => ({
       adicionarAlimento,
       salvarPlanoAlimentar: salvarDieta,
+      gerarPdfPlanoAlimentar: gerarPdf,
     }));
     //Função de remover o alimento da refeição
     function removerAlimento(refeicao: TipoRefeicao, idAlimento: number) {
@@ -585,6 +588,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
           planoSemanal,
           "Plano alimentar semanal",
           pacienteId,
+          "POST",
         );
 
         console.log("Dieta salva:", resultado);
@@ -633,6 +637,33 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
       }
     }
 
+    async function gerarPdf() {
+      if (salvandoRef.current) return;
+
+      if (!planoCarregado || planoSemanal.configuracoes.length === 0) {
+        setErro({
+          visible: true,
+          message: "Nenhuma dieta disponível para gerar o PDF.",
+        });
+        return;
+      }
+
+      try {
+        const { baixarPdfPlanoAlimentar } =
+          await import("@/services/pdfPlanoAlimentar");
+
+        await baixarPdfPlanoAlimentar(planoSemanal, {
+          pacienteNome: nomePaciente,
+        });
+      } catch (error) {
+        console.error("Erro ao gerar PDF:", error);
+
+        setErro({
+          visible: true,
+          message: "Não foi possível gerar o PDF.",
+        });
+      }
+    }
     useEffect(() => {
       if (typeof window === "undefined" || !pacienteId) return;
 
@@ -693,7 +724,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
 
         const tipoRefeicao = tipo as TipoRefeicao;
 
-        novosHorarios[tipoRefeicao] = refeicao.horario;
+        novosHorarios[tipoRefeicao] = refeicao.horario.slice(0, 5);
 
         novasRefeicoes[tipoRefeicao] = refeicao.alimentos.map((alimento) => ({
           id: alimento.id,
@@ -716,6 +747,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
       });
 
       setRefeicoes(novasRefeicoes);
+      setVersaoRefeicoes((versao) => versao + 1);
       setHorarios(novosHorarios);
       setSubstitutosPorAlimento(novosSubstitutos);
 
@@ -754,6 +786,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("cafe_da_manha", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.cafe_da_manha}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "cafe_da_manha")
@@ -780,6 +813,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("brunch", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.brunch}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "brunch")
@@ -804,6 +838,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("almoco", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.almoco}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "almoco")
@@ -830,6 +865,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("lanche_tarde", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.lanche_tarde}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "lanche_tarde")
@@ -856,6 +892,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("jantar", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.jantar}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "jantar")
@@ -882,6 +919,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("lanche_noite", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.lanche_noite}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "lanche_noite")
@@ -908,6 +946,7 @@ export const MealBank = forwardRef<MealBankRef, MealBankProps>(
                 setHorario={(valor) => atualizarHorario("ceia", valor)}
               />
               <MealList
+                key={versaoRefeicoes}
                 alimentos={refeicoes.ceia}
                 abrirSubstitutos={(alimento) =>
                   abrirSubstitutos(alimento, "ceia")

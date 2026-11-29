@@ -1,6 +1,12 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Pressable, StyleSheet, Animated } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
@@ -13,32 +19,9 @@ type PaginaAtiva = "dashboard" | "calendar" | "config" | "logout";
 //Propriedades que a parte superior e inferior da navBar recebe. A página que ta ativa(ativo), a função que muda a variavel ativo(setAtivo) e a posição do elemento animado(posicaoY)
 type Props = {
   ativo: PaginaAtiva;
-  setAtivo: React.Dispatch<React.SetStateAction<PaginaAtiva>>;
-  posicaoY: Animated.Value;
+  selecionarPagina: (pagina: PaginaAtiva) => void;
 };
-//--------------------------------------------------ELEMENTO ANIMADO(POSIÇÃO)--------------------------------------------------------------------------------
-const posicoes: Record<PaginaAtiva, number> = {
-  dashboard: 0,
-  calendar: 68,
-  config: 602,
-  logout: 671,
-};
-//--------------------------------------------------FUNÇÃO PARA MUDAR DE PÁGINA--------------------------------------------------------------------------------
-function mudarPagina(
-  ativo: PaginaAtiva,
-  setAtivo: React.Dispatch<React.SetStateAction<PaginaAtiva>>,
-  posicaoY: Animated.Value,
-) {
-  setAtivo(ativo);
-  //Quadrado com comportamento de mola
-  Animated.spring(posicaoY, {
-    toValue: posicoes[ativo] ?? 0,
-    useNativeDriver: true,
-    damping: 13,
-    stiffness: 100,
-    mass: 0.8,
-  }).start();
-}
+type ElementRef = React.ComponentRef<typeof View>;
 //--------------------------------------------------COMPONENTE NAVBAR WEB(NUTRICIONISTA)---------------------------------------------------------------------
 export function Navbar({
   page,
@@ -50,29 +33,70 @@ export function Navbar({
   //Detecta a página atual que o nutricionista está
   const [ativo, setAtivo] = useState<PaginaAtiva>(page);
   //Indica a posição em que o quadrado verde claro deve estar
-  const posicaoY = useRef(new Animated.Value(posicoes[page] ?? 0)).current;
+  const posicaoY = useMemo(() => new Animated.Value(0), []);
+  const navbarRef = useRef<ElementRef>(null);
+  const itensRef = useRef<Partial<Record<PaginaAtiva, ElementRef | null>>>({});
+
+  const moverIndicador = useCallback(
+    (pagina: PaginaAtiva) => {
+      const navbar = navbarRef.current;
+      const item = itensRef.current[pagina];
+      if (!navbar || !item) return;
+
+      navbar.measureInWindow((_, navbarY) => {
+        item.measureInWindow((_, itemY) => {
+          Animated.spring(posicaoY, {
+            toValue: itemY - navbarY,
+            useNativeDriver: true,
+            damping: 13,
+            stiffness: 100,
+            mass: 0.8,
+          }).start();
+        });
+      });
+    },
+    [posicaoY],
+  );
+
+  const selecionarPagina = useCallback(
+    (pagina: PaginaAtiva) => {
+      setAtivo(pagina);
+      moverIndicador(pagina);
+    },
+    [moverIndicador],
+  );
 
   useEffect(() => {
+    // Keep the selected item aligned with route changes from outside the navbar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAtivo(page);
-    Animated.spring(posicaoY, {
-      toValue: posicoes[page] ?? 0,
-      useNativeDriver: true,
-      damping: 13,
-      stiffness: 100,
-      mass: 0.8,
-    }).start();
-  }, [page, posicaoY]);
+    moverIndicador(page);
+  }, [page, moverIndicador]);
 
   return (
     <>
-      <View style={styles.navbar}>
+      <View ref={navbarRef} style={styles.navbar}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.quadrado_ativo,
+            {
+              transform: [{ translateY: posicaoY }],
+            },
+          ]}
+        />
         <Superior
           ativo={ativo}
-          setAtivo={setAtivo}
-          posicaoY={posicaoY}
+          selecionarPagina={selecionarPagina}
+          itensRef={itensRef}
+          moverIndicador={moverIndicador}
           pacienteSelecionado={pacienteSelecionado}
         />
-        <Inferior ativo={ativo} setAtivo={setAtivo} posicaoY={posicaoY} />
+        <Inferior
+          ativo={ativo}
+          selecionarPagina={selecionarPagina}
+          itensRef={itensRef}
+        />
       </View>
     </>
   );
@@ -80,10 +104,17 @@ export function Navbar({
 //Parte superior da Navbar
 function Superior({
   ativo,
-  setAtivo,
-  posicaoY,
+  selecionarPagina,
+  itensRef,
+  moverIndicador,
   pacienteSelecionado,
-}: Props & { pacienteSelecionado: boolean }) {
+}: Props & {
+  pacienteSelecionado: boolean;
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
+  moverIndicador: (pagina: PaginaAtiva) => void;
+}) {
   return (
     <>
       <View style={styles.container}>
@@ -91,22 +122,16 @@ function Superior({
           <Ionicons name="leaf-outline" size={24} color="white" />
         </View>
         <View style={styles.menu}>
-          <Animated.View
-            style={[
-              styles.quadrado_ativo,
-              {
-                transform: [
-                  {
-                    translateY: posicaoY,
-                  },
-                ],
-              },
-            ]}
-          />
           <Pressable
+            ref={(ref) => {
+              itensRef.current.dashboard = ref;
+            }}
+            onLayout={() => {
+              if (ativo === "dashboard") moverIndicador("dashboard");
+            }}
             style={styles.item}
             onPress={() => {
-              mudarPagina("dashboard", setAtivo, posicaoY);
+              selecionarPagina("dashboard");
               router.push("/nutricionista/layoutbase");
             }}
           >
@@ -117,9 +142,15 @@ function Superior({
             />
           </Pressable>
           <Pressable
+            ref={(ref) => {
+              itensRef.current.calendar = ref;
+            }}
+            onLayout={() => {
+              if (ativo === "calendar") moverIndicador("calendar");
+            }}
             style={styles.item}
             onPress={() => {
-              mudarPagina("calendar", setAtivo, posicaoY);
+              selecionarPagina("calendar");
               router.push("/nutricionista/gradeCalendario");
             }}
           >
@@ -135,14 +166,22 @@ function Superior({
   );
 }
 //Parte inferior da Navbar
-function Inferior({ ativo, setAtivo, posicaoY }: Props) {
+function Inferior({
+  ativo,
+  selecionarPagina,
+  itensRef,
+}: Props & {
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
+}) {
   const { logout } = useAuth();
   const [saindo, setSaindo] = useState(false);
 
   const sair = async () => {
     if (saindo) return;
     setSaindo(true);
-    mudarPagina("logout", setAtivo, posicaoY);
+    selecionarPagina("logout");
     try {
       await logout();
     } finally {
@@ -154,8 +193,14 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
     <View style={styles.container}>
       <View style={styles.menu}>
         <Pressable
+          ref={(ref) => {
+            itensRef.current.config = ref;
+          }}
+          onLayout={() => {
+            if (ativo === "config") selecionarPagina("config");
+          }}
           style={styles.item}
-          onPress={() => mudarPagina("config", setAtivo, posicaoY)}
+          onPress={() => selecionarPagina("config")}
         >
           <Octicons
             name="gear"
@@ -163,7 +208,17 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
             color={ativo === "config" ? "#10b981" : "#6b7280"}
           />
         </Pressable>
-        <Pressable style={styles.item} disabled={saindo} onPress={sair}>
+        <Pressable
+          ref={(ref) => {
+            itensRef.current.logout = ref;
+          }}
+          onLayout={() => {
+            if (ativo === "logout") selecionarPagina("logout");
+          }}
+          style={styles.item}
+          disabled={saindo}
+          onPress={sair}
+        >
           <MaterialCommunityIcons
             name="logout"
             size={24}
@@ -178,6 +233,7 @@ function Inferior({ ativo, setAtivo, posicaoY }: Props) {
 const styles = StyleSheet.create({
   //Barra completa vertical
   navbar: {
+    position: "relative",
     width: 100,
     height: "100%",
     alignItems: "center",
@@ -205,6 +261,8 @@ const styles = StyleSheet.create({
   //Quadrado para indicar em qual seção o nutricionista está
   quadrado_ativo: {
     position: "absolute",
+    left: 30,
+    top: 0,
     width: 40,
     height: 40,
     backgroundColor: "rgba(16,185,129,0.12)",

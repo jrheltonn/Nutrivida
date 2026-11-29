@@ -39,19 +39,25 @@ export async function salvarDieta(
   plano: ConfiguracaoDieta,
   nomeDieta: string,
   pacienteId: string,
+  method: "POST" | "PATCH",
+  dietaId?: string,
 ) {
+  if (method === "PATCH" && !dietaId) {
+    throw new Error("O identificador da dieta é obrigatório para atualização.");
+  }
   const dados = converterPlanoParaApi(plano, nomeDieta);
+  const endpoint =
+    method === "PATCH"
+      ? `${API_URL}/dietas/${encodeURIComponent(dietaId!)}`
+      : `${API_URL}/dietas/paciente/${encodeURIComponent(pacienteId)}`;
 
-  const resposta = await fetchAutenticado(
-    `${API_URL}/dietas/paciente/${encodeURIComponent(pacienteId)}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(dados),
+  const resposta = await fetchAutenticado(endpoint, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify(dados),
+  });
 
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => null);
