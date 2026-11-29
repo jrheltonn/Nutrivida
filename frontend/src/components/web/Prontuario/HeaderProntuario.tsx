@@ -44,7 +44,7 @@ export function HeaderProntuario({
       </View>
 
       <View
-        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 15 }}
+        style={{ flexDirection: "row-reverse", marginLeft: "auto", gap: 12 }}
       >
         <Pressable
           style={styles.botaoEditar}
@@ -134,7 +134,6 @@ export const styles = StyleSheet.create({
     alignItems: "flex-end",
     padding: 8,
     height: 40,
-    width: 135,
     borderWidth: 1,
     borderColor: "#c6c6c6",
     borderRadius: 12,

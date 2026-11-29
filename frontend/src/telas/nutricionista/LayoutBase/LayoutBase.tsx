@@ -64,7 +64,9 @@ function calcularIdade(dataNascimento: string | null): number | null {
 
   //aceita AAAA-MM-DD (com ou sem hora) e DD/MM/AAAA
   const texto = dataNascimento.slice(0, 10);
-  const partes = texto.includes("/") ? texto.split("/").reverse() : texto.split("-");
+  const partes = texto.includes("/")
+    ? texto.split("/").reverse()
+    : texto.split("-");
   if (partes.length !== 3) return null;
 
   const [ano, mes, dia] = partes.map(Number);
@@ -97,7 +99,9 @@ export function LayoutBase() {
   const [carregandoPacientes, setCarregandoPacientes] = useState(true);
   const [erroPacientes, setErroPacientes] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
-  const [nomeNutricionista, setNomeNutricionista] = useState<string | null>(null);
+  const [nomeNutricionista, setNomeNutricionista] = useState<string | null>(
+    null,
+  );
 
   const [consultas, setConsultas] = useState<ConsultaAPI[]>([]);
   const [carregandoConsultas, setCarregandoConsultas] = useState(true);
@@ -243,7 +247,9 @@ export function LayoutBase() {
         <View style={[styles.header, isCompact && styles.headerCompact]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.titulo}>
-              {nomeNutricionista ? `Olá, ${nomeNutricionista.split(" ")[0]}` : "Olá"}
+              {nomeNutricionista
+                ? `Olá, ${nomeNutricionista.split(" ")[0]}`
+                : "Olá"}
             </Text>
             <Text style={styles.subtitulo}>
               Bem-vinda de volta ao NutriVida

@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View, useWindowDimensions, } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Svg, { Circle } from "react-native-svg";
 
@@ -8,7 +15,10 @@ import {
   atualizarMetasDoPaciente,
   buscarMetasDoPaciente,
 } from "@/services/paciente";
-import { calcularGastoEnergetico } from "@/services/gastosEnergeticos";
+import {
+  calcularGastoEnergetico,
+  buscarUltimoGastoEnergetico,
+} from "@/services/gastosEnergeticos";
 import type { Plano } from "@/types/paciente";
 
 const MACROS = [
@@ -64,10 +74,16 @@ function limpar(texto: string, permitirNegativo: boolean): string {
   return (negativo ? "-" : "") + v;
 }
 
-function calcularGramas(vet: number, pct: Percentuais): Record<ChaveMacro, number> {
+function calcularGramas(
+  vet: number,
+  pct: Percentuais,
+): Record<ChaveMacro, number> {
   const r = {} as Record<ChaveMacro, number>;
   MACROS.forEach((m) => {
-    r[m.chave] = Math.max(0, Math.round((vet * (pct[m.chave] / 100)) / m.kcalPorGrama));
+    r[m.chave] = Math.max(
+      0,
+      Math.round((vet * (pct[m.chave] / 100)) / m.kcalPorGrama),
+    );
   });
   return r;
 }
@@ -166,7 +182,9 @@ function Chip({
       {icone ? (
         <Feather name={icone} size={14} color={ativo ? "#059669" : "#6B7280"} />
       ) : null}
-      <Text style={[styles.chipTexto, ativo && styles.chipTextoAtivo]}>{rotulo}</Text>
+      <Text style={[styles.chipTexto, ativo && styles.chipTextoAtivo]}>
+        {rotulo}
+      </Text>
     </Pressable>
   );
 }
@@ -202,20 +220,24 @@ function Slider({
     >
       <View pointerEvents="none" style={styles.sliderInterno}>
         <View style={styles.sliderTrilho} />
-        <View style={[styles.sliderPreenchido, { width: `${valor}%`, backgroundColor: cor }]} />
-        <View style={[styles.sliderBolinha, { left: `${valor}%`, borderColor: cor }]} />
+        <View
+          style={[
+            styles.sliderPreenchido,
+            { width: `${valor}%`, backgroundColor: cor },
+          ]}
+        />
+        <View
+          style={[
+            styles.sliderBolinha,
+            { left: `${valor}%`, borderColor: cor },
+          ]}
+        />
       </View>
     </View>
   );
 }
 
-function Rosca({
-  pct,
-  vet,
-}: {
-  pct: Percentuais;
-  vet: number | null;
-}) {
+function Rosca({ pct, vet }: { pct: Percentuais; vet: number | null }) {
   const tamanho = 168;
   const traco = 22;
   const raio = (tamanho - traco) / 2;
@@ -224,9 +246,27 @@ function Rosca({
   const base = Math.max(soma, 100);
   let acumulado = 0;
   return (
-    <View style={{ width: tamanho, height: tamanho, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={tamanho} height={tamanho} style={{ transform: [{ rotate: "-90deg" }] }}>
-        <Circle cx={tamanho / 2} cy={tamanho / 2} r={raio} stroke="#EEF2F6" strokeWidth={traco} fill="none" />
+    <View
+      style={{
+        width: tamanho,
+        height: tamanho,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Svg
+        width={tamanho}
+        height={tamanho}
+        style={{ transform: [{ rotate: "-90deg" }] }}
+      >
+        <Circle
+          cx={tamanho / 2}
+          cy={tamanho / 2}
+          r={raio}
+          stroke="#EEF2F6"
+          strokeWidth={traco}
+          fill="none"
+        />
         {MACROS.map((m) => {
           const len = (circ * pct[m.chave]) / base;
           const el = (
@@ -259,7 +299,10 @@ type Props = {
   nomePaciente?: string;
 };
 
-export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props) {
+export default function MetasNutricionais({
+  uuidPaciente,
+  nomePaciente,
+}: Props) {
   const { width } = useWindowDimensions();
   const compacto = width < 1000;
 
@@ -283,10 +326,13 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
 
     const [metasR, gastoR] = await Promise.allSettled([
       buscarMetasDoPaciente(uuidPaciente),
-      calcularGastoEnergetico(uuidPaciente),
+      buscarUltimoGastoEnergetico(uuidPaciente),
     ]);
 
-    const getCalculado = gastoR.status === "fulfilled" ? Math.round(gastoR.value.get_kcal) : null;
+    const getCalculado =
+      gastoR.status === "fulfilled" && gastoR.value !== null
+        ? Math.round(gastoR.value.get_kcal)
+        : null;
     const metas = metasR.status === "fulfilled" ? metasR.value : null;
     const pctSalvos = metas ? percentuaisDasMetas(metas) : null;
 
@@ -298,14 +344,18 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
         get: String(getBase),
         ajuste: String(vetSalvo - getBase),
         pct: pctSalvos,
-        hidratacao: metas.hidratacaoMeta ? String(Math.round(Number(metas.hidratacaoMeta))) : "",
+        hidratacao: metas.hidratacaoMeta
+          ? String(Math.round(Number(metas.hidratacaoMeta)))
+          : "",
         origemGet: getCalculado !== null ? "calculado" : "manual",
       };
       setTemSalvas(true);
     } else {
       setTemSalvas(false);
-      if (getCalculado !== null) novo = { ...novo, get: String(getCalculado), origemGet: "calculado" };
-      if (metas && Number(metas.hidratacaoMeta) > 0) novo.hidratacao = String(Math.round(Number(metas.hidratacaoMeta)));
+      if (getCalculado !== null)
+        novo = { ...novo, get: String(getCalculado), origemGet: "calculado" };
+      if (metas && Number(metas.hidratacaoMeta) > 0)
+        novo.hidratacao = String(Math.round(Number(metas.hidratacaoMeta)));
     }
 
     setForm(novo);
@@ -313,7 +363,8 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
     if (metasR.status === "rejected") {
       setFeedback({
         tipo: "aviso",
-        texto: "Não conseguimos carregar as metas já salvas deste paciente. Você ainda pode definir novas metas, mas elas vão substituir as atuais.",
+        texto:
+          "Não conseguimos carregar as metas já salvas deste paciente. Você ainda pode definir novas metas, mas elas vão substituir as atuais.",
       });
     }
     setCarregando(false);
@@ -327,12 +378,23 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
     if (!uuidPaciente || buscandoGet) return;
     setBuscandoGet(true);
     try {
-      const gasto = await calcularGastoEnergetico(uuidPaciente);
-      editar({ get: String(Math.round(gasto.get_kcal)), origemGet: "calculado" });
+      const gasto = await buscarUltimoGastoEnergetico(uuidPaciente);
+      if (!gasto) {
+        setFeedback({
+          tipo: "aviso",
+          texto: "O paciente ainda não possui um cálculo energético salvo.",
+        });
+        return;
+      }
+      editar({
+        get: String(Math.round(gasto.get_kcal)),
+        origemGet: "calculado",
+      });
     } catch {
       setFeedback({
         tipo: "erro",
-        texto: "Não foi possível obter o gasto energético deste paciente. Calcule-o na tela de Gastos Energéticos ou digite o valor manualmente.",
+        texto:
+          "Não foi possível obter o gasto energético deste paciente. Calcule-o na tela de Gastos Energéticos ou digite o valor manualmente.",
       });
     } finally {
       setBuscandoGet(false);
@@ -343,7 +405,10 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
   const ajusteNum = paraNumero(form.ajuste) ?? 0;
   const vet = getNum !== null ? Math.round(getNum + ajusteNum) : null;
   const soma = MACROS.reduce((a, m) => a + form.pct[m.chave], 0);
-  const gramas = useMemo(() => (vet && vet > 0 ? calcularGramas(vet, form.pct) : null), [vet, form.pct]);
+  const gramas = useMemo(
+    () => (vet && vet > 0 ? calcularGramas(vet, form.pct) : null),
+    [vet, form.pct],
+  );
   const hidNum = paraNumero(form.hidratacao);
 
   const problema: string | null =
@@ -363,7 +428,14 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
   const podeSalvar = !problema && !enviando && (alterado || !temSalvas);
 
   const salvar = async () => {
-    if (!uuidPaciente || !podeSalvar || !gramas || vet === null || hidNum === null) return;
+    if (
+      !uuidPaciente ||
+      !podeSalvar ||
+      !gramas ||
+      vet === null ||
+      hidNum === null
+    )
+      return;
     const payload: Plano = {
       caloriaMeta: Math.round(vet),
       proteinaMeta: gramas.proteina,
@@ -384,7 +456,8 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
     } catch (e) {
       setFeedback({
         tipo: "erro",
-        texto: "Não foi possível salvar as metas agora. Verifique a conexão e tente novamente.",
+        texto:
+          "Não foi possível salvar as metas agora. Verifique a conexão e tente novamente.",
       });
     } finally {
       setEnviando(false);
@@ -398,7 +471,8 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
           <Feather name="user-x" size={28} color="#9CA3AF" />
           <Text style={styles.vazioTitulo}>Nenhum paciente selecionado</Text>
           <Text style={styles.cardDescription}>
-            Abra o prontuário de um paciente para definir suas metas nutricionais.
+            Abra o prontuário de um paciente para definir suas metas
+            nutricionais.
           </Text>
         </View>
       </View>
@@ -407,9 +481,13 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
 
   if (carregando) {
     return (
-      <View style={[styles.wrapper, { alignItems: "center", paddingVertical: 80 }]}>
+      <View
+        style={[styles.wrapper, { alignItems: "center", paddingVertical: 80 }]}
+      >
         <ActivityIndicator color="#10B981" />
-        <Text style={[styles.cardDescription, { marginTop: 12 }]}>Carregando metas do paciente…</Text>
+        <Text style={[styles.cardDescription, { marginTop: 12 }]}>
+          Carregando metas do paciente…
+        </Text>
       </View>
     );
   }
@@ -417,9 +495,24 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
   const somaOk = soma === 100;
   const diferenca = 100 - soma;
   const corFeedback = {
-    sucesso: { bg: "#ECFDF5", borda: "#A7F3D0", texto: "#047857", icone: "check-circle" },
-    erro: { bg: "#FEF2F2", borda: "#FECACA", texto: "#B91C1C", icone: "alert-circle" },
-    aviso: { bg: "#FFFBEB", borda: "#FDE68A", texto: "#92400E", icone: "alert-triangle" },
+    sucesso: {
+      bg: "#ECFDF5",
+      borda: "#A7F3D0",
+      texto: "#047857",
+      icone: "check-circle",
+    },
+    erro: {
+      bg: "#FEF2F2",
+      borda: "#FECACA",
+      texto: "#B91C1C",
+      icone: "alert-circle",
+    },
+    aviso: {
+      bg: "#FFFBEB",
+      borda: "#FDE68A",
+      texto: "#92400E",
+      icone: "alert-triangle",
+    },
   } as const;
 
   const cartaoEnergia = (
@@ -469,7 +562,9 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
         ) : (
           <Feather name="refresh-cw" size={14} color="#059669" />
         )}
-        <Text style={styles.linkBotaoTexto}>Usar o gasto energético calculado</Text>
+        <Text style={styles.linkBotaoTexto}>
+          Usar o gasto energético calculado
+        </Text>
       </Pressable>
 
       <View style={styles.chipsLinha}>
@@ -556,7 +651,10 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
                   keyboardType="numeric"
                   inputMode="numeric"
                   onChangeText={(t) => {
-                    const n = Math.min(100, Math.max(0, parseInt(t.replace(/[^0-9]/g, ""), 10) || 0));
+                    const n = Math.min(
+                      100,
+                      Math.max(0, parseInt(t.replace(/[^0-9]/g, ""), 10) || 0),
+                    );
                     editar({ pct: { ...form.pct, [m.chave]: n } });
                   }}
                 />
@@ -573,17 +671,26 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
         ))}
       </View>
 
-      <View style={[styles.totalBox, somaOk ? styles.totalOk : styles.totalErro]}>
+      <View
+        style={[styles.totalBox, somaOk ? styles.totalOk : styles.totalErro]}
+      >
         <Feather
           name={somaOk ? "check-circle" : "alert-circle"}
           size={18}
           color={somaOk ? "#059669" : "#B45309"}
         />
         <View style={{ flex: 1 }}>
-          <Text style={[styles.totalTitulo, { color: somaOk ? "#047857" : "#92400E" }]}>
+          <Text
+            style={[
+              styles.totalTitulo,
+              { color: somaOk ? "#047857" : "#92400E" },
+            ]}
+          >
             Total distribuído: {soma}%
           </Text>
-          <Text style={[styles.totalSub, { color: somaOk ? "#059669" : "#B45309" }]}>
+          <Text
+            style={[styles.totalSub, { color: somaOk ? "#059669" : "#B45309" }]}
+          >
             {somaOk
               ? "Distribuição fechada em 100%."
               : diferenca > 0
@@ -602,12 +709,19 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
         titulo="Resumo das metas"
         descricao="É isso que o paciente verá como meta diária no aplicativo."
       />
-      <View style={[styles.resumoLinha, compacto && { flexDirection: "column" }]}>
+      <View
+        style={[styles.resumoLinha, compacto && { flexDirection: "column" }]}
+      >
         <Rosca pct={form.pct} vet={vet} />
         <View style={{ flex: 1, minWidth: 0, gap: 14 }}>
           {MACROS.map((m) => (
             <View key={m.chave} style={styles.legendaItem}>
-              <View style={[styles.pontoCor, { backgroundColor: m.cor, width: 12, height: 12 }]} />
+              <View
+                style={[
+                  styles.pontoCor,
+                  { backgroundColor: m.cor, width: 12, height: 12 },
+                ]}
+              />
               <View style={{ flex: 1 }}>
                 <Text style={styles.legendaNome}>{m.nome}</Text>
                 <Text style={styles.legendaDetalhe}>
@@ -620,7 +734,12 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
             </View>
           ))}
           <View style={styles.legendaItem}>
-            <Feather name="droplet" size={14} color="#0EA5E9" style={{ width: 12 }} />
+            <Feather
+              name="droplet"
+              size={14}
+              color="#0EA5E9"
+              style={{ width: 12 }}
+            />
             <View style={{ flex: 1 }}>
               <Text style={styles.legendaNome}>Água</Text>
               <Text style={styles.legendaDetalhe}>
@@ -640,10 +759,12 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
       <View style={styles.cabecalho}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.titulo}>
-            Metas diárias{nomePaciente ? ` de ${nomePaciente.split(" ")[0]}` : ""}
+            Metas diárias
+            {nomePaciente ? ` de ${nomePaciente.split(" ")[0]}` : ""}
           </Text>
           <Text style={styles.subtitulo}>
-            Defina a meta de calorias, macronutrientes e água. Ela aparece na tela inicial do aplicativo do paciente.
+            Defina a meta de calorias, macronutrientes e água. Ela aparece na
+            tela inicial do aplicativo do paciente.
           </Text>
         </View>
         {alterado ? (
@@ -655,9 +776,16 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
       </View>
 
       {fb && feedback ? (
-        <View style={[styles.banner, { backgroundColor: fb.bg, borderColor: fb.borda }]}>
+        <View
+          style={[
+            styles.banner,
+            { backgroundColor: fb.bg, borderColor: fb.borda },
+          ]}
+        >
           <Feather name={fb.icone} size={18} color={fb.texto} />
-          <Text style={[styles.bannerTexto, { color: fb.texto }]}>{feedback.texto}</Text>
+          <Text style={[styles.bannerTexto, { color: fb.texto }]}>
+            {feedback.texto}
+          </Text>
         </View>
       ) : null}
 
@@ -676,7 +804,9 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
         {problema && !enviando ? (
           <Text style={styles.problema}>{problema}</Text>
         ) : !alterado && temSalvas ? (
-          <Text style={styles.semAlteracao}>Nenhuma alteração para salvar.</Text>
+          <Text style={styles.semAlteracao}>
+            Nenhuma alteração para salvar.
+          </Text>
         ) : null}
 
         <Pressable
@@ -685,7 +815,10 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
             setFeedback(null);
           }}
           disabled={!alterado || enviando}
-          style={[styles.botaoSecundario, (!alterado || enviando) && { opacity: 0.45 }]}
+          style={[
+            styles.botaoSecundario,
+            (!alterado || enviando) && { opacity: 0.45 },
+          ]}
           accessibilityRole="button"
         >
           <Feather name="rotate-ccw" size={16} color="#4B5563" />
@@ -704,7 +837,9 @@ export default function MetasNutricionais({ uuidPaciente, nomePaciente }: Props)
           ) : (
             <Feather name="save" size={17} color="#FFFFFF" />
           )}
-          <Text style={styles.botaoSalvarTexto}>{enviando ? "Salvando…" : "Salvar metas nutricionais"}</Text>
+          <Text style={styles.botaoSalvarTexto}>
+            {enviando ? "Salvando…" : "Salvar metas nutricionais"}
+          </Text>
         </Pressable>
       </View>
     </View>

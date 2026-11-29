@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet } from "react-native";
 import type {
   ConfiguracaoDieta,
@@ -7,15 +7,18 @@ import type {
   TipoRefeicao,
 } from "@/types/planoAlimentar";
 import { fetchAutenticado } from "@/services/autenticacao";
+import { buscarAlimentos } from "@/services/alimentos";
 import { API_URL } from "@/config/api";
 
 type Props = {
   pacienteId: string;
-  /** Combinações ainda em edição, mantidas no localStorage pelo MealBank. */
+  modo: "novo" | "adaptar";
   planoSemanal?: ConfiguracaoDieta;
+
+  onCarregarPlanoAnterior: (configuracoes: PlanoSemanal[]) => void;
   onSelecionarCombinacao: (
     config: PlanoSemanal,
-    configuracoesDieta: PlanoSemanal[],
+    alimentos: MapaAlimentos,
   ) => void;
   onDesselecionarCombinacao: () => void;
 };
@@ -60,6 +63,9 @@ type DietaAPI = {
   nome?: string;
   dias?: DiaAPI[];
 };
+type AlimentoAPI = Awaited<ReturnType<typeof buscarAlimentos>>[number];
+
+export type MapaAlimentos = Map<number, AlimentoAPI>;
 
 const NUMERO_PARA_DIA: Record<number, DiaDaSemana> = {
   1: "Segunda",
@@ -100,7 +106,10 @@ async function getDietas(pacienteId: string): Promise<DietaAPI[]> {
 }
 
 /** Converte os dias retornados pelo banco para PlanoSemanal, agrupando dias iguais. */
-function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
+function converterDietas(
+  dietas: DietaAPI[],
+  mapaAlimentos: MapaAlimentos,
+): PlanoSemanal[] {
   return dietas.flatMap((dieta) => {
     const grupos = new Map<string, PlanoSemanal>();
     for (const dia of dieta.dias ?? []) {
@@ -112,10 +121,13 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
         const tipo = TIPOS_API[refeicao.tipo];
         if (!tipo) continue;
         refeicoes[tipo] = {
-          horario: refeicao.horario?.slice(0, 5) ?? "",
+          horario: (refeicao.horario ?? "").slice(0, 5),
           alimentos: (refeicao.itens ?? []).map((item) => ({
             id: Number(item.alimento_id),
-            nome: item.alimento?.descricao ?? `Alimento #${item.alimento_id}`,
+            // O findAll atual não devolve os nomes dos alimentos.
+            nome:
+              mapaAlimentos.get(Number(item.alimento_id))?.descricao ??
+              `Alimento #${item.alimento_id}`,
             quantidade: Number(item.quantidade),
             kcal: Number(item.alimento?.energia_kcal ?? 0),
             proteina: Number(item.alimento?.proteina_g ?? 0),
@@ -124,7 +136,7 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
             substitutos: (item.substitutos ?? []).map((substituto) => ({
               id: Number(substituto.alimento_id),
               nome:
-                substituto.alimento?.descricao ??
+                mapaAlimentos.get(Number(substituto.alimento_id))?.descricao ??
                 `Alimento #${substituto.alimento_id}`,
               quantidade: Number(substituto.quantidade),
               kcal: Number(substituto.alimento?.energia_kcal ?? 0),
@@ -160,46 +172,70 @@ function converterDietas(dietas: DietaAPI[]): PlanoSemanal[] {
 
 export function ModalCombinacoes({
   pacienteId,
+  modo,
   planoSemanal,
+  onCarregarPlanoAnterior,
   onSelecionarCombinacao,
   onDesselecionarCombinacao,
 }: Props) {
-  const [dietas, setDietas] = useState<DietaAPI[]>([]);
+  const [mapaAlimentos, setMapaAlimentos] = useState<MapaAlimentos>(
+    () => new Map(),
+  );
   const [ativo, setAtivo] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     let montado = true;
-    setCarregando(true);
-    setErro(null);
-    getDietas(pacienteId)
-      .then((dados) => {
-        if (montado) setDietas(dados);
-      })
-      .catch((falha) => {
-        console.error("Erro ao buscar dietas:", falha);
-        if (montado)
-          setErro(
-            falha instanceof Error ? falha.message : "Erro ao buscar dietas.",
-          );
-      })
-      .finally(() => {
-        if (montado) setCarregando(false);
-      });
+    async function carregarDados() {
+      setCarregando(true);
+      setErro(null);
+
+      try {
+        const [dietasEncontradas, alimentosEncontrados] = await Promise.all([
+          modo === "adaptar" ? getDietas(pacienteId) : Promise.resolve([]),
+          buscarAlimentos(),
+        ]);
+        if (!montado) return;
+        const mapa = new Map<number, AlimentoAPI>();
+
+        alimentosEncontrados.forEach((alimento) => {
+          mapa.set(Number(alimento.id_alimento), alimento);
+        });
+        setMapaAlimentos(mapa);
+        // Carrega somente a última dieta do paciente
+        const ultimaDieta = dietasEncontradas[0];
+        const configuracoesAnteriores =
+          modo === "adaptar" && ultimaDieta
+            ? converterDietas([ultimaDieta], mapa)
+            : [];
+
+        // Envia as combinações para o MealBank
+        onCarregarPlanoAnterior(configuracoesAnteriores);
+      } catch (falha) {
+        if (!montado) return;
+        console.error("Erro ao carregar dados:", falha);
+        setErro(
+          falha instanceof Error ? falha.message : "Erro ao carregar os dados.",
+        );
+      } finally {
+        if (montado) {
+          setCarregando(false);
+        }
+      }
+    }
+    if (pacienteId) {
+      carregarDados();
+    } else {
+      setCarregando(false);
+      setMapaAlimentos(new Map());
+    }
     return () => {
       montado = false;
     };
-  }, [pacienteId]);
+  }, [pacienteId, modo, onCarregarPlanoAnterior]);
 
-  const combinacoes = useMemo(
-    () => [...(planoSemanal?.configuracoes ?? []), ...converterDietas(dietas)],
-    [planoSemanal, dietas],
-  );
-  const combinacoesPorDieta = useMemo(
-    () => combinacoes.filter((config) => config.dietaId),
-    [combinacoes],
-  );
+  const combinacoes = planoSemanal?.configuracoes ?? [];
 
   return (
     <View style={styles.container}>
@@ -229,6 +265,7 @@ export function ModalCombinacoes({
           {combinacoes.map((config) => (
             <Pressable
               key={config.id}
+              disabled={carregando || erro !== null}
               style={[styles.card, ativo === config.id && styles.cardAtivo]}
               onPress={() => {
                 if (ativo === config.id) {
@@ -236,14 +273,7 @@ export function ModalCombinacoes({
                   onDesselecionarCombinacao();
                 } else {
                   setAtivo(config.id);
-                  onSelecionarCombinacao(
-                    config,
-                    config.dietaId
-                      ? combinacoesPorDieta.filter(
-                          (item) => item.dietaId === config.dietaId,
-                        )
-                      : [],
-                  );
+                  onSelecionarCombinacao(config, mapaAlimentos);
                 }
               }}
             >

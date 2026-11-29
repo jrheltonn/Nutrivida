@@ -1,6 +1,12 @@
 //--------------------------------------------------SEÇÃO DE IMPORTS-----------------------------------------------------------------------------------------------
 import { View, Pressable, StyleSheet, Animated } from "react-native";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
@@ -104,7 +110,9 @@ function Superior({
   pacienteSelecionado,
 }: Props & {
   pacienteSelecionado: boolean;
-  itensRef: React.MutableRefObject<Partial<Record<PaginaAtiva, ElementRef | null>>>;
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
   moverIndicador: (pagina: PaginaAtiva) => void;
 }) {
   return (
@@ -163,7 +171,9 @@ function Inferior({
   selecionarPagina,
   itensRef,
 }: Props & {
-  itensRef: React.MutableRefObject<Partial<Record<PaginaAtiva, ElementRef | null>>>;
+  itensRef: React.MutableRefObject<
+    Partial<Record<PaginaAtiva, ElementRef | null>>
+  >;
 }) {
   const { logout } = useAuth();
   const [saindo, setSaindo] = useState(false);

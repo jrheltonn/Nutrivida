@@ -192,7 +192,12 @@ export async function baixarPdfPlanoAlimentar(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "plano-alimentar-semanal.pdf";
+  const nomePaciente = (dados.pacienteNome || "paciente")
+    .trim()
+    .replace(/[<>:"/\\|?*]/g, "")
+    .replace(/\s+/g, "-");
+
+  link.download = `plano-alimentar-${nomePaciente}.pdf`;
   document.body.appendChild(link);
   try {
     link.click();
