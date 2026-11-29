@@ -13,7 +13,7 @@ import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
 import type { RegistroPeso } from "@/types/paciente";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
 import { PlanoAlimentarAcoes } from "@/components/web/Prontuario/PlanoAlimentarAcoes";
@@ -43,6 +43,7 @@ export function Prontuario() {
   const [activeTab, setActiveTab] = useState<Tab>("Diário e Evolução");
   const [value, onChangeText] = useState("");
   const [pesos, setPesos] = useState<RegistroPeso[]>([]);
+  const pesoLoadRequest = useRef(0);
 
   const { nome, objetivo, idade, peso, id } = useLocalSearchParams<{
     nome: string;
@@ -52,24 +53,7 @@ export function Prontuario() {
     id: string;
   }>();
 
-  useEffect(() => {
-    if (!id) return;
-    let ativo = true;
-
-    async function carregarPesos() {
-      try {
-        const dados = await buscarMedicoesDoPaciente(id);
-        if (ativo) setPesos(dados);
-      } catch (error) {
-        console.error("Erro ao carregar medições do paciente:", error);
-      }
-    }
-
-    void carregarPesos();
-    return () => {
-      ativo = false;
-    };
-  }, [id]);
+  
   const uuidPaciente = id;
 
   const [ultimoPlano, setUltimoPlano] = useState<DietaPaciente | null>(null);
@@ -302,6 +286,28 @@ export function Prontuario() {
       onConfirmar: () => handleExcluirDocumento(documento),
     });
   };
+  const carregarPesos = useCallback(async () => {
+    if (!id) return;
+
+    const requestId = ++pesoLoadRequest.current;
+    try {
+      const dados = await buscarMedicoesDoPaciente(id);
+      if (requestId === pesoLoadRequest.current) {
+        setPesos(dados);
+      }
+    } catch (error) {
+      if (requestId === pesoLoadRequest.current) {
+        console.error("Erro ao carregar medições do paciente:", error);
+      }
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void carregarPesos();
+    return () => {
+      pesoLoadRequest.current += 1;
+    };
+  }, [carregarPesos]);
 
   return (
     <ScrollView
@@ -346,7 +352,7 @@ export function Prontuario() {
         )}
 
         {activeTab === "Gastos Energéticos" && (
-          <GastosEnergeticos uuidPaciente={uuidPaciente} />
+          <GastosEnergeticos uuidPaciente={uuidPaciente}  onMedicaoSalva={carregarPesos} />
         )}
 
         {activeTab === "Metas Nutricionais" && (

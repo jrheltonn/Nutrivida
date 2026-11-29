@@ -31,7 +31,7 @@ export class CadastroController {
     private readonly authService: AuthService,
     private readonly crudUsuario: CRUDUsuario,
     private readonly vinculoService: VinculoService,
-  ) {}
+  ) { }
 
   @IsPublic()
   @Post('nutricionista')
@@ -97,6 +97,60 @@ export class CadastroController {
   async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
     return this.crudUsuario.listarMedicoesPaciente(req.user.id);
   }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('paciente')
+  @Post('me/medicoes')
+  async criarMinhaMedicao(
+    @Req() req: { user: UsuarioAutenticado },
+    @Body()
+    dto: {
+      data_medicao: string;
+      peso_kg: number;
+      altura_cm?: number | null;
+      cintura_cm?: number | null;
+      quadril_cm?: number | null;
+    },
+  ) {
+    return this.crudUsuario.criarMedicaoPaciente(req.user.id, dto);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Post('pacientes/:uuid/medicoes')
+  async criarMedicaoDoPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+    @Body()
+    dto: {
+      data_medicao: string;
+      peso_kg: number;
+      altura_cm?: number | null;
+      cintura_cm?: number | null;
+      quadril_cm?: number | null;
+    },
+  ) {
+    await this.crudUsuario.validarVinculoPacienteNutricionista(
+      uuid,
+      req.user.id,
+    );
+    return this.crudUsuario.criarMedicaoPaciente(uuid, dto);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Get('pacientes/:uuid/medicoes')
+  async listarMedicoesDoPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    await this.crudUsuario.validarVinculoPacienteNutricionista(
+      uuid,
+      req.user.id,
+    );
+    return this.crudUsuario.listarMedicoesPaciente(uuid);
+  }
+
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('nutricionista')

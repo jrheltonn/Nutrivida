@@ -319,7 +319,8 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .from('medicao_corporal')
       .select('data_medicao, peso_kg')
       .eq('uuid_paciente', uuidPaciente)
-      .order('data_medicao', { ascending: true });
+      .order('data_medicao', { ascending: true })
+      .order('id_medicao', { ascending: true });
 
     if (error) throw error;
 
@@ -341,6 +342,41 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       quadril_cm?: number | null;
     },
   ) {
+    const { data: medicaoExistente, error: erroBusca } =
+      await this.supabaseService
+        .getClient()
+        .from('medicao_corporal')
+        .select('id_medicao')
+        .eq('uuid_paciente', uuidPaciente)
+        .eq('data_medicao', dto.data_medicao)
+        .order('id_medicao', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (erroBusca) throw erroBusca;
+
+    if (medicaoExistente) {
+      const { data, error } = await this.supabaseService
+        .getClient()
+        .from('medicao_corporal')
+        .update({
+          peso_kg: dto.peso_kg,
+          altura_cm: dto.altura_cm ?? null,
+          cintura_cm: dto.cintura_cm ?? null,
+          quadril_cm: dto.quadril_cm ?? null,
+        })
+        .eq('id_medicao', medicaoExistente.id_medicao)
+        .select('data_medicao, peso_kg')
+        .single();
+
+      if (error) throw error;
+
+      return {
+        data: data.data_medicao,
+        peso: Number(data.peso_kg),
+      };
+    }
+
     const { data, error } = await this.supabaseService
       .getClient()
       .from('medicao_corporal')

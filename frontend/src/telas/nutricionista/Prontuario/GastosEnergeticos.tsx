@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import  { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -51,7 +51,8 @@ type Feedback = { tipo: "sucesso" | "erro"; texto: string } | null;
 
 export default function GastosEnergeticos({
   uuidPaciente: uuidRecebido,
-}: { uuidPaciente?: string } = {}) {
+  onMedicaoSalva,
+}: { uuidPaciente?: string; onMedicaoSalva?: () => void | Promise<void> } = {}) {
   const { uuidPaciente: uuidDaRota } = useLocalSearchParams<{
     uuidPaciente?: string;
   }>();
@@ -225,6 +226,7 @@ export default function GastosEnergeticos({
         altura_cm: alturaCm ?? undefined,
       });
       setFeedback({ tipo: "sucesso", texto: "Medição salva com sucesso." });
+      await onMedicaoSalva?.();
     } catch (error) {
       setFeedback({
         tipo: "erro",
@@ -236,8 +238,15 @@ export default function GastosEnergeticos({
   };
 
 
-  if (carregando) {
-    const handleSalvar = async () => {
+  
+    
+    if (carregandoInicial)
+      return (
+        <View style={styles.loadingBox}>
+          <ActivityIndicator color="#10B981" />
+        </View>
+      );
+      const handleSalvar = async () => {
       if (
         !uuidPaciente ||
         !resultado ||
@@ -286,12 +295,6 @@ export default function GastosEnergeticos({
     const handleCancelar = () => {
       if (!ocupado.current) router.back();
     };
-    if (carregandoInicial)
-      return (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator color="#10B981" />
-        </View>
-      );
 
     return (
       <ScrollView
@@ -751,4 +754,4 @@ export default function GastosEnergeticos({
       </ScrollView>
     );
   }
-}
+
