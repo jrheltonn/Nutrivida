@@ -12,6 +12,7 @@ import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto } from './DTOs/cadastroPacienteDTO.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { IsPublic } from './decorators/public.decorator.js';
+import { UpdatePacienteDto } from './DTOs/updatePacienteDto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -40,6 +41,12 @@ export class AuthController {
   @Post('signin/paciente')
   async signinPaciente(@Body() body: LoginDto) {
     return await this.authService.signin(body);
+  }
+
+  @Roles('paciente')
+  @Post('PATCH/paciente/primeiro-acesso')
+  async primeiroAcessoPaciente(@Body() senha: string, @Request() req: any) {
+    return await this.authService.primeiroAcessoPaciente(senha, await this.obterSessaoAtual(req))
   }
 
   // Apenas o nutricionista autenticado pode cadastrar pacientes.

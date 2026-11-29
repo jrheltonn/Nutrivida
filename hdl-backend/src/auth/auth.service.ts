@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './DTOs/LoginDto.js';
@@ -46,13 +46,7 @@ export class AuthService {
     catch (error) {
       this.crudUsuarioService.delete(data.uuid);
 
-      console.log("eita porra");
-
-      return {
-        nome: data.nome,
-        email: data.email,
-        message: 'Erro ao realizar cadastro de nutricionista'
-      };
+      throw new BadRequestException('Não foi possível cadastrar o nutricionista')
     }
 
     return {
@@ -69,9 +63,9 @@ export class AuthService {
       throw new UnauthorizedException('Paciente já cadastrado');
     }
 
-    data.senha = geraSenha(data);
+    let senha_gerada = geraSenha(data);
 
-    const hashedPassword = await bcrypt.hash(data.senha, 10);
+    const hashedPassword = await bcrypt.hash(senha_gerada, 10);
     data.senha = hashedPassword;
 
     try {
@@ -82,16 +76,13 @@ export class AuthService {
     catch (error) {
       this.crudUsuarioService.delete(data.uuid);
 
-      return {
-        nome: data.nome,
-        email: data.email,
-        message: 'Erro ao realizar o cadastro de paciente',
-      };
+      throw new BadRequestException('Não foi possível cadastrar o paciente')
     }
     
     return {
       nome: data.nome,
       email: data.email,
+      senha: senha_gerada,
       message: 'Cadastro realizado com sucesso',
     };
   }
@@ -160,7 +151,7 @@ export class AuthService {
   async primeiroAcessoPaciente(senha: string, usuario: Usuario) {
       senha = await bcrypt.hash(senha, 10);
       let updateUsuarioDto: UpdateUsuarioDto = new UpdateUsuarioDto(usuario, senha);
-      let updatePacienteDto: UpdatePacienteDto = new UpdatePacienteDto(usuario.perfilPaciente, true);
+      let updatePacienteDto: UpdatePacienteDto = new UpdatePacienteDto(usuario.perfilPaciente, false);
 
       try {
           await this.crudUsuarioService.update(updateUsuarioDto);
@@ -170,6 +161,8 @@ export class AuthService {
       catch (error) {
           if (error instanceof NotFoundException) console.log(`Usuário não pôde ser encontrado no banco de dados`);
           else console.log(`Houve um erro ao atualizar usuário: ${error}`)
+
+          throw new BadRequestException('Não foi possível atualizar dados de paciente no primeiro acesso')
       }
   }
 
@@ -183,7 +176,7 @@ export class AuthService {
 
     this.usuarioBuilder.iniciar(userData);
     await this.usuarioBuilder.buildNutricionista();
-    // await this.usuarioBuilder.buildPaciente();
+    await this.usuarioBuilder.buildPaciente();
 
     const utilizadorSessao = this.usuarioBuilder.getUsuario();
     utilizadorSessao.senha_hash = ''; // Remove a senha

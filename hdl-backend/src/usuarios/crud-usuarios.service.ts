@@ -210,7 +210,7 @@ export class CRUDUsuario implements CRUDInterface<Usuario> {
       .getClient()
       .from('paciente')
       .select(
-        'uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes',
+        'uuid, uuid_nutricionista, meta, data_nascimento, preferencias, restricoes, primeiro_acesso',
       )
       .eq('uuid', uuid)
       .limit(1);
