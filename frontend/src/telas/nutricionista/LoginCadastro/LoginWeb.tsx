@@ -94,6 +94,8 @@ export default function LoginWeb() {
                     secureTextEntry={!mostrarSenha}
                     value={senha}
                     onChangeText={setSenha}
+                    returnKeyType="go"
+                    onSubmitEditing={fazerLogin}
                   />
                   <Pressable
                     onPress={() => setMostrarSenha((v) => !v)}
