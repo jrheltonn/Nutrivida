@@ -1,23 +1,22 @@
-import { Optional } from "@nestjs/common";
-import { IsNumber, Min } from "class-validator";
+import { IsNumber, IsOptional, Max, Min } from "class-validator";
 
 export class UpdateMetasPacienteDto {
-    @Optional()
+    @IsOptional()
     @IsNumber()
     @Min(0)
     caloriaMeta?: number
 
-    @Optional()
+    @IsOptional()
     @IsNumber()
     @Min(0)
     carboMeta?: number
 
-    @Optional()
+    @IsOptional()
     @IsNumber()
     @Min(0)    
     proteinaMeta?: number
 
-    @Optional()
+    @IsOptional()
     @IsNumber()
     @Min(0)
     gorduraMeta?: number
