@@ -8,7 +8,8 @@ export class PerfilPaciente {
     uuid: string;
     uuid_nutricionista: string;
     meta: Meta;
-    data_nascimento: Date;
+    data_nascimento: string;
     restricoes: Restricao[];
     preferencias: Preferencia[];
+    primeiro_acesso: boolean;
 }

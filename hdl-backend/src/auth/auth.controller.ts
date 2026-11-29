@@ -1,7 +1,9 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   Request,
   UnauthorizedException,
@@ -12,6 +14,7 @@ import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto } from './DTOs/cadastroPacienteDTO.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { IsPublic } from './decorators/public.decorator.js';
+import { UpdatePacienteDto } from './DTOs/updatePacienteDto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -40,6 +43,22 @@ export class AuthController {
   @Post('signin/paciente')
   async signinPaciente(@Body() body: LoginDto) {
     return await this.authService.signin(body);
+  }
+
+  @Roles('paciente')
+  @Patch('primeiro-acesso')
+  async primeiroAcessoPaciente(
+    @Body('senha') senha: string,
+    @Request() req: any,
+  ) {
+    if (!senha || typeof senha !== 'string') {
+      throw new BadRequestException('Senha inválida.');
+    }
+
+    return await this.authService.primeiroAcessoPaciente(
+      senha,
+      await this.obterSessaoAtual(req),
+    );
   }
 
   // Apenas o nutricionista autenticado pode cadastrar pacientes.

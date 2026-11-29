@@ -47,6 +47,7 @@ export type TipoRefeicao =
 //Plano semanal guarda: id, dia da semana e as refeições
 export type PlanoSemanal = {
   id: string;
+  dietaId?: string;
   dias: DiaDaSemana[];
   refeicoes: Partial<Record<TipoRefeicao, RefeicaoPlano>>;
 };

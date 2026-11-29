@@ -13,7 +13,7 @@ import { FoodSelect } from "./FoodSelect";
 import { AllBottoms } from "./AllBottoms";
 import { SearchList } from "./SearchList";
 import { SelectList } from "./SelectList";
-import { buscarAlimentos } from "@/services/alimentos";
+import { buscarAlimentosEmLotes } from "@/services/alimentos";
 import Entypo from "@expo/vector-icons/Entypo";
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
 //Indica o alimento puxado do banco de dados com seus respectivos valores nutricionais
@@ -61,18 +61,17 @@ export function FoodSubstituteModal({
     async function carregarAlimentos() {
       try {
         //Pega os alimentos do bd usando o service
-        const dados = await buscarAlimentos();
-        //Formata a lista de alimentos(bd) do jeito que a gente quer
-        const alimentosFormatados = dados.map((alimento) => ({
-          id: alimento.id_alimento,
-          nome: alimento.descricao,
-          kcal: alimento.energia_kcal,
-          proteina: alimento.proteina_g,
-          carb: alimento.carboidratos_g,
-          gordura: alimento.lipidios_g,
-        }));
-        //Guarda a lista de alimentos formatados
-        setAlimentoBanco(alimentosFormatados);
+        await buscarAlimentosEmLotes((lote) => {
+          const alimentosFormatados = lote.map((alimento) => ({
+            id: alimento.id_alimento,
+            nome: alimento.descricao,
+            kcal: alimento.energia_kcal,
+            proteina: alimento.proteina_g,
+            carb: alimento.carboidratos_g,
+            gordura: alimento.lipidios_g,
+          }));
+          setAlimentoBanco((atuais) => [...atuais, ...alimentosFormatados]);
+        });
       } catch (erro) {
         console.error("Erro ao carregar alimentos:", erro);
       }

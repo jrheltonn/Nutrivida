@@ -15,6 +15,7 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { RolesGuard } from './auth/roles.guard.js';
 import { AccessModule } from './auth/acess.module.js';
 import { ConsumoModule } from './consumo/consumo.module.js';
+import { DocumentosModule } from './documentos/documentos.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -38,6 +39,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     GastoEnergeticoModule,
     DietaModule,
     ConsumoModule,
+    DocumentosModule,
   ],
   controllers: [AppController],
   providers: [

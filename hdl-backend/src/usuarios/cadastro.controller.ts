@@ -1,14 +1,25 @@
-import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  UseGuards,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+} from '@nestjs/common';
 
-import { AuthService } from '../auth/auth.service.js';
-import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
-import { CRUDUsuario } from './crud-usuarios.service.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { IsPublic } from '../auth/decorators/public.decorator.js';
 import { VinculoService } from '../auth/vinculo.service.js';
 import type { UsuarioAutenticado } from '../auth/auth.types.js';
+import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
+import { CRUDUsuario } from './crud-usuarios.service.js';
+import type { UpdateMetasPacienteDto } from './dto/update-metas-paciente.dto.js';
+import { AuthService } from '../auth/auth.service.js';
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario
 
@@ -48,6 +59,39 @@ export class CadastroController {
   }
 
   @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Get('paciente/:uuidPaciente/metas')
+  async metasDoPaciente(
+    @Param('uuidPaciente', ParseUUIDPipe)
+    uuidPaciente: string,
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    return this.crudUsuario.buscarMetasPaciente(uuidPaciente, req.user.id);
+  }
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Patch('pacientes/:uuidPaciente/metas')
+  async atualizarMetasDoPaciente(
+    @Param('uuidPaciente', ParseUUIDPipe)
+    uuidPaciente: string,
+    @Body()
+    metas: {
+      caloriaMeta: number;
+      carboMeta: number;
+      proteinaMeta: number;
+      gorduraMeta: number;
+      hidratacaoMeta: number;
+    },
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    return this.crudUsuario.atualizarMetasPaciente(
+      uuidPaciente,
+      req.user.id,
+      metas,
+    );
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
   @Roles('paciente')
   @Get('me/medicoes')
   async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
@@ -55,37 +99,29 @@ export class CadastroController {
   }
 
   @UseGuards(AuthGuard, RolesGuard)
-@Roles('paciente')
-@Post('me/medicoes')
-async criarMinhaMedicao(
-  @Req() req: { user: UsuarioAutenticado },
-  @Body() body: { data_medicao: string; peso_kg: number; altura_cm?: number; cintura_cm?: number; quadril_cm?: number },
-) {
-  return this.crudUsuario.criarMedicaoPaciente(req.user.id, body);
-}
+  @Roles('nutricionista')
+  @Get('pacientes/:uuid/metas')
+  async buscarMetasPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+  ) {
+    await this.crudUsuario.validarVinculoPacienteNutricionista(
+      uuid,
+      req.user.id,
+    );
+    return this.crudUsuario.buscarMetasPaciente(uuid);
+  }
 
-@UseGuards(AuthGuard, RolesGuard)
-@Roles('nutricionista')
-@Get('pacientes/:uuid/medicoes')
-async medicoesDoPaciente(
-  @Req() req: { user: UsuarioAutenticado },
-  @Param('uuid') uuid: string,
-) {
-  await this.vinculoService.garantirNutricionistaDoPaciente(req.user, uuid);
-  return this.crudUsuario.listarMedicoesPaciente(uuid);
-}
-
-@UseGuards(AuthGuard, RolesGuard)
-@Roles('nutricionista')
-@Post('pacientes/:uuid/medicoes')
-async criarMedicaoDoPaciente(
-  @Req() req: { user: UsuarioAutenticado },
-  @Param('uuid') uuid: string,
-  @Body() body: { data_medicao: string; peso_kg: number; altura_cm?: number; cintura_cm?: number; quadril_cm?: number },
-) {
-  await this.vinculoService.garantirNutricionistaDoPaciente(req.user, uuid);
-  return this.crudUsuario.criarMedicaoPaciente(uuid, body);
-}
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('nutricionista')
+  @Patch('pacientes/:uuid/metas')
+  async atualizarMetasPaciente(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @Req() req: { user: UsuarioAutenticado },
+    @Body() dto: UpdateMetasPacienteDto,
+  ) {
+    return this.crudUsuario.atualizarMetasPaciente(uuid, req.user.id, dto);
+  }
 
   /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder
     // isso eh essencial pois permite que o nest administre a injecao de dependencia corretamente

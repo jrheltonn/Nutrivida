@@ -1,4 +1,5 @@
-import  { useEffect, useState } from "react";
+
+import  { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +9,7 @@ import {
   TextInput,
   useWindowDimensions,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { styles } from "./styles";
 import { formatarObjetivo } from "@/utils/formatarObjetivo";
@@ -64,7 +65,9 @@ function calcularIdade(dataNascimento: string | null): number | null {
 
   //aceita AAAA-MM-DD (com ou sem hora) e DD/MM/AAAA
   const texto = dataNascimento.slice(0, 10);
-  const partes = texto.includes("/") ? texto.split("/").reverse() : texto.split("-");
+  const partes = texto.includes("/")
+    ? texto.split("/").reverse()
+    : texto.split("-");
   if (partes.length !== 3) return null;
 
   const [ano, mes, dia] = partes.map(Number);
@@ -97,7 +100,9 @@ export function LayoutBase() {
   const [carregandoPacientes, setCarregandoPacientes] = useState(true);
   const [erroPacientes, setErroPacientes] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
-  const [nomeNutricionista, setNomeNutricionista] = useState<string | null>(null);
+  const [nomeNutricionista, setNomeNutricionista] = useState<string | null>(
+    null,
+  );
 
   const [consultas, setConsultas] = useState<ConsultaAPI[]>([]);
   const [carregandoConsultas, setCarregandoConsultas] = useState(true);
@@ -167,7 +172,7 @@ export function LayoutBase() {
   }, []);
 
   // Recupera as consultas agendadas para hoje.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let ativo = true;
 
     async function carregarConsultas() {
@@ -198,7 +203,7 @@ export function LayoutBase() {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, []));
 
   const pacientesFiltrados = pacientes.filter((paciente) =>
     paciente.nome.toLowerCase().includes(busca.trim().toLowerCase()),
@@ -214,7 +219,9 @@ export function LayoutBase() {
         <View style={[styles.header, isCompact && styles.headerCompact]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.titulo}>
-              {nomeNutricionista ? `Olá, ${nomeNutricionista.split(" ")[0]}` : "Olá"}
+              {nomeNutricionista
+                ? `Olá, ${nomeNutricionista.split(" ")[0]}`
+                : "Olá"}
             </Text>
             <Text style={styles.subtitulo}>
               Bem-vinda de volta ao NutriVida

@@ -17,11 +17,5 @@ export default function PlanoAlimentarPage() {
     );
   }
 
-  return (
-    <PlanoAlimentar
-      pacienteId={pacienteId}
-      nome={nome ?? "Paciente"}
-      objetivo={objetivo ?? "Não informado"}
-    />
-  );
+  return <PlanoAlimentar />;
 }
