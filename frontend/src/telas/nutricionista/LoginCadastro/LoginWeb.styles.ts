@@ -81,6 +81,22 @@ export const styles = StyleSheet.create({
     outlineColor: "#10B981",
   },
 
+  senhaContainer: {
+    position: "relative",
+    justifyContent: "center",
+  },
+
+  senhaInput: {
+    paddingRight: 44,
+  },
+
+  olhoBotao: {
+    position: "absolute",
+    right: 12,
+    height: "100%",
+    justifyContent: "center",
+  },
+
   forgotLink: {
     alignSelf: "flex-end",
   },
