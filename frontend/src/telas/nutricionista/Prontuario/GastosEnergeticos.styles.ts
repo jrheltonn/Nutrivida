@@ -1,5 +1,5 @@
-import {StyleSheet} from "react-native";
-import {fonts} from "../../../styles/fonts";
+import { StyleSheet } from "react-native";
+import { fonts } from "../../../styles/fonts";
 
 export const selectStyles = {
   control: (base: any, state: any) => ({
@@ -83,8 +83,8 @@ export const selectStyles = {
     backgroundColor: state.isSelected
       ? "#10B981"
       : state.isFocused
-      ? "#ECFDF5"
-      : "#FFFFFF",
+        ? "#ECFDF5"
+        : "#FFFFFF",
 
     color: state.isSelected ? "#FFFFFF" : "#292929",
     fontFamily: fonts.regular,
@@ -296,6 +296,7 @@ export const styles = StyleSheet.create({
 
   inputSuffixField: {
     flex: 1,
+    minWidth: 0,
     height: "100%",
     paddingHorizontal: 14,
     borderWidth: 0,
@@ -305,6 +306,7 @@ export const styles = StyleSheet.create({
   },
 
   suffix: {
+    flexShrink: 0,
     paddingRight: 14,
     fontSize: 15,
     fontFamily: fonts.semibold,
@@ -535,4 +537,56 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: "#FFFFFF",
   },
+  sexoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 0,
+  },
+  feedbackBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  feedbackSucesso: { backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" },
+  feedbackErro: { backgroundColor: "#FEF2F2", borderColor: "#FECACA" },
+  feedbackTextoSucesso: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: fonts.medium,
+    color: "#047857",
+  },
+  feedbackTextoErro: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: fonts.medium,
+    color: "#B91C1C",
+  },
+  fieldHint: {
+    alignSelf: "flex-end",
+    fontSize: 14,
+    fontFamily: fonts.medium,
+    color: "#B45309",
+  },
+  calculateButtonDisabled: { opacity: 0.5 },
+  loadingBox: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 80,
+  },
+  cardColuna: {
+    paddingHorizontal: 23,
+    paddingVertical: 24,
+    borderWidth: 1,
+    borderColor: "#D8DADD",
+    borderRadius: 13,
+    backgroundColor: "#FFFFFF",
+  },
+  sexoButton: { flex: 1, height: 42, paddingHorizontal: 8 },
 });

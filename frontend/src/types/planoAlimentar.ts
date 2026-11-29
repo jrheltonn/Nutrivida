@@ -14,6 +14,10 @@ export type AlimentoPlano = {
   id: number;
   nome: string;
   quantidade: number;
+  kcal?: number;
+  proteina?: number;
+  carb?: number;
+  gordura?: number;
   substitutos: SubstitutoPlano[];
 };
 //Como os alimentos substitutos são salvos -  seu id, nome e quantidade
@@ -21,6 +25,10 @@ export type SubstitutoPlano = {
   id: number;
   nome: string;
   quantidade: number;
+  kcal?: number;
+  proteina?: number;
+  carb?: number;
+  gordura?: number;
 };
 //As refeições armazenam o horario e os alimentos
 export type RefeicaoPlano = {
@@ -39,6 +47,7 @@ export type TipoRefeicao =
 //Plano semanal guarda: id, dia da semana e as refeições
 export type PlanoSemanal = {
   id: string;
+  dietaId?: string;
   dias: DiaDaSemana[];
   refeicoes: Partial<Record<TipoRefeicao, RefeicaoPlano>>;
 };

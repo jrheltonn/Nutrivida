@@ -3,7 +3,7 @@ import { View, Text, Modal, StyleSheet, Pressable } from "react-native";
 import React, { useState, useEffect } from "react";
 import { Textfield } from "../Textfield";
 import { FrequentFoods } from "../FrequentFoods";
-import { buscarAlimentos } from "@/services/alimentos";
+import { buscarAlimentosEmLotes } from "@/services/alimentos";
 import { SkeletonFoodBank } from "../SkeletonFoodBank";
 
 //--------------------------------------------------CRIANDO TIPOS-------------------------------------------------------------------
@@ -36,21 +36,18 @@ export function AdicionarManualmente({
       try {
         //Ativa o carregamento - skeleton aparece
         setCarregando(true);
-        //Pega os alimentos do bd usando o service
-        const dados = await buscarAlimentos();
-        //Espera 2 seg para mostrar o bd carregado
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        //Formata a lista de alimentos(bd) do jeito que a gente quer
-        const alimentosFormatados = dados.map((alimento) => ({
-          id: alimento.id_alimento,
-          nome: alimento.descricao,
-          kcal: alimento.energia_kcal,
-          proteina: alimento.proteina_g,
-          carb: alimento.carboidratos_g,
-          gordura: alimento.lipidios_g,
-        }));
-        //Guarda a lista de alimentos formatados
-        setAlimentos(alimentosFormatados);
+        await buscarAlimentosEmLotes((lote) => {
+          const alimentosFormatados = lote.map((alimento) => ({
+            id: alimento.id_alimento,
+            nome: alimento.descricao,
+            kcal: alimento.energia_kcal,
+            proteina: alimento.proteina_g,
+            carb: alimento.carboidratos_g,
+            gordura: alimento.lipidios_g,
+          }));
+          setAlimentos((atuais) => [...atuais, ...alimentosFormatados]);
+          setCarregando(false);
+        });
       } catch (erro) {
         console.error("Erro ao carregar alimentos:", erro);
       } finally {

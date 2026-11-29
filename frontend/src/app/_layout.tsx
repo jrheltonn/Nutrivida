@@ -22,7 +22,7 @@ const ROTAS_PUBLICAS_NUTRI = ["Cadastro", "LoginWeb"];
 const ROTAS_PUBLICAS_PACIENTE = ["EsqueceuSenha", "LoginMobile"];
 
 function verificarRotaPublica(segments: string[]): boolean {
-  if(segments.length === 0 || segments[0] === "index") return true;
+  if (segments.length === 0 || segments[0] === "index") return true;
 
   if (
     segments[0] === "nutricionista" &&
@@ -52,7 +52,7 @@ function NavegacaoProtegida() {
     if (carregando) return;
 
     // sem token em rota privada (ex: guia anonima colando url)
-    if (!token && !rotaPublica){
+    if (!token && !rotaPublica) {
       router.replace("/");
       return;
     }
@@ -73,15 +73,15 @@ function NavegacaoProtegida() {
     const naTelaPrimeiroAcesso = segments[1] === "primeiroAcesso";
 
     if (
-      tipoUsuario === "paciente" && 
-      primeiroAcesso && 
-      naAreaPaciente && 
+      tipoUsuario === "paciente" &&
+      primeiroAcesso &&
+      naAreaPaciente &&
       !naTelaPrimeiroAcesso
     ) {
       router.replace("/paciente/primeiroAcesso");
     } else if (
-      tipoUsuario === "paciente" && 
-      !primeiroAcesso && 
+      tipoUsuario === "paciente" &&
+      !primeiroAcesso &&
       naTelaPrimeiroAcesso
     ) {
       router.replace("/paciente/home");
@@ -89,9 +89,9 @@ function NavegacaoProtegida() {
   }, [token, tipoUsuario, primeiroAcesso, carregando, segments, rotaPublica, router]);
 
   // evita "flash" da tela protegida antes do redirecionamento acontecer
-  if((carregando || !token) && !rotaPublica){
+  if ((carregando || !token) && !rotaPublica) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center"}}>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#10B981" />
       </View>
     );
@@ -100,13 +100,8 @@ function NavegacaoProtegida() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/primeiroAcesso" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/home" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/diario" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/BuscaDeAlimentos" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/EsqueceuSenha" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/plano" options={{ headerShown: false }} />
-      <Stack.Screen name="paciente/mensagens" options={{ headerShown: false }} />
+      <Stack.Screen name="nutricionista" options={{ headerShown: false }} />
+      <Stack.Screen name="paciente" options={{ headerShown: false }} />
     </Stack>
   );
 }

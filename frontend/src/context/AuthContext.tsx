@@ -3,17 +3,19 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
   loginNutricionista as autenticarNutricionista,
   loginPaciente as autenticarPaciente,
   obterRefreshToken,
-  obterSessaoAtual,
   obterToken,
+  registrarExpiracaoSessao,
   removerToken,
-  salvarRefreshToken,
-  salvarToken,
+  renovarAcesso,
+  salvarTokens,
+  validarSessao,
   type LoginCredentials,
   type LoginResponse,
   type UsuarioSessao,
@@ -26,8 +28,10 @@ interface AuthContextValue {
   sessao: LoginResponse | null;
   usuario: UsuarioSessao | null;
   tipoUsuario: TipoUsuario | null;
+  perfis: TipoUsuario[];
   primeiroAcesso: boolean;
   carregando: boolean;
+  erroAutenticacao: string | null;
   login: (
     credentials: LoginCredentials,
     tipo?: TipoUsuario,
@@ -38,91 +42,154 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function temPerfilAtivo(perfil: unknown): boolean {
+  return Array.isArray(perfil) ? perfil.length > 0 : Boolean(perfil);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [sessao, setSessao] = useState<LoginResponse | null>(null);
+  const [usuario, setUsuario] = useState<UsuarioSessao | null>(null);
+  const [perfis, setPerfis] = useState<TipoUsuario[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [erroAutenticacao, setErroAutenticacao] = useState<string | null>(null);
+  const authRevision = useRef(0);
 
   useEffect(() => {
+    let ativo = true;
+    const revision = authRevision.current;
+
     async function restaurarSessao() {
       try {
-        const accessToken = await obterToken();
-        const refreshToken = await obterRefreshToken();
+        const tokenSalvo = await obterToken();
+        if (!ativo || !tokenSalvo) return;
 
-        // Guia anônima ou usuário deslogado
-        if (!accessToken && !refreshToken) {
+        const refreshToken = await obterRefreshToken();
+        const tokenSessao = refreshToken
+          ? await renovarAcesso()
+          : tokenSalvo;
+        if (!ativo || !tokenSessao) return;
+
+        const usuarioValidado = await validarSessao(tokenSessao);
+        if (!ativo || revision !== authRevision.current) return;
+        if (!usuarioValidado) {
+          if ((await obterToken()) === tokenSessao) {
+            await removerToken();
+          }
           return;
         }
 
-        // Valida no back-end (e renova via refresh token se o access token venceu)
-        const usuarioAtual = await obterSessaoAtual();
-        const tokenValido = await obterToken();
+        const perfisValidados = [
+          temPerfilAtivo(usuarioValidado.perfilPaciente) ? "paciente" : null,
+          temPerfilAtivo(usuarioValidado.perfilNutricionista)
+            ? "nutricionista"
+            : null,
+        ].filter((perfil): perfil is TipoUsuario => perfil !== null);
+
+        if (perfisValidados.length === 0) {
+          await removerToken();
+          return;
+        }
+
         const refreshAtual = await obterRefreshToken();
 
-        setToken(tokenValido);
+        setToken(tokenSessao);
+        setUsuario(usuarioValidado);
+        setPerfis(perfisValidados);
         setSessao({
-          acess_token: tokenValido ?? "",
+          acess_token: tokenSessao,
           refresh_token: refreshAtual ?? "",
-          user: usuarioAtual,
+          user: usuarioValidado,
           message: "Sessão restaurada",
         });
-      } catch {
-        // Token forjado, revogado ou refresh token expirado
-        await removerToken();
-        setToken(null);
-        setSessao(null);
+      } catch (error) {
+        if (ativo && revision === authRevision.current) {
+          setErroAutenticacao(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível validar a sessão.",
+          );
+        }
       } finally {
-        setCarregando(false);
+        if (ativo) setCarregando(false);
       }
     }
 
-    restaurarSessao();
+    void restaurarSessao();
+    return () => {
+      ativo = false;
+    };
   }, []);
+
+  useEffect(
+    () =>
+      registrarExpiracaoSessao(() => {
+        authRevision.current += 1;
+        setToken(null);
+        setSessao(null);
+        setUsuario(null);
+        setPerfis([]);
+        setErroAutenticacao("Sessão expirada. Faça login novamente.");
+      }),
+    [],
+  );
 
   const login = async (
     credentials: LoginCredentials,
     tipo: TipoUsuario = "paciente",
   ) => {
+    authRevision.current += 1;
+    setErroAutenticacao(null);
     const resposta =
       tipo === "nutricionista"
         ? await autenticarNutricionista(credentials)
         : await autenticarPaciente(credentials);
 
-    const { acess_token: tokenRecebido, refresh_token: refreshRecebido } =
-      resposta;
+    const perfisRecebidos = [
+      temPerfilAtivo(resposta.user.perfilPaciente) ? "paciente" : null,
+      temPerfilAtivo(resposta.user.perfilNutricionista)
+        ? "nutricionista"
+        : null,
+    ].filter((perfil): perfil is TipoUsuario => perfil !== null);
 
-    await salvarToken(tokenRecebido);
-    if (refreshRecebido) {
-      await salvarRefreshToken(refreshRecebido);
+    if (!perfisRecebidos.includes(tipo)) {
+      throw new Error("Esta conta não tem acesso a este tipo de perfil.");
     }
+
+    const { acess_token: tokenRecebido } = resposta;
+    await salvarTokens(tokenRecebido, resposta.refresh_token);
 
     setToken(tokenRecebido);
     setSessao(resposta);
+    setUsuario(resposta.user);
+    setPerfis(perfisRecebidos);
     return resposta;
   };
 
   const logout = async () => {
-    await removerToken();
+    authRevision.current += 1;
     setToken(null);
     setSessao(null);
+    setUsuario(null);
+    setPerfis([]);
+    setErroAutenticacao(null);
+    await removerToken();
   };
 
-  const temPerfilNutri = Array.isArray(sessao?.user?.perfilNutricionista)
-    ? sessao.user.perfilNutricionista.length > 0
-    : Boolean(sessao?.user?.perfilNutricionista);
+  const perfilPacienteAtual =
+    usuario?.perfilPaciente ?? sessao?.user?.perfilPaciente;
 
-  const perfilPac = Array.isArray(sessao?.user?.perfilPaciente)
-    ? sessao.user.perfilPaciente[0]
-    : sessao?.user?.perfilPaciente;
+  const perfilPac = Array.isArray(perfilPacienteAtual)
+    ? perfilPacienteAtual[0]
+    : perfilPacienteAtual;
 
   const primeiroAcesso = Boolean(perfilPac?.primeiro_acesso);
 
   const concluirPrimeiroAcesso = () => {
-    setSessao((anterior) => {
-      if (!anterior) return null;
-
-      const perfilAtual = anterior.user.perfilPaciente;
-      const perfilAtualizado = Array.isArray(perfilAtual)
+    const atualizarPerfilPaciente = (
+      perfilAtual: UsuarioSessao["perfilPaciente"],
+    ) =>
+      Array.isArray(perfilAtual)
         ? perfilAtual.map((p, index) =>
             index === 0 ? { ...p, primeiro_acesso: false } : p,
           )
@@ -130,11 +197,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? { ...perfilAtual, primeiro_acesso: false }
           : perfilAtual;
 
+    setUsuario((anterior) => {
+      if (!anterior) return null;
+      return {
+        ...anterior,
+        perfilPaciente: atualizarPerfilPaciente(anterior.perfilPaciente),
+      };
+    });
+
+    setSessao((anterior) => {
+      if (!anterior) return null;
       return {
         ...anterior,
         user: {
           ...anterior.user,
-          perfilPaciente: perfilAtualizado,
+          perfilPaciente: atualizarPerfilPaciente(anterior.user.perfilPaciente),
         },
       };
     });
@@ -145,14 +222,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         token,
         sessao,
-        usuario: sessao?.user ?? null,
-        tipoUsuario: temPerfilNutri
+        usuario,
+        tipoUsuario: perfis.includes("nutricionista")
           ? "nutricionista"
-          : sessao
+          : perfis.includes("paciente")
             ? "paciente"
             : null,
+        perfis,
         primeiroAcesso,
         carregando,
+        erroAutenticacao,
         login,
         logout,
         concluirPrimeiroAcesso,

@@ -1,7 +1,9 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   Request,
   UnauthorizedException,
@@ -44,9 +46,19 @@ export class AuthController {
   }
 
   @Roles('paciente')
-  @Post('PATCH/paciente/primeiro-acesso')
-  async primeiroAcessoPaciente(@Body() senha: string, @Request() req: any) {
-    return await this.authService.primeiroAcessoPaciente(senha, await this.obterSessaoAtual(req))
+  @Patch('primeiro-acesso')
+  async primeiroAcessoPaciente(
+    @Body('senha') senha: string,
+    @Request() req: any,
+  ) {
+    if (!senha || typeof senha !== 'string') {
+      throw new BadRequestException('Senha inválida.');
+    }
+
+    return await this.authService.primeiroAcessoPaciente(
+      senha,
+      await this.obterSessaoAtual(req),
+    );
   }
 
   // Apenas o nutricionista autenticado pode cadastrar pacientes.

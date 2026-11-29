@@ -16,7 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function LoginMobile() {
-  const { login } = useAuth();
+  const { login, erroAutenticacao } = useAuth();
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -139,8 +139,9 @@ export default function LoginMobile() {
           </Pressable>
         </View>
 
-        {erro ? (
+        {erro || erroAutenticacao ? (
           <Text
+            accessibilityRole="alert"
             style={{
               color: "#DC2626",
               fontSize: 14,
@@ -148,7 +149,7 @@ export default function LoginMobile() {
               textAlign: "center",
             }}
           >
-            {erro}
+            {erro || erroAutenticacao}
           </Text>
         ) : null}
 

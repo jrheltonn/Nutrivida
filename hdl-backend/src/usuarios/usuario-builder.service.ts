@@ -56,16 +56,15 @@ export class UsuarioBuilder {
         return this;
     }
 
-    async buildPaciente() {
+    async buildPaciente(): Promise<this> {
         const result = await this.crudUsuarioService.readPaciente(this.usuarioFinal.uuid);
-
-        try {
-            let queryObject : PerfilPaciente = JSON.parse(JSON.stringify(result));
-            this.usuarioFinal.perfilPaciente = queryObject;
-
-        } catch (error) {
-            console.log('Houve algum erro ao construir o objeto do usuário');
+        const paciente = result[0];
+        if (paciente) {
+            this.usuarioFinal.perfilPaciente = JSON.parse(
+                JSON.stringify(paciente),
+            ) as PerfilPaciente;
         }
+        return this;
     }
 
     buildResponsavel(usuario: Usuario) {
@@ -77,6 +76,5 @@ export class UsuarioBuilder {
     }
 
 }
-
 
 
