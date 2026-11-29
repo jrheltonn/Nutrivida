@@ -15,20 +15,12 @@ import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
 import type { RegistroPeso } from "@/types/paciente";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
 import MetasNutricionais from "@/components/web/Prontuario/MetasNutricionais";
 import GastosEnergeticos from "./GastosEnergeticos";
-
-const pesoMock: RegistroPeso[] = [
-  { peso: 80, data: "2026-04-01" },
-  { peso: 78, data: "2026-05-01" },
-  { peso: 70, data: "2026-06-01" },
-  { peso: 75, data: "2026-07-01" },
-  { peso: 69.5, data: "2026-08-01" },
-  { peso: 62.8, data: "2026-09-01" },
-];
+import { buscarMedicoesDoPaciente } from "@/services/paciente";
 
 type Tab = "Diário e Evolução" | "Gastos Energéticos" | "Metas Nutricionais" | "Anotações Privadas" | "Documentos";
 
@@ -37,6 +29,7 @@ export function Prontuario() {
   const isCompact = width < 900;
   const [activeTab, setActiveTab] = useState<Tab>("Diário e Evolução");
   const [value, onChangeText] = useState("");
+  const [pesos, setPesos] = useState<RegistroPeso[]>([]);
 
   const { nome, objetivo, idade, peso, id } = useLocalSearchParams<{
     nome: string;
@@ -45,6 +38,25 @@ export function Prontuario() {
     peso: string;
     id: string;
   }>();
+
+  useEffect(() => {
+    if (!id) return;
+    let ativo = true;
+
+    async function carregarPesos() {
+      try {
+        const dados = await buscarMedicoesDoPaciente(id);
+        if (ativo) setPesos(dados);
+      } catch (error) {
+        console.error("Erro ao carregar medições do paciente:", error);
+      }
+    }
+
+    void carregarPesos();
+    return () => {
+      ativo = false;
+    };
+  }, [id]);
 
   return (
     <ScrollView
@@ -64,7 +76,7 @@ export function Prontuario() {
       <View>
         {activeTab === "Diário e Evolução" && (
           <View>
-            <EvolucaoDoPeso pesos={pesoMock} />
+            <EvolucaoDoPeso pesos={pesos} />
             <DiarioDeDieta />
           </View>
         )}

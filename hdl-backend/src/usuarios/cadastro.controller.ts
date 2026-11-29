@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 
 import { AuthService } from '../auth/auth.service.js';
 import { CadastroNutricionistaDto } from '../auth/DTOs/cadastroNutriDto.js';
@@ -7,6 +7,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { IsPublic } from '../auth/decorators/public.decorator.js';
+import { VinculoService } from '../auth/vinculo.service.js';
 import type { UsuarioAutenticado } from '../auth/auth.types.js';
 // controller que roteia as paginas relacionadas a cadastro
 // para testar o cadastro, entre em http://localhost:3000/cadastro/usuario
@@ -18,7 +19,8 @@ export class CadastroController {
   constructor(
     private readonly authService: AuthService,
     private readonly crudUsuario: CRUDUsuario,
-  ) { }
+    private readonly vinculoService: VinculoService,
+  ) {}
 
   @IsPublic()
   @Post('nutricionista')
@@ -51,6 +53,39 @@ export class CadastroController {
   async minhasMedicoes(@Req() req: { user: UsuarioAutenticado }) {
     return this.crudUsuario.listarMedicoesPaciente(req.user.id);
   }
+
+  @UseGuards(AuthGuard, RolesGuard)
+@Roles('paciente')
+@Post('me/medicoes')
+async criarMinhaMedicao(
+  @Req() req: { user: UsuarioAutenticado },
+  @Body() body: { data_medicao: string; peso_kg: number; altura_cm?: number; cintura_cm?: number; quadril_cm?: number },
+) {
+  return this.crudUsuario.criarMedicaoPaciente(req.user.id, body);
+}
+
+@UseGuards(AuthGuard, RolesGuard)
+@Roles('nutricionista')
+@Get('pacientes/:uuid/medicoes')
+async medicoesDoPaciente(
+  @Req() req: { user: UsuarioAutenticado },
+  @Param('uuid') uuid: string,
+) {
+  await this.vinculoService.garantirNutricionistaDoPaciente(req.user, uuid);
+  return this.crudUsuario.listarMedicoesPaciente(uuid);
+}
+
+@UseGuards(AuthGuard, RolesGuard)
+@Roles('nutricionista')
+@Post('pacientes/:uuid/medicoes')
+async criarMedicaoDoPaciente(
+  @Req() req: { user: UsuarioAutenticado },
+  @Param('uuid') uuid: string,
+  @Body() body: { data_medicao: string; peso_kg: number; altura_cm?: number; cintura_cm?: number; quadril_cm?: number },
+) {
+  await this.vinculoService.garantirNutricionistaDoPaciente(req.user, uuid);
+  return this.crudUsuario.criarMedicaoPaciente(uuid, body);
+}
 
   /*constructor(private usuarioBuilder: UsuarioBuilderCadastro) {} // aqui, o nest instancia UsuarioBuilderCadastro em usuarioBuilder
     // isso eh essencial pois permite que o nest administre a injecao de dependencia corretamente

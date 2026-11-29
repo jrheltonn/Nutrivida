@@ -41,3 +41,51 @@ export async function atualizarMetasDoPaciente(
   if (!response.ok) throw new Error("Erro ao atualizar metas do paciente");
   return response.json();
 }
+
+export async function registrarMinhaMedicao(medicao: {
+  data_medicao: string;
+  peso_kg: number;
+  altura_cm?: number;
+  cintura_cm?: number;
+  quadril_cm?: number;
+}): Promise<RegistroPeso> {
+  const response = await fetchAutenticado(`${API_URL}/cadastro/me/medicoes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(medicao),
+  });
+  if (!response.ok) throw new Error("Erro ao registrar medição");
+  return response.json();
+}
+
+export async function buscarMedicoesDoPaciente(
+  uuidPaciente: string,
+): Promise<RegistroPeso[]> {
+  const response = await fetchAutenticado(
+    `${API_URL}/cadastro/pacientes/${uuidPaciente}/medicoes`,
+  );
+  if (!response.ok) throw new Error("Erro ao buscar medições do paciente");
+  return response.json();
+}
+
+export async function registrarMedicaoDoPaciente(
+  uuidPaciente: string,
+  medicao: {
+    data_medicao: string;
+    peso_kg: number;
+    altura_cm?: number;
+    cintura_cm?: number;
+    quadril_cm?: number;
+  },
+): Promise<RegistroPeso> {
+  const response = await fetchAutenticado(
+    `${API_URL}/cadastro/pacientes/${uuidPaciente}/medicoes`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(medicao),
+    },
+  );
+  if (!response.ok) throw new Error("Erro ao registrar medição do paciente");
+  return response.json();
+}
