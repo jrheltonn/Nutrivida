@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+
+import  { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -107,9 +108,7 @@ export function LayoutBase() {
   const [carregandoConsultas, setCarregandoConsultas] = useState(true);
   const [erroConsultas, setErroConsultas] = useState<string | null>(null);
 
-  const [mensagemBackend, setMensagemBackend] = useState(
-    "Conectando ao servidor...",
-  );
+  
 
   // Nome do nutricionista logado.
   useEffect(() => {
@@ -125,34 +124,7 @@ export function LayoutBase() {
     };
   }, []);
 
-  // Verifica a conexão com o servidor ao abrir a tela.
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-    fetchAutenticado(API_URL, { signal: controller.signal })
-      .then(async (resposta) => {
-        const texto = await resposta.text();
-        if (!resposta.ok) {
-          throw new Error(`Erro HTTP ${resposta.status}`);
-        }
-        setMensagemBackend(`Conexão OK: ${texto}`);
-      })
-      .catch((error) => {
-        if (error instanceof Error && error.name === "AbortError") {
-          setMensagemBackend("Backend offline (tempo limite excedido)");
-        } else {
-          console.error("Erro na API:", error);
-          setMensagemBackend("Backend offline (verifique o servidor)");
-        }
-      })
-      .finally(() => clearTimeout(timeoutId));
-
-    return () => {
-      controller.abort();
-      clearTimeout(timeoutId);
-    };
-  }, []);
+  
 
   // Recupera os pacientes do nutricionista logado.
   useEffect(() => {
@@ -262,7 +234,7 @@ export function LayoutBase() {
                 marginTop: 5,
               }}
             >
-              {mensagemBackend}
+            
             </Text>
           </View>
 
@@ -272,16 +244,6 @@ export function LayoutBase() {
               isCompact && styles.iconsContainerCompact,
             ]}
           >
-            <TouchableOpacity>
-              <Image
-                source={require("../../../../assets/images/notificacao.png")}
-                style={styles.notificacao}
-              />
-            </TouchableOpacity>
-            <Image
-              source={require("../../../../assets/images/user.png")}
-              style={styles.user}
-            />
           </View>
         </View>
 

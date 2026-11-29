@@ -15,6 +15,17 @@ interface PesoProps {
 }
 
 export default function EvolucaoDoPeso({ pesos }: PesoProps) {
+  if (pesos.length === 0) {
+    return (
+      <View style={styles.container}>
+        <View style={{ flexDirection: "row" }}>
+          <Text style={styles.title}>Evolução do Peso</Text>
+        </View>
+        <Text style={styles.description}>Sem medições registradas.</Text>
+      </View>
+    );
+  }
+
   const maisRecente = pesos.reduce(
     (latest, log) => (log.data > latest.data ? log : latest),
     pesos[0],

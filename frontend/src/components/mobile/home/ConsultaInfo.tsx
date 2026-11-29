@@ -54,23 +54,14 @@ export default function ConsultaInfo({ consulta }: ConsultaProps) {
                     />
                 </View>
                 <View style={{ flex: 1, flexDirection: 'column' }}>
-                    <Text style={[styles.title, { fontSize: 11 }]}>Dra. {consulta.nomeNutri}</Text>
+                    <Text style={[styles.title, { fontSize: 11 }]}>{consulta.nomeNutri}</Text>
                     <Text style={styles.description}>Nutricionista</Text>
                     <Text style={styles.description}>CRN: {consulta.crn}</Text>
 
                 </View>
             </View>
 
-            <Pressable
-                style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                onPress={() => {
-
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Ver detalhes da consulta"
-            >
-                <Text style={[styles.title, { margin: 'auto', fontSize: 12 }]}>Ver detalhes {'>'}</Text>
-            </Pressable>
+            
 
         </View>
 

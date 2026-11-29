@@ -1,13 +1,10 @@
 import {
   View,
   Text,
-  Image,
-  TouchableOpacity,
   ScrollView,
   useWindowDimensions,
   Pressable,
   TextInput,
-  Alert,
 } from "react-native";
 import { styles } from "./ProntuarioTabs.styles";
 import { HeaderProntuario } from "@/components/web/Prontuario/HeaderProntuario";
@@ -15,8 +12,8 @@ import { NavProntuario } from "@/components/web/Prontuario/NavProntuario";
 import EvolucaoDoPeso from "@/components/web/Prontuario/EvolucaoDoPeso";
 import DiarioDeDieta from "@/components/web/Prontuario/DiarioDeDieta";
 import type { RegistroPeso } from "@/types/paciente";
-import { useLocalSearchParams, router, useFocusEffect } from "expo-router";
-import { useState, useCallback } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DocContainer } from "@/components/web/Prontuario/docContainer";
 import { PlanoAlimentarAcoes } from "@/components/web/Prontuario/PlanoAlimentarAcoes";
@@ -31,14 +28,7 @@ import {
 import { ModalFeedback, type FeedbackConfig } from "../shared/ModalFeedback";
 import MetasNutricionais from "@/components/web/Prontuario/MetasNutricionais";
 import GastosEnergeticos from "./GastosEnergeticos";
-
-const pesoMock: RegistroPeso[] = [
-  { peso: 80, data: "2026-04-01" },
-  { peso: 78, data: "2026-05-01" },
-  { peso: 75, data: "2026-07-01" },
-  { peso: 69.5, data: "2026-08-01" },
-  { peso: 62.8, data: "2026-09-01" },
-];
+import { buscarMedicoesDoPaciente } from "@/services/paciente";
 
 type Tab =
   | "Diário e Evolução"
@@ -52,6 +42,8 @@ export function Prontuario() {
   const isCompact = width < 900;
   const [activeTab, setActiveTab] = useState<Tab>("Diário e Evolução");
   const [value, onChangeText] = useState("");
+  const [pesos, setPesos] = useState<RegistroPeso[]>([]);
+  const pesoLoadRequest = useRef(0);
 
   const { nome, objetivo, idade, peso, id } = useLocalSearchParams<{
     nome: string;
@@ -61,6 +53,7 @@ export function Prontuario() {
     id: string;
   }>();
 
+  
   const uuidPaciente = id;
 
   const [ultimoPlano, setUltimoPlano] = useState<DietaPaciente | null>(null);
@@ -293,6 +286,28 @@ export function Prontuario() {
       onConfirmar: () => handleExcluirDocumento(documento),
     });
   };
+  const carregarPesos = useCallback(async () => {
+    if (!id) return;
+
+    const requestId = ++pesoLoadRequest.current;
+    try {
+      const dados = await buscarMedicoesDoPaciente(id);
+      if (requestId === pesoLoadRequest.current) {
+        setPesos(dados);
+      }
+    } catch (error) {
+      if (requestId === pesoLoadRequest.current) {
+        console.error("Erro ao carregar medições do paciente:", error);
+      }
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void carregarPesos();
+    return () => {
+      pesoLoadRequest.current += 1;
+    };
+  }, [carregarPesos]);
 
   return (
     <ScrollView
@@ -312,7 +327,7 @@ export function Prontuario() {
       <View>
         {activeTab === "Diário e Evolução" && (
           <View>
-            <EvolucaoDoPeso pesos={pesoMock} />
+            <EvolucaoDoPeso pesos={pesos} />
             <DiarioDeDieta />
             <PlanoAlimentarAcoes
               possuiPlano={ultimoPlano !== null}
@@ -337,7 +352,7 @@ export function Prontuario() {
         )}
 
         {activeTab === "Gastos Energéticos" && (
-          <GastosEnergeticos uuidPaciente={uuidPaciente} />
+          <GastosEnergeticos uuidPaciente={uuidPaciente}  onMedicaoSalva={carregarPesos} />
         )}
 
         {activeTab === "Metas Nutricionais" && (

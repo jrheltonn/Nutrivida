@@ -192,22 +192,7 @@ function Inferior({
   return (
     <View style={styles.container}>
       <View style={styles.menu}>
-        <Pressable
-          ref={(ref) => {
-            itensRef.current.config = ref;
-          }}
-          onLayout={() => {
-            if (ativo === "config") selecionarPagina("config");
-          }}
-          style={styles.item}
-          onPress={() => selecionarPagina("config")}
-        >
-          <Octicons
-            name="gear"
-            size={24}
-            color={ativo === "config" ? "#10b981" : "#6b7280"}
-          />
-        </Pressable>
+       
         <Pressable
           ref={(ref) => {
             itensRef.current.logout = ref;

@@ -19,6 +19,10 @@ const crudUsuarioMock = {
   listarMedicoesPaciente: vi.fn(),
 };
 
+const vinculoServiceMock = {
+  garantirNutricionistaDoPaciente: vi.fn(),
+};
+
 const makeNutriDto = () =>
   ({
     nome: 'godofredo',
@@ -60,7 +64,11 @@ describe('CadastroController', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    controller = new CadastroController(authServiceMock as any, crudUsuarioMock as any);
+    controller = new CadastroController(
+      authServiceMock as any,
+      crudUsuarioMock as any,
+      vinculoServiceMock as any,
+    );
   });
 
   // ───────────────────────── cadastroNutricionista ─────────────────────────
