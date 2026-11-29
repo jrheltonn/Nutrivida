@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { CRUDUsuario } from '../usuarios/crud-usuarios.service.js';
@@ -8,8 +13,10 @@ import { jwtConstants } from './constants.js';
 import { CadastroNutricionistaDto } from './DTOs/cadastroNutriDto.js';
 import { CadastroPacienteDto, geraSenha } from './DTOs/cadastroPacienteDTO.js';
 import { LoginDto } from './DTOs/LoginDto.js';
+import { UpdatePacienteDto } from './DTOs/updatePacienteDto.js';
+import { UpdateUsuarioDto } from './DTOs/updateUsuarioDto.js';
 
-@Injectable() //diz pro nest que é um providers
+@Injectable() // diz pro nest que é um providers
 export class AuthService {
   constructor(
     private jwtService: JwtService,
@@ -34,8 +41,16 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(data.senha, 10);
     data.senha = hashedPassword;
 
-    data.uuid = await this.crudUsuarioService.create(data);
-    this.crudUsuarioService.createNutri(data);
+    try {
+      data.uuid = await this.crudUsuarioService.create(data);
+      await this.crudUsuarioService.createNutri(data);
+    } catch (error) {
+      this.crudUsuarioService.delete(data.uuid);
+
+      throw new BadRequestException(
+        'Não foi possível cadastrar o nutricionista',
+      );
+    }
 
     return {
       nome: data.nome,
@@ -51,19 +66,24 @@ export class AuthService {
       throw new UnauthorizedException('Paciente já cadastrado');
     }
 
-    data.senha = geraSenha(data);
+    const senha_gerada = geraSenha(data);
 
-    const hashedPassword = await bcrypt.hash(data.senha, 10);
+    const hashedPassword = await bcrypt.hash(senha_gerada, 10);
     data.senha = hashedPassword;
 
-    // preciso fazer um metodo ainda pra deletar o usuario caso o createPaciente tenha dado errado
+    try {
+      data.uuid = await this.crudUsuarioService.create(data);
+      await this.crudUsuarioService.createPaciente(data, nutriUuid);
+    } catch (error) {
+      this.crudUsuarioService.delete(data.uuid);
 
-    data.uuid = await this.crudUsuarioService.create(data);
-    await this.crudUsuarioService.createPaciente(data, nutriUuid);
+      throw new BadRequestException('Não foi possível cadastrar o paciente');
+    }
 
     return {
       nome: data.nome,
       email: data.email,
+      senha: senha_gerada,
       message: 'Cadastro realizado com sucesso',
     };
   }
@@ -84,6 +104,7 @@ export class AuthService {
     if (!passwordMatches) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
+
     // construindo usuario com builder
     this.usuarioBuilder.iniciar(userData);
     const roles: string[] = [];
@@ -98,6 +119,7 @@ export class AuthService {
     if (this.usuarioBuilder.getUsuario().perfilPaciente) {
       roles.push('paciente');
     }
+
     // pega o perfil do utilizador montado
     const utilizadorSessao = this.usuarioBuilder.getUsuario();
 
@@ -129,6 +151,37 @@ export class AuthService {
     };
   }
 
+  async primeiroAcessoPaciente(senha: string, usuario: Usuario) {
+    if (!usuario.perfilPaciente) {
+      throw new BadRequestException('Perfil de paciente não encontrado.');
+    }
+
+    senha = await bcrypt.hash(senha, 10);
+    const updateUsuarioDto: UpdateUsuarioDto = new UpdateUsuarioDto(
+      usuario,
+      senha,
+    );
+    const updatePacienteDto: UpdatePacienteDto = new UpdatePacienteDto(
+      usuario.perfilPaciente,
+      false,
+    );
+
+    try {
+      await this.crudUsuarioService.update(updateUsuarioDto);
+      await this.crudUsuarioService.updatePaciente(updatePacienteDto);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        console.log('Usuário não pôde ser encontrado no banco de dados');
+      } else {
+        console.log(`Houve um erro ao atualizar usuário: ${error}`);
+      }
+
+      throw new BadRequestException(
+        'Não foi possível atualizar dados de paciente no primeiro acesso',
+      );
+    }
+  }
+
   async getSession(uuid: string) {
     const result = await this.crudUsuarioService.readUsuarioById(uuid);
     if (!result || result.length === 0) {
@@ -146,6 +199,7 @@ export class AuthService {
 
     return utilizadorSessao;
   }
+
   async renovarToken(refreshTokenAntigo: string) {
     try {
       // Verifica se o refresh token é válido e não expirou
