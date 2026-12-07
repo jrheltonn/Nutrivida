@@ -17,6 +17,9 @@ Este documento registra o estado atual do sistema **NutriVida**, detalhando as f
 * **CRUDs Implementados:** gerenciamento de usuários (nutricionistas e pacientes) com construção do objeto de sessão, CRUD de consultas e rotas para manipulação de alimentos e dietas.
 * **Testes Automatizados:** testes iniciais cobrindo o fluxo de primeiro acesso (cenários de sucesso e falha na segunda etapa) e rotas de consultas.
 
+#### Agenda Semanal e Agendamentos
+* **Grade Semanal e Modal de Consulta:** visualização da agenda semanal com persistência das consultas salvas, modal para criação de novos agendamentos e suporte completo para edição e remoção de consultas marcadas.
+
 #### Planos Alimentares, Gasto Energético e Documentos (Web)
 * **Prescrição e Adaptação de Dietas:** criação de planos alimentares individualizados (seleção de alimentos, quantidades, horários, substituições e dias da semana) e funcionalidade para adaptar a última dieta prescrita.
 * **Cálculos Nutricionais:** cálculo automático de calorias e macronutrientes por refeição e total diário, organização semanal, reutilização de combinações de refeições, validação dos dados e persistência no banco.
@@ -39,7 +42,8 @@ Este documento registra o estado atual do sistema **NutriVida**, detalhando as f
   * Exclusão e gerenciamento de prescrições antigas ou incorretas.
   * Personalização do PDF exportado com a identidade visual do nutricionista.
   * Compartilhamento de documentos por meio de links externos (ex.: formulários do Google Forms).
-* **Interface, Desempenho e Cobertura de Testes:**
+* **Agenda, Interface, Desempenho e Testes:**
+  * Inclusão de novos campos de preenchimento no modal de criação de nova consulta.
   * Finalização da tela de configurações de usuário (layout e plataforma) e implementação das ações dos botões atualmente provisórios (*Configurações*, *Ver detalhes*, *Sobre* e *Privacidade*).
   * Desenvolvimento da tela de mensagens no mobile e de uma tela/modal para edição de perfil do usuário (nome, foto etc.).
   * Otimização no carregamento da lista de alimentos do banco de dados e ajustes de responsividade para diferentes resoluções de tela.
